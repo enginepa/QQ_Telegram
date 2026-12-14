@@ -753,13 +753,18 @@ html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:n
     grid-row: 3 / 4 !important;
 }
 
+html body .chat-input-area[data-qq-tg-reply-mounted="1"] .ExEditor-qq-msg-editor .editor-el__reply-wrapper,
 html body .chat-input-area[data-qq-tg-reply-mounted="1"] .ExEditor-qq-msg-editor .editor-el__reply {
     position: absolute !important;
     width: 0 !important;
     height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+    border: 0 !important;
     overflow: hidden !important;
+    visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
 }

@@ -1346,7 +1346,12 @@ export function createTgEnhancementsController(configStore) {
             replyNodeInnerObserver?.disconnect();
             replyNodeObserved = replyNode;
             replyNodeInnerObserver = new MutationObserver(() => scheduleReplySync());
-            replyNodeInnerObserver.observe(replyNode, { childList: true, subtree: true });
+            replyNodeInnerObserver.observe(replyNode, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['src', 'style'],
+            });
         }
         setDatasetIfChanged(inputArea, 'qqTgReplyMounted', '1');
         setDatasetIfChanged(editorEl, 'qqTgReplyEmpty', isReplyEditorEmpty(editorEl, replyNode) ? '1' : '');
