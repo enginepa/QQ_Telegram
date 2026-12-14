@@ -131,7 +131,11 @@ body .chat-header .bar-icon:has([aria-label*="文档"]),
 body .chat-header .bar-icon[aria-label*="文档"],
 body .group-member-list [class*="qzone"],
 body .group-member-list [class*="update-status"],
-body .group-member-list [class*="active-tag"] {
+body .group-member-list [class*="active-tag"],
+body .sidebar-nav .nav-item:has([aria-label="会员专区"]),
+body .sidebar-nav .nav-item[aria-label="会员专区"],
+body .sidebar-nav .item-mail,
+body .sidebar-nav .handoff-item {
     display: none !important;
 }
 `);

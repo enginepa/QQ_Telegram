@@ -23,6 +23,30 @@ html body .message-container[data-qq-tg-inline-sender="1"] > .user-name {
     margin: 0 !important;
 }
 
+/* Telegram 连续消息自动合并：同发送者连续消息仅末条显示底对齐头像、仅首条显示昵称、收紧组内间距 */
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"],
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] {
+    padding-bottom: 1px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"],
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] {
+    padding-top: 1px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .avatar-span,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .avatar-span {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .user-name,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .user-name,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .qq-tg-inline-sender,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .qq-tg-inline-sender {
+    display: none !important;
+}
+
 body .msg-content-container:has(> .qq-tg-inline-sender),
 body .msg-content-container:has(> .qq-tg-inline-time) {
     display: flex !important;

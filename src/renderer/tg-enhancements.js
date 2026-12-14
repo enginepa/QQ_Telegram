@@ -676,6 +676,61 @@ export function createTgEnhancementsController(configStore) {
         }
     };
 
+    const clearMessageGrouping = () => {
+        document.querySelectorAll('.message-container[data-qq-tg-group]').forEach((el) => {
+            delete el.dataset.qqTgGroup;
+        });
+    };
+
+    const syncMessageGrouping = () => {
+        if (!currentCfg.enabled || !currentCfg.tgInlineBubbleMeta) {
+            clearMessageGrouping();
+            return;
+        }
+        const items = Array.from(document.querySelectorAll('.chat-msg-area__vlist .ml-item'));
+        if (!items.length) return;
+
+        const getSenderKey = (item) => {
+            if (item.querySelector('.message__timestamp, .gray-tip-message')) return null;
+            const container = item.querySelector('.message-container');
+            if (!container) return null;
+            const isSelf = container.classList.contains('message-container--self');
+            const avatarSrc = container.querySelector('.avatar-span img')?.getAttribute('src') || '';
+            const nameText =
+                container.querySelector('.qq-tg-inline-sender')?.textContent?.trim() ||
+                container.querySelector('.user-name')?.textContent?.trim() ||
+                '';
+            const idPart = avatarSrc || nameText;
+            if (!isSelf && !idPart) return null;
+            return `${isSelf ? 'self' : 'other'}:${idPart}`;
+        };
+
+        const rows = items.map((item) => ({
+            container: item.querySelector('.message-container'),
+            key: getSenderKey(item),
+        }));
+
+        for (let i = 0; i < rows.length; i++) {
+            const cur = rows[i];
+            if (!cur.container) continue;
+            if (!cur.key) {
+                delete cur.container.dataset.qqTgGroup;
+                continue;
+            }
+            const prevSame = i > 0 && rows[i - 1].key === cur.key;
+            const nextSame = i + 1 < rows.length && rows[i + 1].key === cur.key;
+            if (prevSame && nextSame) {
+                cur.container.dataset.qqTgGroup = 'mid';
+            } else if (!prevSame && nextSame) {
+                cur.container.dataset.qqTgGroup = 'first';
+            } else if (prevSame && !nextSame) {
+                cur.container.dataset.qqTgGroup = 'last';
+            } else {
+                delete cur.container.dataset.qqTgGroup;
+            }
+        }
+    };
+
     const scheduleDomSync = () => {
         if (disposed || rafToken) return;
         rafToken = requestAnimationFrame(() => {
@@ -684,13 +739,17 @@ export function createTgEnhancementsController(configStore) {
             ensureHamburger();
             syncHeaderEnhancements();
             syncAttachProxy();
+            syncMessageGrouping();
         });
     };
 
     const ensureObserverAndKeys = () => {
         const needAnyDom =
             currentCfg.enabled &&
-            (currentCfg.tgSideDrawer || currentCfg.tgHeaderEnhance || currentCfg.tgComposerAndShortcuts);
+            (currentCfg.tgSideDrawer ||
+                currentCfg.tgHeaderEnhance ||
+                currentCfg.tgComposerAndShortcuts ||
+                currentCfg.tgInlineBubbleMeta);
 
         if (needAnyDom) {
             if (!domObserver && document.body) {
@@ -712,6 +771,7 @@ export function createTgEnhancementsController(configStore) {
             unmountDrawerDom();
             cleanupHeaderEnhancements();
             cleanupAttachProxy();
+            clearMessageGrouping();
         }
     };
 
@@ -743,6 +803,7 @@ export function createTgEnhancementsController(configStore) {
             unmountDrawerDom();
             cleanupHeaderEnhancements();
             cleanupAttachProxy();
+            clearMessageGrouping();
         },
     };
 }

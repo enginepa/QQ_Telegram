@@ -45,6 +45,14 @@ html body .global-container .topbar {
     background-color: var(--tg-bg-panel) !important;
     border-bottom: none !important;
     box-shadow: none !important;
+    -webkit-app-region: drag !important;
+}
+
+html body .global-container .topbar .window-control-area,
+html body .global-container .topbar .window-control-area *,
+html body .global-container .topbar button,
+html body .global-container .topbar [role="button"] {
+    -webkit-app-region: no-drag !important;
 }
 
 ${slimTopbar ? `
@@ -146,7 +154,8 @@ body .sidebar .func-menu .func-menu__item_wrap {
 
 /* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 纯图标无圆角底块 + 左侧激活强调条) */
 body .sidebar .nav .nav-item:not(.nav-item-weather),
-body .sidebar .func-menu .func-menu__item {
+body .sidebar .func-menu .func-menu__item,
+body .sidebar-nav .func-menu__item {
     width: 100% !important;
     height: 50px !important;
     min-width: 100% !important;
@@ -287,7 +296,7 @@ body .two-col-layout .two-col-layout__aside {
     border-right: 1px solid var(--tg-border) !important;
 }
 
-/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐，去底线还原 TG 干净通透感 */
+/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐，空白区可拖动窗口 */
 body .contact-top,
 body .contact-top-bar,
 body .recent-contact .contact-top {
@@ -300,12 +309,34 @@ body .recent-contact .contact-top {
     background-color: var(--tg-bg-list) !important;
     border-bottom: none !important;
     box-shadow: none !important;
+    -webkit-app-region: drag !important;
+}
+
+body .contact-top-bar .main-search,
+body .contact-top-bar .main-search *,
+body .contact-top-bar .q-search__input,
+body .contact-top-bar .q-search__input *,
+body .contact-top-bar .contact-adder-btn,
+body .contact-top-bar button,
+body .contact-top-bar input {
+    -webkit-app-region: no-drag !important;
 }
 
 body .contact-top-bar .q-search__input {
     height: 34px !important;
     border-radius: 17px !important;
     padding-left: 12px !important;
+}
+
+body .contact-top-bar .q-search__input:focus-within {
+    box-shadow: none !important;
+    border-color: var(--tg-accent) !important;
+}
+
+body .contact-top-bar .q-search__input input:focus,
+body .main-search__search-input:focus {
+    box-shadow: none !important;
+    outline: none !important;
 }
 
 body .main-search__search-input {
@@ -317,6 +348,10 @@ body .main-search .search-content {
     border: 1px solid var(--tg-border-strong) !important;
     border-radius: var(--tg-card-radius) !important;
     box-shadow: var(--tg-shadow-menu) !important;
+}
+
+body .main-search .search-content [class*="item"] {
+    border-radius: 8px !important;
 }
 
 body .contact-adder-btn {
@@ -337,18 +372,24 @@ body .contact-adder-btn:hover {
     opacity: 1;
 }
 
-body .pin-collapse-bar {
+body .pin-collapse-bar,
+body .rc-pin-collapse {
     background: var(--tg-bg-recess) !important;
     border-top: 1px solid var(--tg-divider) !important;
     box-shadow: none !important;
+    color: var(--tg-text-secondary) !important;
 }
 
-body .pin-collapse-bar:hover:before {
+body .pin-collapse-bar:hover:before,
+body .rc-pin-collapse:hover:before {
     background: var(--tg-bg-hover) !important;
 }
 
-body .pin-collapse-bar__text {
+body .pin-collapse-bar__text,
+body .pin-collapse-bar span,
+body .rc-pin-collapse span {
     color: var(--tg-text-secondary) !important;
+    opacity: 1 !important;
 }
 
 /* Telegram 高信息密度会话行与贴边实心蓝选中态 */

@@ -61,6 +61,17 @@ body[window-name="ForwardMsgWindow"] .forward-title-bar {
     background-image: none !important;
     border-bottom: 1px solid var(--tg-divider) !important;
     box-shadow: none !important;
+    -webkit-app-region: drag !important;
+}
+
+body .chat-header button,
+body .chat-header [role="button"],
+body .chat-header .bar-icon,
+body .chat-header .func-bar-top *,
+body .chat-header .func-bar-native *,
+body .chat-header .chat-header__contact-name,
+body .chat-header .qq-tg-header-meta {
+    -webkit-app-region: no-drag !important;
 }
 
 /* ==================== 消息流紧凑化 (对齐 ui/chat/chat.style) ==================== */
@@ -231,19 +242,41 @@ body .message-container .message-content__wrapper .msg-content-container.contain
 }
 
 ${keepPersonalization ? `
-/* 个性装扮气泡默认保留原生装扮，不覆盖底框 */
+/* 个性装扮气泡保留原生装扮，同时强制恢复 QQ 内联对比度文字色，避免暗色主题白字盖在浅色装扮气泡上 */
 body .msg-content-container.container--personalization {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
 }
+
+body .msg-content-container.container--personalization.container--others .message-content,
+body .msg-content-container.container--personalization.container--others .text-element,
+body .msg-content-container.container--personalization.container--others .text-normal {
+    color: var(--bubble_guest_text, #141B22) !important;
+}
+
+body .msg-content-container.container--personalization.container--self .message-content,
+body .msg-content-container.container--personalization.container--self .text-element,
+body .msg-content-container.container--personalization.container--self .text-normal {
+    color: var(--on_bubble_host_text, #141B22) !important;
+}
 ` : `
-/* 开启覆盖个性装扮气泡时彻底清除底层装扮贴图与边框装饰 */
+/* 开启覆盖个性装扮气泡时彻底清除 .personalization-bubble 贴图与超大最小尺寸，还原紧凑 TG 气泡 */
 body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} {
     border-image: none !important;
     background-image: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
 }
 
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} .mix-message__inner {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+}
+
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} .personalization-bubble,
 body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} .bubble-bg,
 body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} [class*="bubble-bg"],
 body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} [class*="bubble-dec"],
