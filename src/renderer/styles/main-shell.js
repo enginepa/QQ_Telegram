@@ -1,0 +1,376 @@
+/*
+ * Copyright (c) 2026 Engine
+ * MIT License
+ */
+
+/**
+ * 主窗口壳层、扁平标题栏、左侧极简导航栏与 Telegram 高信息密度会话列表样式。
+ * 作用范围：kinds: ['main', 'chat']。
+ * @param {import('../../shared/defaults.js').DEFAULT_CONFIG} config
+ * @returns {string}
+ */
+export function buildMainShellCss(config) {
+    if (!config.enabled) return '';
+
+    const parts = [];
+    const isCompact = config.listDensity === 'compact';
+
+    if (config.sidebarStyle) {
+        parts.push(`
+/* ==================== 主容器与扁平顶栏 ==================== */
+html body .global-container[class],
+html body[is-base-theme="true"] .global-container[class],
+html body[is-simple-theme="true"] .global-container[class],
+html body[is-simple-theme="true"][q-theme="dark"] .global-container[class],
+html body[q-theme="dark"][is-base-theme="true"] .global-container[class],
+html body.acrylic[q-platform="win32"][q-theme="dark"][is-base-theme="true"] .global-container[class],
+html body[q-platform="win32"][is-base-theme="true"]:not([q-theme="dark"]):not(.acrylic) .global-container[class] {
+    background: var(--tg-bg-nav) !important;
+    background-image: none !important;
+}
+
+html body .dark-mode-overlay {
+    display: none !important;
+    background: transparent !important;
+}
+
+html body .global-container .container-content .container-content-view[class],
+html body[q-theme="dark"] .global-container .container-content .container-content-view[class],
+html body[is-base-theme="true"][q-theme="dark"] .global-container .container-content .container-content-view[class],
+html body[is-simple-theme="true"][q-theme="dark"] .global-container .container-content .container-content-view[class] {
+    background: var(--tg-bg-chat) !important;
+}
+
+body .topbar .topbar-divider {
+    background-color: var(--tg-divider) !important;
+}
+
+body .titlebar .window-controls-container .window-icon-bg,
+body .window-control-area .window-icon-bg {
+    border-radius: 6px !important;
+    transition: background-color 0.12s ease;
+}
+
+body .titlebar .window-controls-container .window-icon-bg:not(.inactive):hover,
+body .window-control-area .window-icon-bg:hover {
+    background-color: var(--tg-bg-hover) !important;
+}
+
+body .titlebar .window-controls-container div.window-icon-bg.window-close-bg:hover,
+body .titlebar .window-controls-container div.window-icon-bg.window-close-bg:active {
+    background-color: var(--tg-danger) !important;
+    color: #FFFFFF !important;
+}
+
+/* ==================== 左侧极简功能导航栏 (.sidebar / .nav) ==================== */
+html body .container-content .container-sidebar,
+html body .sidebar,
+html body .sidebar-nav[class],
+html body[q-theme="dark"] .sidebar-nav[class],
+html body[is-base-theme="true"][q-theme="dark"] .sidebar-nav[class],
+html body[is-simple-theme="true"][q-theme="dark"] .sidebar-nav[class] {
+    background: var(--tg-bg-sidebar) !important;
+    background-color: var(--tg-bg-sidebar) !important;
+}
+
+body .container-content .container-sidebar,
+body .sidebar {
+    border-right: 1px solid var(--tg-border) !important;
+    box-shadow: none !important;
+}
+
+body .sidebar .sidebar__avatar .avatar,
+body .sidebar .sidebar__avatar .avatar img,
+body .sidebar .sidebar__avatar img,
+body .online-avatar,
+body .online-avatar img {
+    border-radius: var(--tg-avatar-radius) !important;
+}
+
+body .sidebar .func-menu .func-menu__item_wrap {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+body .sidebar .nav .nav-item:not(.nav-item-weather),
+body .sidebar .func-menu .func-menu__item {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    padding: 0 !important;
+    margin: 2px auto !important;
+    box-sizing: border-box !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+/* 保证图标与外层 .q-badge 完整撑满 38x38 热区，防止角标塌陷与点击死区 */
+body .sidebar .func-menu .func-menu__item .icon-item,
+body .sidebar .nav .nav-item .icon-item,
+body .sidebar .func-menu .func-menu__item > .q-badge,
+body .sidebar .nav .nav-item > .q-badge,
+body .sidebar .func-menu-more-component .update-badge,
+body .sidebar .item-mail__activator-wrapper,
+body .sidebar .func-menu-more-component .sidebar-more-wrapper {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+}
+
+body .sidebar .func-menu-more-component .update-badge .q-badge-sub,
+body .sidebar .item-mail__badge .q-badge-sub {
+    pointer-events: none;
+}
+
+body .sidebar .func-menu-more-component .sidebar-conflict-reminder-icon {
+    top: 2px !important;
+    right: 2px !important;
+    width: 12px !important;
+    height: 12px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: none;
+}
+
+body .sidebar .func-menu-more-component .sidebar-conflict-reminder-icon svg {
+    width: 12px !important;
+    height: 12px !important;
+}
+
+body .sidebar .func-menu-more-component .update-badge .q-badge-sub {
+    top: 3px !important;
+    right: 3px !important;
+}
+
+body .sidebar .item-mail__badge .q-badge-sub {
+    right: -4px !important;
+    top: -4px !important;
+    left: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
+body .sidebar .item-mail__badge .q-badge-dot,
+body .sidebar .item-mail__badge .q-badge-dot__large {
+    width: 7px !important;
+    height: 7px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+}
+
+body .sidebar .q-tooltips__content,
+body .sidebar .sidebar-tooltips__content {
+    margin-left: 8px !important;
+}
+
+body .func-menu .func-menu__item .icon-item:before,
+body .nav .nav-item .icon-item:before {
+    background: transparent !important;
+}
+
+body .nav .nav-item:hover,
+body .func-menu .func-menu__item:hover {
+    background-color: var(--tg-bg-hover) !important;
+}
+
+body .nav .nav-item.nav-item-active,
+body .nav .nav-item[aria-selected="true"],
+body .nav .nav-item[data-active="true"],
+body .nav .nav-item:has(.tab-item-mask.is-active),
+body .func-menu .func-menu__item.active {
+    background-color: var(--tg-accent-soft) !important;
+    color: var(--tg-icon-active) !important;
+}
+
+body .nav .nav-divider {
+    height: 1px !important;
+    width: 24px !important;
+    background: var(--tg-divider) !important;
+    box-shadow: none !important;
+}
+`);
+    }
+
+    if (config.recentListStyle) {
+        parts.push(`
+/* ==================== 会话列表与搜索顶栏 (.two-col-layout / .recent-contact) ==================== */
+body .two-col-layout .two-col-layout__aside {
+    background-color: var(--tg-bg-list) !important;
+    border-right: 1px solid var(--tg-border) !important;
+}
+
+/* 左侧搜索顶栏与右侧 .chat-header 严格等高 52px 对齐 */
+body .contact-top,
+body .contact-top-bar,
+body .recent-contact .contact-top {
+    height: 52px !important;
+    box-sizing: border-box !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    align-items: center !important;
+    background-color: var(--tg-bg-list) !important;
+    border-bottom: 1px solid var(--tg-divider) !important;
+    box-shadow: none !important;
+}
+
+body .main-search__search-input {
+    border-radius: var(--tg-pill-radius) !important;
+}
+
+body .main-search .search-content {
+    background-color: var(--tg-bg-elevated) !important;
+    border: 1px solid var(--tg-border-strong) !important;
+    border-radius: var(--tg-card-radius) !important;
+    box-shadow: var(--tg-shadow-menu) !important;
+}
+
+body .contact-adder-btn {
+    width: 30px !important;
+    height: 30px !important;
+    box-sizing: border-box !important;
+    border-radius: 50% !important;
+    background-color: var(--tg-bg-input) !important;
+    border: 1px solid transparent !important;
+    transition: background-color 0.14s ease;
+}
+
+body .contact-adder-btn:hover {
+    background-color: var(--tg-bg-hover) !important;
+}
+
+body .pin-collapse-bar {
+    background: var(--tg-bg-recess) !important;
+    border-top: 1px solid var(--tg-divider) !important;
+    box-shadow: none !important;
+}
+
+body .pin-collapse-bar:hover:before {
+    background: var(--tg-bg-hover) !important;
+}
+
+body .pin-collapse-bar__text {
+    color: var(--tg-text-secondary) !important;
+}
+
+/* Telegram 高信息密度会话行与选中态 */
+body .recent-contact .list-item,
+body .recent-contact .across-mode.list-item {
+    border-bottom: none !important;
+}
+
+body .list-item--rounded-style .list-item__container:before,
+body .list-item .list-item__container,
+body .list-item .list-item__container:before,
+body .list-item .list-item__container .list-item__content,
+body .list-item .list-item__container .list-item__content:before,
+body .across-mode.list-item:before,
+body .recent-contact-item .item__content,
+body .recent-contact-item .item__content:before {
+    border-radius: var(--tg-list-item-radius) !important;
+    transition: background-color 0.12s ease;
+}
+
+${isCompact ? `
+body .recent-contact .list-item .list-item__container,
+body .recent-contact .recent-contact-item .item__content {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+` : ''}
+
+body .list-item .list-item__container .list-item__content:hover,
+body .list-item--rounded-style .list-item__container:hover:before,
+body .across-mode.list-item:hover:before,
+body .recent-contact-item:hover .item__content:before {
+    background: var(--tg-bg-hover) !important;
+}
+
+body .list-item .list-item__container .list-item__content:active,
+body .list-item--rounded-style .list-item__container:active:before,
+body .across-mode.list-item:active:before,
+body .recent-contact-item:active .item__content:before {
+    background: var(--tg-bg-pressed) !important;
+}
+
+/* Telegram 标志性当前会话蓝底白字高亮 */
+body .across-mode.list-item--selected:before,
+body .list-item--selected .list-item__content,
+body .list-item .list-item__container .list-item__content.active,
+body .recent-contact-item.recent-contact-item--selected .item__content:before {
+    background: var(--tg-bg-active-row) !important;
+    box-shadow: none !important;
+}
+
+body .across-mode.list-item--selected:hover:before,
+body .list-item--selected .list-item__content:hover,
+body .recent-contact-item.recent-contact-item--selected:hover .item__content:before {
+    background: var(--tg-bg-active-row-hover) !important;
+}
+
+body .list-item--selected .list-item__title .main-info,
+body .list-item--selected .list-item__title .main-info *,
+body .recent-contact-item--selected .item__title .main-info,
+body .recent-contact-item--selected .item__title .main-info * {
+    color: var(--tg-active-row-text) !important;
+}
+
+body .list-item--selected .list-item__title .secondary-info,
+body .list-item--selected .list-item__summary,
+body .list-item--selected .list-item__summary *,
+body .recent-contact-item--selected .item__title .secondary-info,
+body .recent-contact-item--selected .item__summary,
+body .recent-contact-item--selected .item__summary * {
+    color: var(--tg-active-row-muted) !important;
+}
+
+body .list-item .list-item__avatar .avatar,
+body .list-item .list-item__avatar .avatar img,
+body .list-item .list-item__avatar img,
+body .recent-contact-item .item__avatar .avatar,
+body .recent-contact-item .item__avatar .avatar img,
+body .recent-contact-item .item__avatar img {
+    border-radius: var(--tg-avatar-radius) !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body .list-item .list-item__title .main-info,
+body .recent-contact-item .item__title .main-info {
+    font-weight: 500;
+    color: var(--tg-text-primary);
+}
+
+body .list-item .list-item__title .secondary-info,
+body .recent-contact-item .item__title .secondary-info {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--tg-text-muted);
+}
+
+body .list-item .summary-bubble .q-badge-num,
+body .list-item .summary-bubble .q-badge-text,
+body .recent-contact-item .summary-bubble .q-badge-num,
+body .recent-contact-item .summary-bubble .q-badge-text {
+    border-radius: var(--tg-pill-radius) !important;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600 !important;
+    min-width: 18px;
+    padding: 0 5px !important;
+}
+`);
+    }
+
+    return parts.join('\n');
+}

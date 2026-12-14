@@ -1,0 +1,464 @@
+/*
+ * Copyright (c) 2026 Engine
+ * MIT License
+ */
+
+/**
+ * 聊天窗口（AIO）顶栏、Telegram 柔和圆角消息气泡、时间轴胶囊、扁平底栏与右侧抽屉样式。
+ * 作用范围：kinds: ['main', 'chat', 'record', 'other']（覆盖独立合并转发窗口 ForwardMsgWindow）。
+ * @param {import('../../shared/defaults.js').DEFAULT_CONFIG} config
+ * @returns {string}
+ */
+export function buildChatCss(config) {
+    if (!config.enabled || !config.chatBubbleStyle) return '';
+
+    const PLAIN_BUBBLE_EXCLUSIONS =
+        ':not(.container--personalization)' +
+        ':not(.ark-msg-content-container)' +
+        ':not(.mix-message__container--lottie-face)' +
+        ':not(.mix-message__container--market-face)' +
+        ':not(.mix-message__container--pic)' +
+        ':not(.mix-message__container--struct-markdown)' +
+        ':not(:has(.ark-view-message))' +
+        ':not(:has(.forward-msg))' +
+        ':not(:has(.mix-message__container--lottie-face))' +
+        ':not(:has(.mix-message__container--market-face))' +
+        ':not(:has(.mix-message__container--pic))' +
+        ':not(:has(.mix-message__container--struct-markdown))' +
+        ':not(:has(.normal-file))' +
+        ':not(:has(.file-element))';
+
+    return `
+/* ==================== 聊天画布与扁平顶栏 ==================== */
+body .aio,
+body .aio-independent,
+body .chat-content-frame,
+body .chat-container,
+body .chat-container .container-content,
+html body[window-name="ForwardMsgWindow"],
+html body[window-name="ForwardMsgWindow"] #app,
+html body[window-name="ForwardMsgWindow"] .list {
+    background-color: var(--tg-bg-chat) !important;
+    background-image: var(--tg-chat-pattern) !important;
+    background-repeat: repeat !important;
+}
+
+body .panel-header.chat-header-native,
+body .chat-header,
+body[window-name="ForwardMsgWindow"] .forward-title-bar {
+    height: 52px !important;
+    box-sizing: border-box !important;
+    background-color: var(--tg-bg-panel) !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--tg-divider) !important;
+    box-shadow: none !important;
+}
+
+body .panel-header.chat-header-native .chat-header__contact-name,
+body .panel-header.chat-header-native .chat-header__title,
+body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title {
+    font-weight: 600;
+    color: var(--tg-text-primary) !important;
+}
+
+/* ==================== 头像、居中时间轴胶囊与灰条提示 ==================== */
+body .message-container .avatar-span .avatar,
+body .message-container .avatar-span .avatar-native,
+body .message-container .message-container__avatar,
+body .message-container .avatar-span .avatar img,
+body .message-container .message-container__avatar img {
+    border-radius: var(--tg-avatar-radius) !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body .chat-msg-area__vlist .babble,
+body .message__timestamp .babble,
+body .gray-tip-message .babble,
+body .gray-tip-message__inner.babble {
+    border-radius: var(--tg-pill-radius) !important;
+    background-color: var(--tg-service-pill-bg) !important;
+    border: none !important;
+    color: var(--tg-service-pill-text) !important;
+    box-shadow: none !important;
+    padding: 3px 12px !important;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+body .message-container .user-name .send-time,
+body .message-container .only-time .send-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--tg-text-muted);
+    font-size: 11px;
+}
+
+/* ==================== Telegram 大圆角柔和消息气泡 (13px / 尾角 4px) ==================== */
+body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS},
+body .message-container .message-content__wrapper .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} {
+    box-shadow: var(--tg-bubble-shadow) !important;
+    transition: background-color 0.12s ease;
+}
+
+body[is-base-theme="true"] .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
+body[is-simple-theme="true"] .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
+body .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
+body .message-container .message-content__wrapper .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} {
+    background: var(--tg-bubble-self-bg) !important;
+    color: var(--tg-bubble-self-text) !important;
+    border: 1px solid var(--tg-bubble-self-border) !important;
+    border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-tail-radius) var(--tg-bubble-radius) !important;
+}
+
+body .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} .message-content,
+body .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} .text-element,
+body .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} .text-normal,
+body .message-container .message-content__wrapper .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} .message-content,
+body .message-container .message-content__wrapper .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} .text-element,
+body .message-container .message-content__wrapper .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} .text-normal {
+    color: var(--tg-bubble-self-text) !important;
+}
+
+body .chat-msg-area__vlist .msg-content-container.container--others${PLAIN_BUBBLE_EXCLUSIONS},
+body .message-container .message-content__wrapper .msg-content-container.container--others${PLAIN_BUBBLE_EXCLUSIONS} {
+    background: var(--tg-bubble-other-bg) !important;
+    color: var(--tg-bubble-other-text) !important;
+    border: 1px solid var(--tg-bubble-other-border) !important;
+    border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-tail-radius) !important;
+}
+
+body .chat-msg-area__vlist .msg-content-container.container--others${PLAIN_BUBBLE_EXCLUSIONS} .message-content,
+body .message-container .message-content__wrapper .msg-content-container.container--others${PLAIN_BUBBLE_EXCLUSIONS} .message-content {
+    color: var(--tg-bubble-other-text);
+}
+
+/* 个性装扮气泡、纯图片 / 表情包、Ark 小程序与合并转发保持透明无气泡底框 */
+body .msg-content-container.container--personalization,
+body .msg-content-container.ark-msg-content-container,
+body .msg-content-container:has(.ark-view-message),
+body .msg-content-container:has(.forward-msg),
+body .msg-content-container.mix-message__container--lottie-face,
+body .msg-content-container.mix-message__container--market-face,
+body .msg-content-container.mix-message__container--pic,
+body .msg-content-container:has(.mix-message__container--lottie-face),
+body .msg-content-container:has(.mix-message__container--market-face),
+body .msg-content-container:has(.mix-message__container--pic) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body .pic-element,
+body .pic-element img,
+body .image-content {
+    border-radius: 12px !important;
+}
+
+/* 多选拖拽框：仅用 inset 阴影，杜绝空闲 0x0 态左上角残留色点 */
+body .fixed-box {
+    background: var(--tg-accent-soft) !important;
+    border: none !important;
+    box-shadow: inset 0 0 0 1.5px var(--tg-accent) !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+}
+
+/* ==================== 引用、合并转发与文件卡片 ==================== */
+body .msg-content-container .reply-element {
+    border-radius: 6px !important;
+    border-left: 3px solid var(--tg-accent) !important;
+    background-color: var(--tg-accent-soft) !important;
+    padding: 4px 8px !important;
+}
+
+body .forward-msg {
+    border-radius: 12px !important;
+    background-color: var(--tg-bubble-other-bg) !important;
+    border: 1px solid var(--tg-bubble-other-border) !important;
+    border-left: 3px solid var(--tg-accent) !important;
+    box-shadow: var(--tg-bubble-shadow) !important;
+}
+
+body .forward-msg .fwd-title {
+    color: var(--tg-text-primary) !important;
+    font-weight: 600;
+}
+
+body .forward-msg .fwd-content,
+body .forward-msg .count {
+    color: var(--tg-text-secondary) !important;
+}
+
+body .forward-msg .count {
+    border-top: 1px solid var(--tg-divider) !important;
+}
+
+body .chat-msg-area__vlist .msg-content-container:has(.normal-file),
+body .chat-msg-area__vlist .msg-content-container:has(.file-element) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+body .normal-file,
+body .file-message__multi-pic {
+    border-radius: 12px !important;
+    background-color: var(--tg-bubble-other-bg) !important;
+    border: 1px solid var(--tg-bubble-other-border) !important;
+    box-shadow: var(--tg-bubble-shadow) !important;
+}
+
+body .normal-file .file-header .file-name {
+    color: var(--tg-text-primary) !important;
+}
+
+body .normal-file .file-info {
+    color: var(--tg-text-muted) !important;
+}
+
+body .file-container-action,
+body .message-file-action > * {
+    border-radius: 8px !important;
+    background-color: var(--tg-bg-panel) !important;
+    border: 1px solid var(--tg-border) !important;
+    color: var(--tg-icon-primary) !important;
+    box-shadow: var(--tg-bubble-shadow) !important;
+}
+
+body .file-container-action:hover,
+body .message-file-action > *:hover {
+    background-color: var(--tg-bg-hover) !important;
+}
+
+/* 新消息跳转与底部悬浮提示 */
+body .chat-msg-area__tip--top-btn,
+body .chat-msg-area__tip--bottom,
+body .chat-msg-area__tip--roaming {
+    border-radius: var(--tg-pill-radius) !important;
+    border: 1px solid var(--tg-border-strong) !important;
+    background-color: var(--tg-bg-elevated) !important;
+    color: var(--tg-link-text) !important;
+    box-shadow: var(--tg-shadow-menu) !important;
+}
+
+body .chat-msg-area__tip--top-btn *,
+body .chat-msg-area__tip--bottom *,
+body .chat-msg-area__tip--roaming * {
+    color: var(--tg-link-text) !important;
+}
+
+/* ==================== 表情选择面板与联想条 ==================== */
+body .sticker-bar,
+body .sticker-panel {
+    border-radius: 12px !important;
+    background-color: var(--tg-bg-elevated) !important;
+    border: 1px solid var(--tg-border-strong) !important;
+    box-shadow: var(--tg-shadow-menu) !important;
+    backdrop-filter: none !important;
+}
+
+body .sticker-panel .sticker-panel__divide {
+    background-color: var(--tg-divider) !important;
+}
+
+body .sticker-panel .tabs-container-item,
+body .sticker-panel .qqface-item,
+body .sticker-panel .stickers-item {
+    border-radius: 8px !important;
+}
+
+body .sticker-panel .tabs-container-item-active {
+    background-color: var(--tg-accent-soft) !important;
+}
+
+/* ==================== 扁平底部输入区、工具栏与发送按钮 ==================== */
+body .chat-input-area {
+    background-color: var(--tg-bg-panel) !important;
+    background-image: none !important;
+    border-top: 1px solid var(--tg-divider) !important;
+    box-shadow: none !important;
+}
+
+body .func-bar-native .bar-icon,
+body .func-bar-native .bar-icon .icon-item,
+body .header-funcbar__item {
+    border-radius: 8px !important;
+}
+
+body .func-bar-native .bar-icon:not(.separate-hover):hover:before,
+body .func-bar-native .bar-icon.separate-hover .icon-item:hover:before,
+body .func-bar-native .bar-icon.separate-hover .arrow:hover:before,
+body .header-funcbar__item:hover {
+    background: var(--tg-bg-hover) !important;
+    border-radius: 8px !important;
+}
+
+/* 严格防止中间点击死区、第 4 行文字裁剪与空编辑器多余滚动条 */
+body .chat-input-area .msg-input {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    background-color: transparent !important;
+}
+
+body .chat-input-area .msg-input *:has(.ExEditor-qq-msg-editor),
+body .chat-input-area .msg-input .qq-msg-editor__root,
+body .chat-input-area .msg-input .qq-msg-editor,
+body .chat-input-area .msg-input .qq-editor,
+body .chat-input-area .msg-input .ck-editor,
+body .chat-input-area .msg-input .ck-editor__main {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+body .chat-input-area .ExEditor-qq-msg-editor {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    box-sizing: border-box !important;
+    padding: 6px 14px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    cursor: text !important;
+    caret-color: var(--tg-accent);
+    color: var(--tg-text-primary);
+}
+
+body .chat-input-area .ExEditor-qq-msg-editor.is-empty {
+    overflow-y: hidden !important;
+}
+
+body .chat-input-area .msg-input::-webkit-scrollbar,
+body .chat-input-area .ExEditor-qq-msg-editor.is-empty::-webkit-scrollbar,
+body .chat-input-area .msg-input:has(.ExEditor-qq-msg-editor.is-empty) .q-scroll-view::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+}
+
+body .chat-input-area .ExEditor-qq-msg-editor::-webkit-scrollbar {
+    width: 6px !important;
+    background: transparent !important;
+}
+
+body .chat-input-area .ExEditor-qq-msg-editor::-webkit-scrollbar-thumb {
+    border-radius: 999px !important;
+    background-color: var(--tg-scroll-thumb) !important;
+}
+
+body .chat-input-area .editor-el__reply .reply-inline {
+    border-radius: 8px !important;
+    background-color: var(--tg-bg-recess) !important;
+    border-left: 3px solid var(--tg-accent) !important;
+    color: var(--tg-text-secondary) !important;
+    padding: 6px 10px !important;
+}
+
+body .chat-input-area .operation .send-btn-wrap {
+    height: 32px !important;
+    border-radius: var(--tg-control-radius) !important;
+    background-color: var(--tg-accent) !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease;
+}
+
+body .chat-input-area .operation .send-btn-wrap:has(.send--disabled) {
+    background-color: var(--tg-disabled-bg) !important;
+}
+
+/* 仅对 .send--disabled 显示禁止光标，保持下拉箭头可点击指针 */
+body .chat-input-area .operation .send--disabled {
+    color: var(--tg-disabled-text) !important;
+    cursor: not-allowed !important;
+}
+
+body .chat-input-area .operation .send-btn-wrap .send-setting__wrapper,
+body .chat-input-area .operation .send-btn-wrap .send-setting__wrapper * {
+    cursor: pointer !important;
+}
+
+body .chat-input-area .operation .send-btn-wrap .send-setting__wrapper,
+body .chat-input-area .operation .send-btn-wrap .send-setting__wrapper .q-icon,
+body .chat-input-area .operation .send-btn-wrap .send-setting__wrapper svg {
+    color: var(--tg-accent-text) !important;
+}
+
+body .chat-input-area .operation .send-btn-wrap:has(.send--disabled) .send-setting__wrapper,
+body .chat-input-area .operation .send-btn-wrap:has(.send--disabled) .send-setting__wrapper .q-icon,
+body .chat-input-area .operation .send-btn-wrap:has(.send--disabled) .send-setting__wrapper svg {
+    color: var(--tg-disabled-text) !important;
+}
+
+body .chat-input-area .operation .send-btn-wrap:hover:not(:has(.send--disabled)) {
+    background-color: var(--tg-accent-hover) !important;
+}
+
+/* ==================== 右侧设置抽屉与多选底部操作栏 ==================== */
+body .side-panel {
+    background-color: var(--tg-bg-panel) !important;
+    border-left: 1px solid var(--tg-border) !important;
+    box-shadow: var(--tg-shadow-menu) !important;
+}
+
+body .side-panel .panel-content .set-top,
+body .side-panel .panel-content .set-disturb,
+body .side-panel .panel-content .set-block,
+body .side-panel .panel-content .file-section .transmission-list,
+body .side-panel .panel-content .file-section .auto-download,
+body .side-panel .group-profile-card,
+body .side-panel .group-member-card {
+    border-radius: var(--tg-card-radius) !important;
+    background-color: var(--tg-bg-card) !important;
+    border: 1px solid var(--tg-divider) !important;
+    box-shadow: none !important;
+}
+
+body .side-panel .warn-button,
+body .q-button.warn-button,
+body .q-button--secondary.warn-button {
+    border-radius: var(--tg-control-radius) !important;
+    background-color: var(--tg-danger) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+}
+
+body .side-panel .warn-button:hover,
+body .q-button.warn-button:hover {
+    background-color: var(--tg-danger-hover) !important;
+}
+
+body .forward-ops .op-icon,
+body .forward-ops .q-button.op-icon {
+    border-radius: 50% !important;
+    background-color: var(--tg-bg-elevated) !important;
+    border: 1px solid var(--tg-border-strong) !important;
+    color: var(--tg-icon-primary) !important;
+    box-shadow: none !important;
+}
+
+body .forward-ops .op-icon .q-icon,
+body .forward-ops .op-icon .q-svg-icon,
+body .forward-ops .op-icon svg {
+    color: var(--tg-icon-primary) !important;
+    opacity: 1 !important;
+}
+
+body .forward-ops .op-icon:hover:not([aria-disabled="true"]):not(:disabled) {
+    background-color: var(--tg-bg-hover) !important;
+}
+`;
+}
