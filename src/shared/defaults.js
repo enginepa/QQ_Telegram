@@ -9,7 +9,7 @@ export const CONFIG_CHANNEL = 'qq-telegram:config-sync';
 export const PLUGIN_META = Object.freeze({
     pluginName: PLUGIN_ID,
     pluginAuthor: 'Engine',
-    version: '0.1.0',
+    version: '0.2.0',
     licenseName: 'MIT License',
     designOrigin: 'Telegram Desktop (tdesktop)',
 });

@@ -248,7 +248,7 @@ body .sidebar .nav [data-clover-folder-item="1"]:hover {
 }
 
 body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
-    background-color: var(--tg-bg-hover) !important;
+    background-color: var(--tg-sidebar-active) !important;
     color: var(--tg-sidebar-icon-active) !important;
 }
 
