@@ -4,6 +4,12 @@ All notable changes to `QQ_Telegram` will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- **对照 Telegram Desktop 7.5.3 实拍精修交互与布局**：
+  - **极简底栏与 `📎` 附件浮层菜单**：将底栏冗余的「图片 / 文件 / 截图」收纳进左侧回形针 `📎` 浮层菜单（「图片或视频 / 文档 / 截图」，支持点击外部与 `Esc` 关闭），将「聊天记录」上移至聊天顶栏最左侧 `🔍` 按钮，底栏仅保留 `📎` + `输入消息...` + `😀 🎤 发送`。
+  - **聊天顶栏四图标对齐**：增强 `denoise.js` 对顶栏冗余入口（视频通话、屏幕共享、远程协助、群应用、邀请/发起等）的隐藏覆盖，对齐 Telegram 7.5.3 顶栏 `🔍 · 📞 · ▯ · ⋮` 四图标排布。
+  - **消息流全宽贴边与资料卡重塑**：在 `centeredReadingColumn: false` 时显式强制消息容器 `max-width: none; margin: 0` 消除左右大留白；将 `.q-popover` 悬浮资料卡重塑为 Telegram 风格 `#17212B` 无封面圆角卡片与 `#1F2C39` 扁平圆角操作按钮。
+
 ### Added
 - 内置 **Telegram 交互增强模块**（`src/renderer/tg-enhancements.js` + `src/renderer/styles/tg-enhancements-css.js`），在设置页提供四项独立开关，支持实时切换与无残留热卸载：
   - `tgInlineBubbleMeta`：通过 `chat.onMessage` 在对方纯文本气泡内联彩色发送者昵称，并在气泡右下角展示 `HH:MM` 内联时间戳。

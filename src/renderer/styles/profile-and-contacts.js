@@ -24,12 +24,55 @@ body .qrcode-viewer-dialog,
 body .finger-memo-dialog,
 body .group-menu-panel,
 body .attribute-panel,
-body .download-box {
+body .download-box,
+body .q-popover:has(.mini-buddy),
+body .q-popover:has(.buddy-profile),
+body .q-popover:has(.mini-group) {
     border-radius: 12px !important;
     background-color: var(--tg-bg-panel) !important;
     background-image: none !important;
     border: 1px solid var(--tg-border-strong) !important;
-    box-shadow: var(--tg-shadow-dialog) !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42) !important;
+    color: var(--tg-text-primary) !important;
+}
+
+/* 对齐 Telegram 个人资料弹窗：隐藏 QQ 花哨封面渐变，使用圆形头像 + 深色操作按钮块 */
+body .mini-buddy .buddy-profile__header-bg,
+body .buddy-profile .buddy-profile__header-bg,
+body .mini-buddy [class*="cover-bg"],
+body .buddy-profile [class*="cover-bg"] {
+    background: var(--tg-bg-panel) !important;
+    background-image: none !important;
+}
+
+body .mini-buddy .avatar,
+body .mini-buddy .avatar img,
+body .buddy-profile .avatar,
+body .buddy-profile .avatar img {
+    border-radius: var(--tg-avatar-radius) !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body .mini-buddy .q-button,
+body .buddy-profile .q-button,
+body .mini-group .q-button {
+    border-radius: 10px !important;
+    background-color: var(--tg-bg-input) !important;
+    border: 1px solid transparent !important;
+    color: var(--tg-text-primary) !important;
+}
+
+body .mini-buddy .q-button:hover,
+body .buddy-profile .q-button:hover,
+body .mini-group .q-button:hover {
+    background-color: var(--tg-bg-hover) !important;
+}
+
+body .mini-buddy .q-button--primary,
+body .buddy-profile .q-button--primary {
+    background-color: var(--tg-accent) !important;
+    color: #FFFFFF !important;
 }
 
 body .group-qrcode-viewer__buttons .btn-item,

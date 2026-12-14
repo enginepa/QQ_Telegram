@@ -286,7 +286,8 @@ body .qq-tg-header-meta__sub {
     text-overflow: ellipsis;
 }
 
-body .qq-tg-panel-toggle-btn {
+body .qq-tg-panel-toggle-btn,
+body .qq-tg-search-msg-btn {
     width: 32px;
     height: 32px;
     border: none;
@@ -301,7 +302,8 @@ body .qq-tg-panel-toggle-btn {
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-body .qq-tg-panel-toggle-btn:hover {
+body .qq-tg-panel-toggle-btn:hover,
+body .qq-tg-search-msg-btn:hover {
     background-color: var(--tg-bg-hover);
     color: var(--tg-text-primary);
 }
@@ -314,9 +316,10 @@ body .qq-tg-panel-toggle-btn.is-active {
 
     if (config.tgComposerAndShortcuts && config.compactComposer !== false) {
         parts.push(`
-/* ==================== 输入栏左置回形针代理 (对齐 Telegram 左附件 + 中输入 + 右操作) ==================== */
+/* ==================== 输入栏左置回形针与 TG 附件浮层菜单 (对齐 TG 7.5.3) ==================== */
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) {
     grid-template-columns: 36px minmax(0, 1fr) auto auto !important;
+    position: relative !important;
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn {
@@ -336,9 +339,57 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn:hover {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn:hover,
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn.is-open {
     background-color: var(--tg-bg-hover);
     color: var(--tg-text-primary);
+}
+
+body .qq-tg-attach-menu {
+    position: fixed;
+    z-index: 9995;
+    min-width: 176px;
+    padding: 6px 0;
+    border-radius: 10px;
+    background-color: var(--tg-bg-panel);
+    border: 1px solid var(--tg-border-strong);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+    display: none;
+    flex-direction: column;
+    user-select: none;
+}
+
+body .qq-tg-attach-menu.is-open {
+    display: flex;
+}
+
+body .qq-tg-attach-menu__item {
+    height: 38px;
+    padding: 0 16px;
+    border: none;
+    background: transparent;
+    color: var(--tg-text-primary);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.12s ease;
+}
+
+body .qq-tg-attach-menu__item:hover {
+    background-color: var(--tg-bg-hover);
+}
+
+body .qq-tg-attach-menu__icon {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tg-icon-secondary);
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .msg-input {
@@ -356,8 +407,17 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     grid-row: 2 / 3 !important;
 }
 
+/* 将文件/图片/截图收纳进左侧回形针浮层，将聊天记录移至顶栏放大镜，底栏仅留 表情 + 语音 + 发送 */
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="文件"]),
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="文件"] {
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="文件"],
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="图片"]),
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="图片"],
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="截图"]),
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="截图"],
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="聊天记录"]),
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="聊天记录"],
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="消息记录"]),
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="消息记录"] {
     display: none !important;
 }
 `);

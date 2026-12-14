@@ -83,7 +83,16 @@ body .chat-msg-area__vlist .gray-tip-message {
     margin-right: auto !important;
     box-sizing: border-box !important;
 }
-` : ''}
+` : `
+body .chat-msg-area__vlist .message-container,
+body .chat-msg-area__vlist .gray-tip-message {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+}
+`}
 ${hideSelfAvatar ? `
 /* 隐藏己方消息右侧头像并折叠占位网格列，贴近 TG 纯气泡对话流 */
 html body .chat-msg-area__vlist .message-container--self.message-container--align-right[class] {

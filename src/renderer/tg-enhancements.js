@@ -28,6 +28,15 @@ const SVG_ATTACH =
 const SVG_SIDEBAR_PANEL =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>';
 
+const SVG_SEARCH =
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+
+const ATTACH_MENU_ICONS = {
+    media: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+    doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    shot: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
+};
+
 const DRAWER_ICONS = {
     chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
     contacts: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -101,6 +110,20 @@ function clickNativeNav(ariaKeyword) {
     return false;
 }
 
+function clickComposerBarIcon(ariaKeyword) {
+    const inputArea = document.querySelector('.chat-input-area');
+    if (!inputArea) return false;
+    const icon =
+        inputArea.querySelector(`.chat-func-bar .bar-icon[aria-label*="${ariaKeyword}"]`) ||
+        inputArea.querySelector(`.chat-func-bar .bar-icon:has([aria-label*="${ariaKeyword}"])`);
+    const target = icon?.querySelector('button, [role="button"], i, svg') || icon;
+    if (target instanceof HTMLElement) {
+        target.click();
+        return true;
+    }
+    return false;
+}
+
 function isCurrentNightMode(cfg) {
     if (cfg.themePreset === 'night' || cfg.themePreset === 'tinted') return true;
     if (cfg.themePreset === 'day') return false;
@@ -127,11 +150,15 @@ export function createTgEnhancementsController(configStore) {
     let drawerOpen = false;
     let hamburgerBtn = null;
 
-    // 3. 顶栏双行 + 右栏一键切换状态
+    // 3. 顶栏双行 + 历史搜索 + 右栏一键切换状态
+    let searchMsgBtn = null;
     let panelToggleBtn = null;
 
-    // 4. 输入栏左侧回形针代理
+    // 4. 输入栏左侧回形针代理与附件浮层菜单
     let attachBtn = null;
+    let attachMenu = null;
+    let attachMenuOpen = false;
+    let outsideClickAttached = false;
 
     // 5. DOM 观察器与快捷键
     let domObserver = null;
@@ -322,6 +349,8 @@ export function createTgEnhancementsController(configStore) {
             delete el.dataset.qqTgSplit;
         });
         document.querySelectorAll('.qq-tg-header-meta').forEach((el) => el.remove());
+        searchMsgBtn?.remove();
+        searchMsgBtn = null;
         panelToggleBtn?.remove();
         panelToggleBtn = null;
     };
@@ -374,10 +403,26 @@ export function createTgEnhancementsController(configStore) {
             }
         }
 
-        // 2. 右侧群面板一键切换按钮（仅在存在群面板容器时展示）
-        const hasGroupPanel = !!document.querySelector('.group-panel .group-box__container');
         const actionBar = header.querySelector('.func-bar-top, .func-bar-native');
-        if (hasGroupPanel && actionBar) {
+        if (!actionBar) return;
+
+        // 2. 聊天记录搜索按钮（对齐 tdesktop 顶栏最左侧 🔍，代理底栏聊天记录）
+        if (!searchMsgBtn || !searchMsgBtn.isConnected) {
+            searchMsgBtn = document.createElement('button');
+            searchMsgBtn.type = 'button';
+            searchMsgBtn.className = 'qq-tg-search-msg-btn';
+            searchMsgBtn.title = '搜索聊天记录';
+            searchMsgBtn.setAttribute('aria-label', '搜索聊天记录');
+            searchMsgBtn.innerHTML = SVG_SEARCH;
+            searchMsgBtn.addEventListener('click', () => {
+                clickComposerBarIcon('聊天记录');
+            });
+            actionBar.prepend(searchMsgBtn);
+        }
+
+        // 3. 右侧群面板一键切换按钮（对齐 tdesktop 顶栏 ▯，放在语音通话之后、更多之前）
+        const hasGroupPanel = !!document.querySelector('.group-panel .group-box__container');
+        if (hasGroupPanel) {
             if (!panelToggleBtn || !panelToggleBtn.isConnected) {
                 panelToggleBtn = document.createElement('button');
                 panelToggleBtn.type = 'button';
@@ -390,7 +435,15 @@ export function createTgEnhancementsController(configStore) {
                         hideGroupSidePanel: !configStore.get().hideGroupSidePanel,
                     });
                 });
-                actionBar.prepend(panelToggleBtn);
+                const moreIcon =
+                    actionBar.querySelector('.bar-icon[aria-label*="更多"]') ||
+                    actionBar.querySelector('.bar-icon:has([aria-label*="更多"])') ||
+                    actionBar.lastElementChild;
+                if (moreIcon && moreIcon !== searchMsgBtn) {
+                    actionBar.insertBefore(panelToggleBtn, moreIcon);
+                } else {
+                    actionBar.append(panelToggleBtn);
+                }
             }
             const isPanelVisible = currentCfg.hideGroupSidePanel === false;
             panelToggleBtn.classList.toggle('is-active', isPanelVisible);
@@ -400,7 +453,85 @@ export function createTgEnhancementsController(configStore) {
         }
     };
 
+    const closeAttachMenu = () => {
+        attachMenuOpen = false;
+        attachMenu?.classList.remove('is-open');
+        attachBtn?.classList.remove('is-open');
+    };
+
+    const onDocumentMouseDown = (event) => {
+        if (!attachMenuOpen) return;
+        const target = event.target;
+        if (target instanceof Node) {
+            if (attachMenu?.contains(target) || attachBtn?.contains(target)) {
+                return;
+            }
+        }
+        closeAttachMenu();
+    };
+
+    const ensureAttachMenuDom = () => {
+        if (attachMenu && attachMenu.isConnected) return;
+        attachMenu = document.createElement('div');
+        attachMenu.className = 'qq-tg-attach-menu';
+        attachMenu.setAttribute('role', 'menu');
+        attachMenu.setAttribute('aria-label', '发送附件菜单');
+
+        const items = [
+            { icon: ATTACH_MENU_ICONS.media, label: '图片或视频', keyword: '图片' },
+            { icon: ATTACH_MENU_ICONS.doc, label: '文档', keyword: '文件' },
+            { icon: ATTACH_MENU_ICONS.shot, label: '截图', keyword: '截图' },
+        ];
+
+        for (const item of items) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qq-tg-attach-menu__item';
+            btn.setAttribute('role', 'menuitem');
+
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'qq-tg-attach-menu__icon';
+            iconSpan.innerHTML = item.icon;
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = item.label;
+
+            btn.append(iconSpan, textSpan);
+            btn.addEventListener('click', () => {
+                closeAttachMenu();
+                clickComposerBarIcon(item.keyword);
+            });
+            attachMenu.append(btn);
+        }
+
+        document.body.append(attachMenu);
+        if (!outsideClickAttached) {
+            document.addEventListener('mousedown', onDocumentMouseDown, true);
+            outsideClickAttached = true;
+        }
+    };
+
+    const openAttachMenu = () => {
+        if (!attachBtn) return;
+        ensureAttachMenuDom();
+        const rect = attachBtn.getBoundingClientRect();
+        if (attachMenu) {
+            attachMenu.style.left = `${Math.max(8, Math.round(rect.left))}px`;
+            attachMenu.style.bottom = `${Math.max(52, Math.round(window.innerHeight - rect.top + 8))}px`;
+            attachMenu.classList.add('is-open');
+            attachBtn.classList.add('is-open');
+            attachMenuOpen = true;
+        }
+    };
+
     const cleanupAttachProxy = () => {
+        closeAttachMenu();
+        attachMenu?.remove();
+        attachMenu = null;
+        if (outsideClickAttached) {
+            document.removeEventListener('mousedown', onDocumentMouseDown, true);
+            outsideClickAttached = false;
+        }
         attachBtn?.remove();
         attachBtn = null;
     };
@@ -417,18 +548,13 @@ export function createTgEnhancementsController(configStore) {
             attachBtn = document.createElement('button');
             attachBtn.type = 'button';
             attachBtn.className = 'qq-tg-attach-btn';
-            attachBtn.title = '发送文件';
-            attachBtn.setAttribute('aria-label', '发送文件');
+            attachBtn.title = '发送图片、文档或截图';
+            attachBtn.setAttribute('aria-label', '发送附件');
             attachBtn.innerHTML = SVG_ATTACH;
-            attachBtn.addEventListener('click', () => {
-                const fileIcon =
-                    inputArea.querySelector('.chat-func-bar .bar-icon[aria-label="文件"]') ||
-                    inputArea.querySelector('.chat-func-bar .bar-icon:has([aria-label="文件"])');
-                const clickTarget =
-                    fileIcon?.querySelector('button, [role="button"], i, svg') || fileIcon;
-                if (clickTarget instanceof HTMLElement) {
-                    clickTarget.click();
-                }
+            attachBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                if (attachMenuOpen) closeAttachMenu();
+                else openAttachMenu();
             });
             inputArea.prepend(attachBtn);
         }
@@ -504,6 +630,11 @@ export function createTgEnhancementsController(configStore) {
         if (!currentCfg.enabled) return;
 
         if (event.key === 'Escape') {
+            if (attachMenuOpen) {
+                event.preventDefault();
+                closeAttachMenu();
+                return;
+            }
             if (drawerOpen) {
                 event.preventDefault();
                 closeDrawer();
