@@ -25,12 +25,7 @@ import { buildTokensCss } from './renderer/styles/tokens.js';
 
 const logger = log(PLUGIN_ID);
 
-export default function onLoad() {
-    const core = globalThis.__cloverThemeCore;
-    if (!core) {
-        logger.error('ThemeCore is required but not loaded');
-        return () => {};
-    }
+function mountWithThemeCore(core) {
     if (core.isExcludedRendererUrl(globalThis.location?.href)) {
         return () => {};
     }
@@ -77,5 +72,48 @@ export default function onLoad() {
         unregisterTheme();
         configStore.dispose();
         logger.info('QQ_Telegram renderer unloaded cleanly');
+    };
+}
+
+export default function onLoad() {
+    let unloaded = false;
+    let mountedCleanup = null;
+    let pollTimer = null;
+
+    const stopWaiting = () => {
+        if (pollTimer !== null) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+        window.removeEventListener('clover:themecore:ready', tryMount);
+    };
+
+    const tryMount = () => {
+        if (unloaded || mountedCleanup) return;
+        const core = globalThis.__cloverThemeCore;
+        if (!core) return;
+        stopWaiting();
+        mountedCleanup = mountWithThemeCore(core);
+    };
+
+    tryMount();
+    if (!mountedCleanup) {
+        window.addEventListener('clover:themecore:ready', tryMount);
+        let ticks = 0;
+        pollTimer = setInterval(() => {
+            ticks += 1;
+            tryMount();
+            if (!mountedCleanup && ticks >= 300) {
+                stopWaiting();
+                logger.error('ThemeCore is required but not loaded');
+            }
+        }, 50);
+    }
+
+    return () => {
+        unloaded = true;
+        stopWaiting();
+        mountedCleanup?.();
+        mountedCleanup = null;
     };
 }
