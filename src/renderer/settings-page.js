@@ -225,6 +225,15 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
+                            title: '精简左侧文件夹导航轨',
+                            tip: '默认隐藏「空间 / 会员 / 编辑」仅保留核心入口（所有聊天 / 联系人 / 频道）；关闭可恢复全部，隐藏项仍可在 ☰ 抽屉打开',
+                            tail: toggle({
+                                checked: cfg.compactSidebarFolders,
+                                onChange: (compactSidebarFolders) =>
+                                    void patchAndToast({ compactSidebarFolders }, '已更新左侧导航精简模式'),
+                            }),
+                        }),
+                        row({
                             title: '强制覆盖 QQ 个性装扮气泡',
                             tip: '默认开启以将 QQ 个性装扮纯文本气泡统一为 Telegram 风格；关闭可恢复原生装扮气泡',
                             tail: toggle({

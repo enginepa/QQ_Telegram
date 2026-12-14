@@ -15,6 +15,7 @@ export function buildMainShellCss(config) {
     const parts = [];
     const isCompact = config.listDensity === 'compact';
     const slimTopbar = config.slimTopbar !== false;
+    const compactSidebarFolders = config.compactSidebarFolders !== false;
 
     if (config.sidebarStyle) {
         parts.push(`
@@ -55,11 +56,16 @@ html body .global-container .topbar {
 }
 
 html body .global-container .topbar .window-control-area,
-html body .global-container .topbar .window-control-area *,
+html body .global-container .topbar .window-control-area * {
+    -webkit-app-region: no-drag !important;
+}
+
+${slimTopbar ? '' : `
 html body .global-container .topbar button,
 html body .global-container .topbar [role="button"] {
     -webkit-app-region: no-drag !important;
 }
+`}
 
 ${slimTopbar ? `
 /* 顶栏瘦身去存在感：压缩至 28px，隐藏 QQ Logo 与冗长资料条，保留窗口拖拽与最小化/最大化/关闭按钮 */
@@ -80,6 +86,16 @@ html body .global-container .topbar .user-profile-card__tools {
     pointer-events: none !important;
     height: var(--tg-topbar-height) !important;
     overflow: hidden !important;
+}
+
+/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag 就会阻止窗口拖动；强制覆盖为 drag（右上角窗口控制区除外） */
+html body .global-container .topbar .topbar-content,
+html body .global-container .topbar .qq-logo,
+html body .global-container .topbar .topbar-logo,
+html body .global-container .topbar .user-profile-card,
+html body .global-container .topbar .user-profile-card *,
+html body .global-container .topbar .no-drag-region {
+    -webkit-app-region: drag !important;
 }
 
 html body .window-title-bar--app,
@@ -167,7 +183,7 @@ body .sidebar .nav .nav-item:not(.nav-item-weather) {
     height: 58px !important;
     min-width: 100% !important;
     max-width: 100% !important;
-    padding: 7px 4px 5px !important;
+    padding: 6px 4px 6px !important;
     margin: 0 !important;
     box-sizing: border-box !important;
     border-radius: 0 !important;
@@ -179,7 +195,8 @@ body .sidebar .nav .nav-item:not(.nav-item-weather) {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
+    gap: 4px !important;
+    -webkit-app-region: no-drag !important;
     transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
 }
 
@@ -200,6 +217,7 @@ body .sidebar-nav .func-menu__item {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    -webkit-app-region: no-drag !important;
     transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
 }
 
@@ -215,6 +233,7 @@ body .sidebar .nav .nav-item:not(.nav-item-weather)::after {
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 64px;
+    flex-shrink: 0;
     pointer-events: none;
 }
 
@@ -231,6 +250,27 @@ body .sidebar .nav .nav-item:has([aria-label*="会员"])::after { content: "会�
 body .sidebar .nav .nav-item[aria-label*="更多"]::after,
 body .sidebar .nav .nav-item:has([aria-label*="更多"])::after { content: "编辑"; }
 
+${compactSidebarFolders ? `
+/* 精简左侧文件夹导航轨：零宽视觉隐藏「空间 / 会员 / 编辑」，仅保留核心入口（所有聊天 / 联系人 / 频道），同时保留 ☰ 抽屉内点击代理链路 */
+html body .sidebar .nav .nav-item:has([aria-label*="空间"]),
+html body .sidebar .nav .nav-item[aria-label*="空间"],
+html body .sidebar .nav .nav-item:has([aria-label*="会员"]),
+html body .sidebar .nav .nav-item[aria-label*="会员"],
+html body .sidebar .nav .nav-item.nav-item-more,
+html body .sidebar .nav .nav-item[aria-label*="更多"] {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+` : ''}
+
 body .sidebar .nav .nav-item .q-svg-icon,
 body .sidebar .nav .nav-item .q-icon,
 body .sidebar .func-menu .func-menu__item .q-svg-icon,
@@ -238,12 +278,19 @@ body .sidebar .func-menu .func-menu__item .q-icon {
     color: inherit !important;
 }
 
-/* 保证图标与外层 .q-badge 合理撑开，避免角标塌陷且不挤走下方文件夹标签 */
+/* 保证图标与外层容器（含空间/会员的 .nav-item-activator）统一为 26px，杜绝把下方 10px 标签挤出裁切 */
 body .sidebar .nav .nav-item .icon-item,
-body .sidebar .nav .nav-item > .q-badge {
+body .sidebar .nav .nav-item > .q-badge,
+body .sidebar .nav .nav-item > .nav-item-activator,
+body .sidebar .nav .nav-item > .nav-item-activator > .q-badge,
+body .sidebar .nav .nav-item > .more-item,
+body .sidebar .nav .nav-item > .more-item > .q-badge {
     width: auto !important;
     height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
     padding: 0 !important;
+    margin: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;

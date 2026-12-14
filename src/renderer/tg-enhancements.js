@@ -96,6 +96,15 @@ function isPlainBubbleContainer(bubbleEl, cfg) {
 }
 
 function clickNativeNav(ariaKeyword) {
+    if (ariaKeyword === '更多') {
+        const moreBtn =
+            document.querySelector('.sidebar-nav .func-menu-more-component .sidebar-more-wrapper') ||
+            document.querySelector('.sidebar-nav .func-menu-more-component');
+        if (moreBtn instanceof HTMLElement) {
+            moreBtn.click();
+            return true;
+        }
+    }
     const candidates = Array.from(
         document.querySelectorAll('.sidebar-nav .nav-item, .sidebar-nav .func-menu__item'),
     );
@@ -107,7 +116,9 @@ function clickNativeNav(ariaKeyword) {
         return label.includes(ariaKeyword);
     });
     if (target) {
-        target.click();
+        const innerBtn = target.querySelector('[role="button"], .nav-item-activator');
+        if (innerBtn instanceof HTMLElement) innerBtn.click();
+        else target.click();
         return true;
     }
     return false;

@@ -170,8 +170,10 @@ html body .sidebar-nav .func-menu-more-component {
     pointer-events: none !important;
 }
 body .qq-tg-hamburger-btn {
+    position: relative;
+    z-index: 2;
     width: 100%;
-    height: 48px;
+    height: var(--tg-header-height);
     border: none;
     background: transparent;
     color: var(--tg-sidebar-icon);
@@ -182,7 +184,13 @@ body .qq-tg-hamburger-btn {
     padding: 0;
     margin: 0;
     flex-shrink: 0;
+    -webkit-app-region: no-drag !important;
     transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+body .qq-tg-hamburger-btn * {
+    -webkit-app-region: no-drag !important;
+    pointer-events: none;
 }
 
 body .qq-tg-hamburger-btn:hover {
@@ -197,6 +205,7 @@ body .qq-tg-drawer-backdrop {
     background: rgba(0, 0, 0, 0.42);
     opacity: 0;
     pointer-events: none;
+    -webkit-app-region: no-drag !important;
     transition: opacity 0.18s ease;
 }
 
@@ -220,7 +229,12 @@ body .qq-tg-drawer {
     flex-direction: column;
     transform: translateX(-100%);
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-app-region: no-drag !important;
     user-select: none;
+}
+
+body .qq-tg-drawer * {
+    -webkit-app-region: no-drag !important;
 }
 
 body .qq-tg-drawer.is-open {

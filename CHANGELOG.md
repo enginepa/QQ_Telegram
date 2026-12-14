@@ -11,7 +11,8 @@ All notable changes to `QQ_Telegram` will be documented in this file.
   - **纸飞机 `➤` 发送按钮**：在紧凑输入栏隐藏 QQ「发送 | ▾」文字、分隔线与下拉箭头，还原 20px Telegram 纸飞机图标发送键（有内容呈主题蓝，空态柔和弱化，完整保留原生点击热区）。
   - **按发送者着色的彩色引用块**：在 `chat.onMessage` 解析被引用发送者名称并注入 `--tg-quote-color`，搭配 3px 同色左竖条与 `color-mix(..., 14%, transparent)` 柔和同色底纹。
   - **消除双汉堡冲突 + 真实抽屉资料 + 侧栏文件夹标签**：启用 TG 抽屉后零宽视觉隐藏底部重复 `≡`（保留「更多与设置」代理点击），从 `.topbar .user-avatar` / `.profile-nickname__text` / `.profile_signature` 读取真实头像昵称签名，修复底部图标 hover 宽度，并为左侧文件夹轨道补齐 10px 标签。
-  - **无缝一体化顶栏**：使用 `linear-gradient` 将 28px 顶栏左侧 72px 无缝衔接 `--tg-bg-sidebar`、右侧衔接 `--tg-bg-panel`，消除拼接断层并保留完整窗口拖拽能力。
+  - **无缝一体化顶栏**：使用 `linear-gradient` 将 28px 顶栏左侧 72px 无缝衔接 `--tg-bg-sidebar`、右侧衔接 `--tg-bg-panel`，并将隐藏的 `.user-profile-card` / `.no-drag-region` 强制覆写为 `-webkit-app-region: drag` 彻底消除顶部拖动死区。
+  - **修复 `☰` 点击热区、侧栏标签裁切与精简开关**：为 `☰` 汉堡按钮与抽屉显式声明 `-webkit-app-region: no-drag`、高度拉齐 `54px` 对齐搜索栏并修正抽屉「更多与设置」原生点击目标；统一 `.nav-item > .nav-item-activator` / `.more-item` 图标高度至 `26px` 消除「空间 / 会员」文字裁切；新增设置项 `compactSidebarFolders`（默认开启）精简隐藏「空间 / 会员 / 编辑」仅保留核心入口。
   - **输入区网格兜底防御**：对 `.chat-input-area` 下任何未点名的动态子面板统一强制 `grid-column: 1 / -1; width: 100%`，杜绝动态子面板被挤入 36px 附件窄列。
 - **对照 Telegram Desktop 7.5.3 实拍精修交互与布局**：
   - **极简底栏与 `📎` 附件浮层菜单**：将底栏冗余的「图片 / 文件 / 截图」收纳进左侧回形针 `📎` 浮层菜单（「图片或视频 / 文档 / 截图」，支持点击外部与 `Esc` 关闭），将「聊天记录」上移至聊天顶栏最左侧 `🔍` 按钮，底栏仅保留 `📎` + `输入消息...` + `😀 🎤 发送`。
