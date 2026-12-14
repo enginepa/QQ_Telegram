@@ -36,6 +36,9 @@ const DRAWER_ICONS = {
     saved: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
     qzone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     folders: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    files: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>',
+    history: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
     settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
 };
@@ -137,6 +140,107 @@ function clickNativeNav(ariaKeyword) {
         return true;
     }
     return false;
+}
+
+/**
+ * 静默触发原生「更多」弹层并直接点击指定子项，消除抽屉内再弹二级菜单的套娃体验。
+ * @param {{ selector?: string, text?: string }} matcher
+ */
+function triggerNativeMoreMenuItem(matcher) {
+    const body = document.body;
+    if (!body) return false;
+
+    const findTarget = () => {
+        const menu = document.querySelector('.q-context-menu.more-menu');
+        if (!menu) return null;
+        if (matcher.selector) {
+            const el = menu.querySelector(matcher.selector);
+            if (el instanceof HTMLElement) return el;
+        }
+        if (matcher.text) {
+            const items = Array.from(menu.querySelectorAll('a.q-context-menu-item, .more-h-menu-icon'));
+            const hit = items.find((el) => (el.textContent || '').trim() === matcher.text);
+            if (hit instanceof HTMLElement) return hit;
+        }
+        return null;
+    };
+
+    const cleanupSilent = () => {
+        body.classList.remove('qq-tg-silent-more-menu');
+    };
+
+    body.classList.add('qq-tg-silent-more-menu');
+
+    const immediate = findTarget();
+    if (immediate) {
+        immediate.click();
+        setTimeout(cleanupSilent, 120);
+        return true;
+    }
+
+    const opened = clickNativeNav('更多');
+    if (!opened) {
+        cleanupSilent();
+        return false;
+    }
+
+    let attempts = 0;
+    const poll = () => {
+        const target = findTarget();
+        if (target) {
+            target.click();
+            setTimeout(cleanupSilent, 120);
+            return;
+        }
+        attempts += 1;
+        if (attempts < 18) {
+            requestAnimationFrame(poll);
+        } else {
+            cleanupSilent();
+        }
+    };
+    requestAnimationFrame(poll);
+    return true;
+}
+
+function openNativeProfileCard() {
+    const nick = document.querySelector('.topbar .profile-nickname__text');
+    if (nick instanceof HTMLElement) {
+        nick.click();
+        return true;
+    }
+    const avatar = document.querySelector('.topbar .user-avatar');
+    if (avatar instanceof HTMLElement) {
+        avatar.click();
+        return true;
+    }
+    return false;
+}
+
+function commitNativeSignature(nextValue) {
+    const sigSpan = document.querySelector('.topbar .profile_signature');
+    if (sigSpan instanceof HTMLElement) {
+        sigSpan.click();
+    }
+    const applyValue = (tries = 0) => {
+        const input = document.querySelector('.topbar .profile_signature_input');
+        if (input instanceof HTMLInputElement) {
+            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+            if (setter) setter.call(input, nextValue);
+            else input.value = nextValue;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            input.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }),
+            );
+            input.blur();
+            return;
+        }
+        if (tries < 10) {
+            requestAnimationFrame(() => applyValue(tries + 1));
+        }
+    };
+    requestAnimationFrame(() => applyValue(0));
 }
 
 function clickComposerBarIcon(ariaKeyword) {
@@ -297,6 +401,17 @@ export function createTgEnhancementsController(configStore) {
         const header = document.createElement('div');
         header.className = 'qq-tg-drawer__header';
 
+        const profileBtn = document.createElement('button');
+        profileBtn.type = 'button';
+        profileBtn.className = 'qq-tg-drawer__profile-btn';
+        profileBtn.title = '点击打开个人资料卡（修改头像 / 昵称）';
+        profileBtn.addEventListener('click', () => {
+            closeDrawer();
+            setTimeout(() => {
+                openNativeProfileCard();
+            }, 0);
+        });
+
         drawerAvatarEl = document.createElement('div');
         drawerAvatarEl.className = 'qq-tg-drawer__avatar';
         drawerAvatarEl.textContent = 'Q';
@@ -305,11 +420,55 @@ export function createTgEnhancementsController(configStore) {
         drawerNameEl.className = 'qq-tg-drawer__name';
         drawerNameEl.textContent = 'QQ Desktop';
 
-        const sub = document.createElement('div');
+        profileBtn.append(drawerAvatarEl, drawerNameEl);
+
+        const sub = document.createElement('button');
+        sub.type = 'button';
         sub.className = 'qq-tg-drawer__sub';
+        sub.title = '点击编辑个性签名';
         sub.textContent = '在线 · Telegram 风格模式';
 
-        header.append(drawerAvatarEl, drawerNameEl, sub);
+        sub.addEventListener('click', () => {
+            if (header.querySelector('.qq-tg-drawer__sig-input')) return;
+            const currentSig =
+                document.querySelector('.topbar .profile_signature')?.textContent?.trim() || '';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'qq-tg-drawer__sig-input';
+            input.value = currentSig;
+            input.placeholder = '输入个性签名，回车保存';
+            sub.style.display = 'none';
+            header.append(input);
+            input.focus();
+            input.select();
+
+            let finished = false;
+            const finish = (save) => {
+                if (finished) return;
+                finished = true;
+                const nextVal = input.value.trim();
+                input.remove();
+                sub.style.display = '';
+                if (save && nextVal !== currentSig) {
+                    sub.textContent = nextVal || '编辑个性签名';
+                    commitNativeSignature(nextVal);
+                }
+            };
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    finish(true);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    finish(false);
+                }
+            });
+            input.addEventListener('blur', () => finish(true));
+        });
+
+        header.append(profileBtn, sub);
 
         const list = document.createElement('div');
         list.className = 'qq-tg-drawer__list';
@@ -349,10 +508,6 @@ export function createTgEnhancementsController(configStore) {
             closeDrawer();
             clickNativeNav('频道');
         }, { nativeKeyword: '频道' });
-        addItem(DRAWER_ICONS.saved, '我的手机 / 收藏', () => {
-            closeDrawer();
-            clickNativeNav('我的手机');
-        }, { nativeKeyword: '我的手机' });
         addItem(DRAWER_ICONS.qzone, 'QQ 空间', () => {
             closeDrawer();
             clickNativeNav('空间');
@@ -361,11 +516,25 @@ export function createTgEnhancementsController(configStore) {
             closeDrawer();
             window.dispatchEvent(new CustomEvent('clover:folders:open-manager'));
         }, { extraAttrs: { 'data-clover-folders-entry': '1' } });
-        addItem(DRAWER_ICONS.settings, '更多与设置', () => {
+        addItem(DRAWER_ICONS.saved, '收藏', () => {
             closeDrawer();
-            setTimeout(() => {
-                clickNativeNav('更多');
-            }, 0);
+            setTimeout(() => triggerNativeMoreMenuItem({ selector: '.item-collection' }), 0);
+        });
+        addItem(DRAWER_ICONS.files, '文件', () => {
+            closeDrawer();
+            setTimeout(() => triggerNativeMoreMenuItem({ selector: '.item-folder' }), 0);
+        });
+        addItem(DRAWER_ICONS.history, '聊天记录管理', () => {
+            closeDrawer();
+            setTimeout(() => triggerNativeMoreMenuItem({ text: '聊天记录管理' }), 0);
+        });
+        addItem(DRAWER_ICONS.settings, '设置', () => {
+            closeDrawer();
+            setTimeout(() => triggerNativeMoreMenuItem({ text: '设置' }), 0);
+        });
+        addItem(DRAWER_ICONS.lock, '锁定', () => {
+            closeDrawer();
+            setTimeout(() => triggerNativeMoreMenuItem({ text: '锁定' }), 0);
         });
 
         drawerSwitchEl = document.createElement('span');
@@ -396,6 +565,7 @@ export function createTgEnhancementsController(configStore) {
 
     const unmountDrawerDom = () => {
         closeDrawer();
+        document.body?.classList.remove('qq-tg-silent-more-menu');
         if (foldersEventsAttached) {
             window.removeEventListener('clover:folders:changed', onFoldersProtocolEvent);
             window.removeEventListener('clover:folders:disposed', onFoldersProtocolEvent);

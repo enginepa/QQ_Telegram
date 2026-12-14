@@ -12,6 +12,11 @@ All notable changes to `QQ_Telegram` will be documented in this file.
   - **按发送者着色的彩色引用块**：在 `chat.onMessage` 解析被引用发送者名称并注入 `--tg-quote-color`，搭配 3px 同色左竖条与 `color-mix(..., 14%, transparent)` 柔和同色底纹。
   - **消除双汉堡冲突 + 真实抽屉资料 + 侧栏文件夹标签**：启用 TG 抽屉后零宽视觉隐藏底部重复 `≡`（保留「更多与设置」代理点击），从 `.topbar .user-avatar` / `.profile-nickname__text` / `.profile_signature` 读取真实头像昵称签名，修复底部图标 hover 宽度，并为左侧文件夹轨道补齐 10px 标签。
   - **无缝一体化顶栏**：使用 `linear-gradient` 将 28px 顶栏左侧 72px 无缝衔接 `--tg-bg-sidebar`、右侧衔接 `--tg-bg-panel`，并将隐藏的 `.user-profile-card` / `.no-drag-region` 强制覆写为 `-webkit-app-region: drag` 彻底消除顶部拖动死区。
+  - **修复顶栏拖拽全屏拦截、抽屉资料/签名编辑、一级扁平菜单与窄屏重叠**：
+    - 修复隐藏态 `.qq-tg-drawer-backdrop` 与 `.qq-tg-drawer` 在关闭时仍声明 `-webkit-app-region: no-drag` 覆盖整窗导致顶栏完全无法拖动的根因，同时用 `app-region: drag !important` 覆盖 QQ 原生 `.profile_longnick.no-drag-region`。
+    - 抽屉头部头像与昵称支持点击直接打开 QQ 原生个人资料卡，个性签名支持在抽屉内点击行内编辑并回车直写 QQ 原生签名。
+    - 取消抽屉内「更多与设置」二次弹窗套娃，改为静默代理原生菜单实现一级直达：**收藏 / 文件 / 聊天记录管理 / 设置 / 锁定**。
+    - 适配 QQ 窄屏/精简模式（`body[is-narrow="true"]`），防止瘦身顶栏把窄屏搜索区与 `+` 按钮压出遮挡首行会话。
   - **修复「更多与设置」弹出失效、抽屉动态去重与松耦合分组协议**：将底部原生 `≡` 保留为左下角 `34×34` 透明几何锚点并修正点击目标为 `.func-menu-more-component .icon-item`（CDP 实测完整弹出「收藏 / 设置 / 退出账号」原生菜单）；抽屉按主界面侧栏实际可见状态动态隐藏重复入口；新增 `clover:folders:*` 与 `[data-clover-folder-item="1"]` 松耦合联动支持（零硬依赖，检测到外部群分组插件时自动适配轨道并在抽屉呈现「管理聊天分组」）。
   - **修复 `☰` 点击热区、侧栏标签裁切与精简开关**：为 `☰` 汉堡按钮与抽屉显式声明 `-webkit-app-region: no-drag`、高度拉齐 `54px` 对齐搜索栏并修正抽屉「更多与设置」原生点击目标；统一 `.nav-item > .nav-item-activator` / `.more-item` 图标高度至 `26px` 消除「空间 / 会员」文字裁切；新增设置项 `compactSidebarFolders`（默认开启）精简隐藏「空间 / 会员 / 编辑」仅保留核心入口。
   - **输入区网格兜底防御**：对 `.chat-input-area` 下任何未点名的动态子面板统一强制 `grid-column: 1 / -1; width: 100%`，杜绝动态子面板被挤入 36px 附件窄列。

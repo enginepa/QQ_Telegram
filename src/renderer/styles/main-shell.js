@@ -53,29 +53,66 @@ html body .global-container .topbar {
     border-bottom: none !important;
     box-shadow: none !important;
     -webkit-app-region: drag !important;
+    app-region: drag !important;
 }
 
 html body .global-container .topbar .window-control-area,
 html body .global-container .topbar .window-control-area * {
     -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
 }
 
 ${slimTopbar ? '' : `
 html body .global-container .topbar button,
 html body .global-container .topbar [role="button"] {
     -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
 }
 `}
 
 ${slimTopbar ? `
-/* 顶栏瘦身去存在感：压缩至 28px，隐藏 QQ Logo 与冗长资料条，保留窗口拖拽与最小化/最大化/关闭按钮 */
-html body .global-container .container-topbar,
-html body .global-container .topbar,
-html body .global-container .topbar .topbar-content {
+/* 顶栏瘦身去存在感：宽屏下压缩至 28px，隐藏 QQ Logo 与冗长资料条，保留窗口拖拽与右上角控制区 */
+html body:not([is-narrow="true"]) .global-container .container-topbar,
+html body:not([is-narrow="true"]) .global-container .topbar,
+html body:not([is-narrow="true"]) .global-container .topbar .topbar-content {
     height: var(--tg-topbar-height) !important;
     min-height: var(--tg-topbar-height) !important;
     max-height: var(--tg-topbar-height) !important;
     box-sizing: border-box !important;
+}
+
+/* 窄屏/精简模式 (body[is-narrow="true"])：顶栏下方承载搜索条，禁止强压 28px 导致 + 按钮溢出遮挡首行会话 */
+html body[is-narrow="true"] .global-container .container-topbar,
+html body[is-narrow="true"] .global-container .topbar,
+html body[is-narrow="true"] .global-container .topbar .topbar-content {
+    height: auto !important;
+    min-height: var(--tg-topbar-height) !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+}
+
+html body[is-narrow="true"] .global-container .topbar .topbar-content {
+    padding-top: var(--tg-topbar-height) !important;
+}
+
+html body[is-narrow="true"] .global-container .topbar .topbar-profile,
+html body[is-narrow="true"] .global-container .topbar .user-profile-card {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html body[is-narrow="true"] .global-container .topbar .main-search,
+html body[is-narrow="true"] .global-container .topbar .main-search *,
+html body[is-narrow="true"] .global-container .topbar .contact-adder-btn,
+html body[is-narrow="true"] .global-container .topbar input,
+html body[is-narrow="true"] .global-container .topbar button {
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
 }
 
 html body .global-container .topbar .qq-logo,
@@ -88,14 +125,18 @@ html body .global-container .topbar .user-profile-card__tools {
     overflow: hidden !important;
 }
 
-/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag 就会阻止窗口拖动；强制覆盖为 drag（右上角窗口控制区除外） */
+/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag/app-region:no-drag 就会阻止窗口拖动；强制覆盖为 drag */
 html body .global-container .topbar .topbar-content,
 html body .global-container .topbar .qq-logo,
 html body .global-container .topbar .topbar-logo,
 html body .global-container .topbar .user-profile-card,
 html body .global-container .topbar .user-profile-card *,
+html body .global-container .topbar .user-profile-card__content *,
+html body .global-container .topbar .profile_longnick.no-drag-region,
+html body .global-container .topbar .user-profile-card__long-nick.no-drag-region,
 html body .global-container .topbar .no-drag-region {
     -webkit-app-region: drag !important;
+    app-region: drag !important;
 }
 
 html body .window-title-bar--app,

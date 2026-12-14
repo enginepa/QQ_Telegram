@@ -198,20 +198,39 @@ body .qq-tg-hamburger-btn:hover {
     color: #FFFFFF;
 }
 
+/* 静默代理触发原生「更多」弹层（收藏/文件/聊天记录管理/设置/锁定）时隐藏二级浮层，实现一级直达 */
+html body.qq-tg-silent-more-menu .q-context-menu.more-menu,
+html body.qq-tg-silent-more-menu .q-context-menu.q-context-menu__mixed-type {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: none !important;
+}
+
 body .qq-tg-drawer-backdrop {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
     z-index: 9998;
     background: rgba(0, 0, 0, 0.42);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    -webkit-app-region: no-drag !important;
+    -webkit-app-region: unset !important;
+    app-region: unset !important;
     transition: opacity 0.18s ease;
 }
 
 body .qq-tg-drawer-backdrop.is-open {
+    inset: 0;
+    width: auto;
+    height: auto;
+    visibility: visible;
     opacity: 1;
     pointer-events: auto;
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
 }
 
 body .qq-tg-drawer {
@@ -228,17 +247,30 @@ body .qq-tg-drawer {
     display: flex;
     flex-direction: column;
     transform: translateX(-100%);
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    -webkit-app-region: no-drag !important;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+    -webkit-app-region: unset !important;
+    app-region: unset !important;
     user-select: none;
 }
 
-body .qq-tg-drawer * {
-    -webkit-app-region: no-drag !important;
+body .qq-tg-drawer:not(.is-open) * {
+    -webkit-app-region: unset !important;
+    app-region: unset !important;
 }
 
 body .qq-tg-drawer.is-open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
+}
+
+body .qq-tg-drawer.is-open * {
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
 }
 
 body .qq-tg-drawer__header {
@@ -246,7 +278,26 @@ body .qq-tg-drawer__header {
     border-bottom: 1px solid var(--tg-divider);
     display: flex;
     flex-direction: column;
+    gap: 8px;
+}
+
+body .qq-tg-drawer__profile-btn {
+    border: none;
+    background: transparent;
+    padding: 6px;
+    margin: -6px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.14s ease;
+}
+
+body .qq-tg-drawer__profile-btn:hover {
+    background-color: var(--tg-bg-hover);
 }
 
 body .qq-tg-drawer__avatar {
@@ -281,6 +332,36 @@ body .qq-tg-drawer__sub {
     font-size: 12px;
     color: var(--tg-link-text);
     line-height: 16px;
+    border: none;
+    background: transparent;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    max-width: calc(100% + 12px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: background-color 0.14s ease;
+}
+
+body .qq-tg-drawer__sub:hover {
+    background-color: var(--tg-bg-hover);
+}
+
+body .qq-tg-drawer__sig-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    font-size: 12px;
+    line-height: 16px;
+    border-radius: 6px;
+    border: 1px solid var(--tg-accent);
+    background-color: var(--tg-bg-input);
+    color: var(--tg-text-primary);
+    outline: none;
+    user-select: text;
 }
 
 body .qq-tg-drawer__list {
