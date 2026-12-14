@@ -34,6 +34,18 @@ html body .dark-mode-overlay {
     background: transparent !important;
 }
 
+html body .global-container .container-content {
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+
+html body .global-container .container-topbar,
+html body .global-container .topbar {
+    background-color: var(--tg-bg-sidebar) !important;
+    border-bottom: 1px solid var(--tg-border) !important;
+    box-shadow: none !important;
+}
+
 html body .global-container .container-content .container-content-view[class],
 html body[q-theme="dark"] .global-container .container-content .container-content-view[class],
 html body[is-base-theme="true"][q-theme="dark"] .global-container .container-content .container-content-view[class],
@@ -75,6 +87,8 @@ html body[is-simple-theme="true"][q-theme="dark"] .sidebar-nav[class] {
 
 body .container-content .container-sidebar,
 body .sidebar {
+    width: var(--tg-sidebar-width) !important;
+    min-width: var(--tg-sidebar-width) !important;
     border-right: 1px solid var(--tg-border) !important;
     box-shadow: none !important;
 }
@@ -95,10 +109,10 @@ body .sidebar .func-menu .func-menu__item_wrap {
 
 body .sidebar .nav .nav-item:not(.nav-item-weather),
 body .sidebar .func-menu .func-menu__item {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    max-width: 38px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
     padding: 0 !important;
     margin: 2px auto !important;
     box-sizing: border-box !important;
@@ -106,7 +120,7 @@ body .sidebar .func-menu .func-menu__item {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    transition: background-color 0.14s ease, color 0.14s ease;
+    transition: background-color var(--tg-transition-normal), color var(--tg-transition-normal);
 }
 
 /* 保证图标与外层 .q-badge 完整撑满 38x38 热区，防止角标塌陷与点击死区 */
@@ -211,14 +225,15 @@ body .two-col-layout .two-col-layout__aside {
     border-right: 1px solid var(--tg-border) !important;
 }
 
-/* 左侧搜索顶栏与右侧 .chat-header 严格等高 52px 对齐 */
+/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐 */
 body .contact-top,
 body .contact-top-bar,
 body .recent-contact .contact-top {
-    height: 52px !important;
+    height: var(--tg-header-height) !important;
+    min-height: var(--tg-header-height) !important;
+    max-height: var(--tg-header-height) !important;
     box-sizing: border-box !important;
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
+    padding: 10px 12px !important;
     align-items: center !important;
     background-color: var(--tg-bg-list) !important;
     border-bottom: 1px solid var(--tg-divider) !important;
@@ -264,9 +279,10 @@ body .pin-collapse-bar__text {
     color: var(--tg-text-secondary) !important;
 }
 
-/* Telegram 高信息密度会话行与选中态 */
+/* Telegram 高信息密度会话行与贴边实心蓝选中态 */
 body .recent-contact .list-item,
-body .recent-contact .across-mode.list-item {
+body .recent-contact .across-mode.list-item,
+body .recent-contact .recent-contact-item {
     border-bottom: none !important;
 }
 
@@ -279,50 +295,83 @@ body .across-mode.list-item:before,
 body .recent-contact-item .item__content,
 body .recent-contact-item .item__content:before {
     border-radius: var(--tg-list-item-radius) !important;
-    transition: background-color 0.12s ease;
+    transition: background-color var(--tg-transition-fast);
+}
+
+/* 置顶未选中项采用极克制底色，避免灰块割裂 */
+body .recent-contact-item.recent-contact-item--top:not(.recent-contact-item--selected) .item__content {
+    background-color: var(--tg-bg-pinned) !important;
 }
 
 ${isCompact ? `
 body .recent-contact .list-item .list-item__container,
 body .recent-contact .recent-contact-item .item__content {
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
+    padding: 7px 12px !important;
 }
-` : ''}
+
+body .recent-contact-item .item__avatar,
+body .recent-contact-item .item__avatar .avatar {
+    width: 42px !important;
+    height: 42px !important;
+}
+` : `
+body .recent-contact .list-item .list-item__container,
+body .recent-contact .recent-contact-item .item__content {
+    padding: 10px 12px !important;
+}
+
+body .recent-contact-item .item__avatar,
+body .recent-contact-item .item__avatar .avatar {
+    width: 46px !important;
+    height: 46px !important;
+}
+`}
 
 body .list-item .list-item__container .list-item__content:hover,
 body .list-item--rounded-style .list-item__container:hover:before,
 body .across-mode.list-item:hover:before,
-body .recent-contact-item:hover .item__content:before {
+body .recent-contact-item:not(.recent-contact-item--selected):hover .item__content,
+body .recent-contact-item:not(.recent-contact-item--selected):hover .item__content:before {
     background: var(--tg-bg-hover) !important;
+    background-color: var(--tg-bg-hover) !important;
 }
 
 body .list-item .list-item__container .list-item__content:active,
 body .list-item--rounded-style .list-item__container:active:before,
 body .across-mode.list-item:active:before,
-body .recent-contact-item:active .item__content:before {
+body .recent-contact-item:not(.recent-contact-item--selected):active .item__content,
+body .recent-contact-item:not(.recent-contact-item--selected):active .item__content:before {
     background: var(--tg-bg-pressed) !important;
+    background-color: var(--tg-bg-pressed) !important;
 }
 
-/* Telegram 标志性当前会话蓝底白字高亮 */
-body .across-mode.list-item--selected:before,
-body .list-item--selected .list-item__content,
-body .list-item .list-item__container .list-item__content.active,
-body .recent-contact-item.recent-contact-item--selected .item__content:before {
+/* Telegram 标志性当前会话实心主题蓝底 + 纯白字阶 */
+html body .recent-contact .across-mode.list-item--selected[class]:before,
+html body .recent-contact .list-item--selected[class] .list-item__content[class],
+html body .recent-contact .list-item .list-item__container .list-item__content.active[class],
+html body .recent-contact .recent-contact-item.recent-contact-item--selected[class] .item__content[class],
+html body .recent-contact .recent-contact-item.recent-contact-item--selected[class] .item__content[class]:before,
+html body .recent-contact-item.recent-contact-item--top.recent-contact-item--selected[class] .item__content[class],
+html body .recent-contact-item.recent-contact-item--top.recent-contact-item--selected[class] .item__content[class]:before {
     background: var(--tg-bg-active-row) !important;
+    background-color: var(--tg-bg-active-row) !important;
     box-shadow: none !important;
 }
 
-body .across-mode.list-item--selected:hover:before,
-body .list-item--selected .list-item__content:hover,
-body .recent-contact-item.recent-contact-item--selected:hover .item__content:before {
+html body .recent-contact .across-mode.list-item--selected[class]:hover:before,
+html body .recent-contact .list-item--selected[class] .list-item__content[class]:hover,
+html body .recent-contact .recent-contact-item.recent-contact-item--selected[class]:hover .item__content[class],
+html body .recent-contact .recent-contact-item.recent-contact-item--selected[class]:hover .item__content[class]:before,
+html body .recent-contact-item.recent-contact-item--top.recent-contact-item--selected[class]:hover .item__content[class],
+html body .recent-contact-item.recent-contact-item--top.recent-contact-item--selected[class]:hover .item__content[class]:before {
     background: var(--tg-bg-active-row-hover) !important;
+    background-color: var(--tg-bg-active-row-hover) !important;
 }
 
-body .list-item--selected .list-item__title .main-info,
-body .list-item--selected .list-item__title .main-info *,
-body .recent-contact-item--selected .item__title .main-info,
-body .recent-contact-item--selected .item__title .main-info * {
+body .list-item--selected .list-item__title,
+body .list-item--selected .list-item__title *,
+body .recent-contact-item--selected .item__title,
+body .recent-contact-item--selected .item__title * {
     color: var(--tg-active-row-text) !important;
 }
 
@@ -333,6 +382,15 @@ body .recent-contact-item--selected .item__title .secondary-info,
 body .recent-contact-item--selected .item__summary,
 body .recent-contact-item--selected .item__summary * {
     color: var(--tg-active-row-muted) !important;
+}
+
+/* 选中会话上的未读角标反色为白底蓝字（tdesktop 经典细节） */
+body .recent-contact-item--selected .summary-bubble .q-badge-num,
+body .recent-contact-item--selected .summary-bubble .q-badge-text,
+body .list-item--selected .summary-bubble .q-badge-num,
+body .list-item--selected .summary-bubble .q-badge-text {
+    background-color: #FFFFFF !important;
+    color: var(--tg-bg-active-row) !important;
 }
 
 body .list-item .list-item__avatar .avatar,
@@ -347,15 +405,24 @@ body .recent-contact-item .item__avatar img {
 }
 
 body .list-item .list-item__title .main-info,
-body .recent-contact-item .item__title .main-info {
-    font-weight: 500;
+body .recent-contact-item .item__title .main-info,
+body .recent-contact-item .item__title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
     color: var(--tg-text-primary);
+}
+
+body .recent-contact-item .item__summary {
+    font-size: 13px;
+    line-height: 18px;
 }
 
 body .list-item .list-item__title .secondary-info,
 body .recent-contact-item .item__title .secondary-info {
     font-variant-numeric: tabular-nums;
     font-size: 12px;
+    font-weight: 400;
     color: var(--tg-text-muted);
 }
 

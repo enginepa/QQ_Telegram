@@ -19,7 +19,13 @@ body .q-button {
     font-family: var(--tg-font-ui);
     font-weight: 500;
     box-shadow: none !important;
-    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    transition: background-color var(--tg-transition-normal), border-color var(--tg-transition-normal), color var(--tg-transition-normal), box-shadow var(--tg-transition-fast);
+}
+
+body .q-button:focus-visible,
+body .q-pulldown-menu-button:focus-visible {
+    outline: none !important;
+    box-shadow: var(--tg-focus-ring) !important;
 }
 
 body .q-button--primary {
@@ -162,6 +168,14 @@ body .q-search__input:focus-within,
 body .q-search__input.is-focus {
     border-color: var(--tg-accent) !important;
     background-color: var(--tg-bg-panel) !important;
+    box-shadow: var(--tg-focus-ring) !important;
+}
+
+body .q-input.is-disabled,
+body .q-textarea.is-disabled,
+body .q-switch.is-disabled {
+    opacity: 0.56 !important;
+    cursor: not-allowed !important;
 }
 
 /* ==================== 下拉菜单 & 右键菜单 ==================== */

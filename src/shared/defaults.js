@@ -25,6 +25,9 @@ export const DEFAULT_CONFIG = Object.freeze({
     avatarShape: 'circle',
     chatBackground: 'solid',
     listDensity: 'compact',
+    compactComposer: true,
+    centeredReadingColumn: true,
+    overridePersonalizationBubble: false,
     controlsStyle: true,
     sidebarStyle: true,
     recentListStyle: true,
@@ -40,6 +43,9 @@ export const DEFAULT_CONFIG = Object.freeze({
 
 const BOOLEAN_KEYS = [
     'enabled',
+    'compactComposer',
+    'centeredReadingColumn',
+    'overridePersonalizationBubble',
     'controlsStyle',
     'sidebarStyle',
     'recentListStyle',

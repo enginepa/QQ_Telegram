@@ -179,6 +179,33 @@ export function registerTelegramSettingsPage(configStore) {
                                 onChange: (listDensity) => void patchAndToast({ listDensity }, '已更新列表密度'),
                             }),
                         }),
+                        row({
+                            title: '极简 TG 紧凑输入栏',
+                            tip: '压缩底部输入区高度并将发送按钮贴合至右下角，关闭则恢复标准三段式输入栏',
+                            tail: toggle({
+                                checked: cfg.compactComposer,
+                                onChange: (compactComposer) =>
+                                    void patchAndToast({ compactComposer }, '已更新输入栏布局'),
+                            }),
+                        }),
+                        row({
+                            title: '宽屏消息阅读列居中 (920px)',
+                            tip: '宽屏窗口下将聊天消息列居中限制在 920px 内以提升阅读舒适度，窄屏自动铺满',
+                            tail: toggle({
+                                checked: cfg.centeredReadingColumn,
+                                onChange: (centeredReadingColumn) =>
+                                    void patchAndToast({ centeredReadingColumn }, '已更新消息阅读宽度'),
+                            }),
+                        }),
+                        row({
+                            title: '强制覆盖 QQ 个性装扮气泡',
+                            tip: '默认关闭以保留 QQ 原生装扮气泡；开启后将纯文本个性气泡统一为 Telegram 风格',
+                            tail: toggle({
+                                checked: cfg.overridePersonalizationBubble,
+                                onChange: (overridePersonalizationBubble) =>
+                                    void patchAndToast({ overridePersonalizationBubble }, '已更新个性气泡策略'),
+                            }),
+                        }),
                     ]),
                 );
 

@@ -31,10 +31,12 @@ function buildPresetVarBlock(preset, usePattern) {
     --tg-bg-input: #F1F2F4;
     --tg-bg-hover: #F1F1F1;
     --tg-bg-pressed: #E5E7EB;
+    --tg-bg-pinned: #F7F8FA;
     --tg-bg-active-row: #419FD9;
     --tg-bg-active-row-hover: #3A95CE;
     --tg-active-row-text: #FFFFFF;
     --tg-active-row-muted: rgba(255, 255, 255, 0.84);
+    --tg-focus-ring: 0 0 0 2px rgba(51, 144, 236, 0.28);
 
     --tg-accent: #3390EC;
     --tg-accent-hover: #2B7FD4;
@@ -219,10 +221,12 @@ function buildPresetVarBlock(preset, usePattern) {
     --tg-bg-input: #273647;
     --tg-bg-hover: #243241;
     --tg-bg-pressed: #1A2531;
+    --tg-bg-pinned: rgba(255, 255, 255, 0.03);
     --tg-bg-active-row: #2F5C86;
     --tg-bg-active-row-hover: #356795;
     --tg-active-row-text: #F5F9FC;
     --tg-active-row-muted: rgba(242, 246, 250, 0.80);
+    --tg-focus-ring: 0 0 0 2px rgba(94, 181, 247, 0.34);
 
     --tg-accent: #5EB5F7;
     --tg-accent-hover: #4CA6EB;
@@ -406,10 +410,12 @@ function buildPresetVarBlock(preset, usePattern) {
     --tg-bg-input: #242F3D;
     --tg-bg-hover: #202B36;
     --tg-bg-pressed: #151E27;
+    --tg-bg-pinned: rgba(255, 255, 255, 0.025);
     --tg-bg-active-row: #2B5278;
     --tg-bg-active-row-hover: #325C86;
     --tg-active-row-text: #FFFFFF;
     --tg-active-row-muted: rgba(245, 245, 245, 0.80);
+    --tg-focus-ring: 0 0 0 2px rgba(82, 136, 193, 0.36);
 
     --tg-accent: #5288C1;
     --tg-accent-hover: #4A7EB5;
@@ -603,7 +609,12 @@ html body.q-theme-tokens-dark {
     --tg-card-radius: 10px;
     --tg-control-radius: 8px;
     --tg-pill-radius: 999px;
-    --tg-list-item-radius: 8px;
+    --tg-list-item-radius: 0px;
+    --tg-header-height: 54px;
+    --tg-sidebar-width: 60px;
+    --tg-reading-max-width: 920px;
+    --tg-transition-fast: 120ms ease;
+    --tg-transition-normal: 140ms ease;
 }`;
 
     let themeRules = '';

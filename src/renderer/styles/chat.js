@@ -12,8 +12,12 @@
 export function buildChatCss(config) {
     if (!config.enabled || !config.chatBubbleStyle) return '';
 
+    const keepPersonalization = !config.overridePersonalizationBubble;
+    const centeredReading = config.centeredReadingColumn !== false;
+    const compactComposer = config.compactComposer !== false;
+
     const PLAIN_BUBBLE_EXCLUSIONS =
-        ':not(.container--personalization)' +
+        (keepPersonalization ? ':not(.container--personalization)' : '') +
         ':not(.ark-msg-content-container)' +
         ':not(.mix-message__container--lottie-face)' +
         ':not(.mix-message__container--market-face)' +
@@ -29,7 +33,7 @@ export function buildChatCss(config) {
         ':not(:has(.file-element))';
 
     return `
-/* ==================== 聊天画布与扁平顶栏 ==================== */
+/* ==================== 聊天画布与扁平 54px 顶栏 ==================== */
 body .aio,
 body .aio-independent,
 body .chat-content-frame,
@@ -46,13 +50,34 @@ html body[window-name="ForwardMsgWindow"] .list {
 body .panel-header.chat-header-native,
 body .chat-header,
 body[window-name="ForwardMsgWindow"] .forward-title-bar {
-    height: 52px !important;
+    height: var(--tg-header-height) !important;
+    min-height: var(--tg-header-height) !important;
+    max-height: var(--tg-header-height) !important;
     box-sizing: border-box !important;
+    align-items: center !important;
     background-color: var(--tg-bg-panel) !important;
     background-image: none !important;
     border-bottom: 1px solid var(--tg-divider) !important;
     box-shadow: none !important;
 }
+
+/* ==================== 消息阅读列宽与连续消息节奏 ==================== */
+html body .chat-msg-area__vlist .ml-item .message-container[class],
+html body .chat-msg-area__vlist .message-container[class] {
+    padding: 4px 20px !important;
+    box-sizing: border-box !important;
+}
+${centeredReading ? `
+body .chat-msg-area__vlist .message-container,
+body .chat-msg-area__vlist .message__timestamp,
+body .chat-msg-area__vlist .gray-tip-message {
+    max-width: var(--tg-reading-max-width) !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+}
+` : ''}
 
 body .panel-header.chat-header-native .chat-header__contact-name,
 body .panel-header.chat-header-native .chat-header__title,
@@ -96,8 +121,12 @@ body .message-container .only-time .send-time {
 /* ==================== Telegram 大圆角柔和消息气泡 (13px / 尾角 4px) ==================== */
 body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS},
 body .message-container .message-content__wrapper .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} {
+    padding: 7px 11px !important;
+    max-width: min(560px, 72vw);
+    font-size: 14px;
+    line-height: 1.45;
     box-shadow: var(--tg-bubble-shadow) !important;
-    transition: background-color 0.12s ease;
+    transition: background-color var(--tg-transition-fast);
 }
 
 body[is-base-theme="true"] .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
@@ -105,6 +134,7 @@ body[is-simple-theme="true"] .chat-msg-area__vlist .msg-content-container.contai
 body .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
 body .message-container .message-content__wrapper .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS} {
     background: var(--tg-bubble-self-bg) !important;
+    background-image: none !important;
     color: var(--tg-bubble-self-text) !important;
     border: 1px solid var(--tg-bubble-self-border) !important;
     border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-tail-radius) var(--tg-bubble-radius) !important;
@@ -122,6 +152,7 @@ body .message-container .message-content__wrapper .msg-content-container.contain
 body .chat-msg-area__vlist .msg-content-container.container--others${PLAIN_BUBBLE_EXCLUSIONS},
 body .message-container .message-content__wrapper .msg-content-container.container--others${PLAIN_BUBBLE_EXCLUSIONS} {
     background: var(--tg-bubble-other-bg) !important;
+    background-image: none !important;
     color: var(--tg-bubble-other-text) !important;
     border: 1px solid var(--tg-bubble-other-border) !important;
     border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-tail-radius) !important;
@@ -132,8 +163,22 @@ body .message-container .message-content__wrapper .msg-content-container.contain
     color: var(--tg-bubble-other-text);
 }
 
-/* 个性装扮气泡、纯图片 / 表情包、Ark 小程序与合并转发保持透明无气泡底框 */
-body .msg-content-container.container--personalization,
+${keepPersonalization ? `
+/* 个性装扮气泡默认保留原生装扮，不覆盖底框 */
+body .msg-content-container.container--personalization {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+` : `
+/* 开启覆盖个性装扮气泡时隐藏底层装扮贴图 */
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} .bubble-bg,
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} [class*="bubble-bg"] {
+    display: none !important;
+}
+`}
+
+/* 纯图片 / 表情包、Ark 小程序与合并转发始终保持透明无气泡底框 */
 body .msg-content-container.ark-msg-content-container,
 body .msg-content-container:has(.ark-view-message),
 body .msg-content-container:has(.forward-msg),
@@ -274,11 +319,53 @@ body .sticker-panel .tabs-container-item-active {
 
 /* ==================== 扁平底部输入区、工具栏与发送按钮 ==================== */
 body .chat-input-area {
+    position: relative !important;
     background-color: var(--tg-bg-panel) !important;
     background-image: none !important;
     border-top: 1px solid var(--tg-divider) !important;
     box-shadow: none !important;
 }
+
+body .chat-input-area .chat-func-bar {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 4px 12px 0 !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+}
+
+body .chat-input-area .operation {
+    height: 44px !important;
+    padding: 0 14px !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+}
+
+${compactComposer ? `
+/* 极简 TG 紧凑输入栏：压缩输入区总高并将发送区贴合右下角，保留完整编辑热区与多行滚动 */
+body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) {
+    height: min(var(--inputAreaHeight, 112px), 116px) !important;
+    min-height: 88px !important;
+}
+
+body .chat-input-area .chat-func-bar {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 2px 10px 0 !important;
+}
+
+body .chat-input-area .operation {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 10px !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 5 !important;
+    background: transparent !important;
+}
+` : ''}
 
 body .func-bar-native .bar-icon,
 body .func-bar-native .bar-icon .icon-item,
@@ -330,7 +417,7 @@ body .chat-input-area .ExEditor-qq-msg-editor {
     min-height: 0 !important;
     max-height: 100% !important;
     box-sizing: border-box !important;
-    padding: 6px 14px !important;
+    padding: ${compactComposer ? '6px 116px 8px 14px' : '6px 14px'} !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     cursor: text !important;
@@ -368,15 +455,22 @@ body .chat-input-area .editor-el__reply .reply-inline {
 }
 
 body .chat-input-area .operation .send-btn-wrap {
-    height: 32px !important;
+    height: 30px !important;
     border-radius: var(--tg-control-radius) !important;
     background-color: var(--tg-accent) !important;
     border: none !important;
     box-shadow: none !important;
-    transition: background-color 0.14s ease;
+    overflow: hidden;
+    transition: background-color var(--tg-transition-normal);
 }
 
-body .chat-input-area .operation .send-btn-wrap:has(.send--disabled) {
+body .chat-input-area .operation .send-btn-wrap .send {
+    height: 30px !important;
+    border-radius: var(--tg-control-radius) 0 0 var(--tg-control-radius) !important;
+}
+
+html body .chat-input-area .operation .send-btn-wrap[class]:has(.send--disabled),
+html body .chat-input-area .operation .send-btn-wrap.send-btn--disabled[class] {
     background-color: var(--tg-disabled-bg) !important;
 }
 
