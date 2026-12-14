@@ -403,5 +403,30 @@ body .clovernt-panel::-webkit-scrollbar-thumb:hover,
 body .qqstickers::-webkit-scrollbar-thumb:hover {
     background-color: var(--tg-scroll-thumb-hover) !important;
 }
+
+/* ==================== 托盘菜单与托盘通知浮窗 (ThemeCore tray-menu / tray-notification) ==================== */
+html[data-ct-window="tray-menu"] body,
+html[data-ct-window="tray-menu"] #app,
+html[data-ct-window="tray-notification"] body,
+html[data-ct-window="tray-notification"] #app {
+    font-family: var(--tg-font-ui) !important;
+    color: var(--tg-text-primary) !important;
+    background-color: var(--tg-bg-elevated) !important;
+    border: 1px solid var(--tg-border-strong) !important;
+    border-radius: var(--tg-card-radius) !important;
+    box-sizing: border-box !important;
+}
+
+html[data-ct-window="tray-menu"] body [class*="item"]:hover,
+html[data-ct-window="tray-notification"] body [class*="item"]:hover {
+    background-color: var(--tg-bg-hover) !important;
+    border-radius: var(--tg-control-radius) !important;
+}
+
+html[data-ct-window="tray-notification"] body a,
+html[data-ct-window="tray-notification"] body [class*="btn"],
+html[data-ct-window="tray-notification"] body [class*="action"] {
+    color: var(--tg-accent) !important;
+}
 `;
 }

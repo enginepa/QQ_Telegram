@@ -43,6 +43,9 @@ body .aio-independent,
 body .chat-content-frame,
 body .chat-container,
 body .chat-container .container-content,
+html[data-ct-window="forward"] body,
+html[data-ct-window="forward"] #app,
+html[data-ct-window="forward"] .list,
 html body[window-name="ForwardMsgWindow"],
 html body[window-name="ForwardMsgWindow"] #app,
 html body[window-name="ForwardMsgWindow"] .list {
@@ -130,6 +133,7 @@ html body .group-panel .group-box__container {
 
 body .panel-header.chat-header-native .chat-header__contact-name,
 body .panel-header.chat-header-native .chat-header__title,
+html[data-ct-window="forward"] .forward-title-bar .window-title-bar__title,
 body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title {
     font-size: 14px;
     font-weight: 600;
@@ -615,7 +619,7 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
 }
 
 /* 兜底防御：任何未点名的动态子面板（语音录制、引用条、拖拽层等）强制跨全列铺满，绝不被挤进 36px 附件窄列 */
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > :not(.qq-tg-attach-btn):not(.msg-input):not(.chat-func-bar):not(.operation):not(.expression-panel):not(.expression-bar):not(.resize-handler) {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > :not(.qq-tg-attach-btn):not(.qq-tg-reply-bar):not(.msg-input):not(.chat-func-bar):not(.operation):not(.expression-panel):not(.expression-bar):not(.resize-handler) {
     grid-column: 1 / -1 !important;
     grid-row: 1 / 2 !important;
     width: 100% !important;
