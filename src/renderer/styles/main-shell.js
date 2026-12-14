@@ -254,8 +254,8 @@ body .nav .nav-item[aria-selected="true"],
 body .nav .nav-item[data-active="true"],
 body .nav .nav-item:has(.tab-item-mask.is-active),
 body .func-menu .func-menu__item.active {
-    background: transparent !important;
-    background-color: transparent !important;
+    background: var(--tg-bg-hover) !important;
+    background-color: var(--tg-bg-hover) !important;
     color: var(--tg-sidebar-icon-active) !important;
 }
 
@@ -264,15 +264,7 @@ body .nav .nav-item[aria-selected="true"]:after,
 body .nav .nav-item[data-active="true"]:after,
 body .nav .nav-item:has(.tab-item-mask.is-active):after,
 body .func-menu .func-menu__item.active:after {
-    content: "" !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 12px !important;
-    bottom: 12px !important;
-    width: 3px !important;
-    border-radius: 0 3px 3px 0 !important;
-    background-color: var(--tg-sidebar-icon-active) !important;
-    pointer-events: none !important;
+    display: none !important;
 }
 
 body .nav .nav-divider {
@@ -292,7 +284,7 @@ body .two-col-layout .two-col-layout__aside {
     border-right: 1px solid var(--tg-border) !important;
 }
 
-/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐 */
+/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐，去底线还原 TG 干净通透感 */
 body .contact-top,
 body .contact-top-bar,
 body .recent-contact .contact-top {
@@ -303,8 +295,14 @@ body .recent-contact .contact-top {
     padding: 10px 12px !important;
     align-items: center !important;
     background-color: var(--tg-bg-list) !important;
-    border-bottom: 1px solid var(--tg-divider) !important;
+    border-bottom: none !important;
     box-shadow: none !important;
+}
+
+body .contact-top-bar .q-search__input {
+    height: 34px !important;
+    border-radius: 17px !important;
+    padding-left: 12px !important;
 }
 
 body .main-search__search-input {
@@ -371,26 +369,33 @@ body .recent-contact-item.recent-contact-item--top:not(.recent-contact-item--sel
 }
 
 ${isCompact ? `
+/* 对齐 dialogs.style: dialogsRowHeight 62px, 46px 圆形头像 */
 body .recent-contact .list-item .list-item__container,
 body .recent-contact .recent-contact-item .item__content {
-    padding: 7px 12px !important;
-}
-
-body .recent-contact-item .item__avatar,
-body .recent-contact-item .item__avatar .avatar {
-    width: 42px !important;
-    height: 42px !important;
-}
-` : `
-body .recent-contact .list-item .list-item__container,
-body .recent-contact .recent-contact-item .item__content {
-    padding: 10px 12px !important;
+    height: 62px !important;
+    box-sizing: border-box !important;
+    padding: 8px 12px !important;
+    align-items: center !important;
 }
 
 body .recent-contact-item .item__avatar,
 body .recent-contact-item .item__avatar .avatar {
     width: 46px !important;
     height: 46px !important;
+}
+` : `
+body .recent-contact .list-item .list-item__container,
+body .recent-contact .recent-contact-item .item__content {
+    height: 68px !important;
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    align-items: center !important;
+}
+
+body .recent-contact-item .item__avatar,
+body .recent-contact-item .item__avatar .avatar {
+    width: 48px !important;
+    height: 48px !important;
 }
 `}
 

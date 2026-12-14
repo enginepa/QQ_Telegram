@@ -13,7 +13,7 @@ export function buildChatCss(config) {
     if (!config.enabled || !config.chatBubbleStyle) return '';
 
     const keepPersonalization = !config.overridePersonalizationBubble;
-    const centeredReading = config.centeredReadingColumn !== false;
+    const centeredReading = config.centeredReadingColumn === true;
     const compactComposer = config.compactComposer !== false;
     const hideSelfAvatar = config.hideSelfAvatar !== false;
 
@@ -359,17 +359,17 @@ body .chat-input-area .operation {
 }
 
 ${compactComposer ? `
-/* 单行 TG 紧凑输入栏 (对齐 chat_helpers.style: historySendSize 46px, historyComposeFieldMaxHeight 224px) */
+/* 单行 TG 紧凑输入栏 (对齐真实 TG 布局：左侧极简输入区 + 右侧克制图标与无框发送按钮) */
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) {
     display: grid !important;
-    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
     grid-template-rows: auto auto !important;
     align-items: end !important;
-    column-gap: 6px !important;
+    column-gap: 4px !important;
     height: auto !important;
-    min-height: 48px !important;
+    min-height: 46px !important;
     max-height: 224px !important;
-    padding: 6px 10px !important;
+    padding: 5px 12px !important;
     box-sizing: border-box !important;
 }
 
@@ -386,8 +386,40 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     height: 4px !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input {
     grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 36px !important;
+    max-height: 204px !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input .ExEditor-qq-msg-editor {
+    height: auto !important;
+    min-height: 36px !important;
+    max-height: 204px !important;
+    padding: 8px 6px !important;
+    line-height: 20px !important;
+    position: relative !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input .ExEditor-qq-msg-editor.is-empty:before {
+    content: "输入消息..." !important;
+    position: absolute !important;
+    left: 6px !important;
+    top: 8px !important;
+    color: var(--tg-text-muted) !important;
+    pointer-events: none !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar {
+    grid-column: 2 !important;
     grid-row: 2 !important;
     width: auto !important;
     height: 36px !important;
@@ -399,28 +431,14 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar .bar-icon {
-    width: 28px !important;
+    width: 30px !important;
     height: 32px !important;
+    opacity: 0.78;
+    transition: opacity var(--tg-transition-fast);
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    min-height: 36px !important;
-    max-height: 204px !important;
-    border-radius: var(--tg-control-radius) !important;
-    background-color: transparent !important;
-}
-
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input .ExEditor-qq-msg-editor {
-    height: auto !important;
-    min-height: 36px !important;
-    max-height: 204px !important;
-    padding: 8px 10px !important;
-    line-height: 20px !important;
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar .bar-icon:hover {
+    opacity: 1;
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation {
@@ -429,10 +447,36 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     position: static !important;
     width: auto !important;
     height: 36px !important;
-    padding: 0 !important;
+    padding: 0 0 0 4px !important;
     margin: 0 !important;
     align-items: center !important;
     background: transparent !important;
+}
+
+/* 去除笨重灰框，还原 TG 扁平透明发送区（有内容时呈 TG 主题蓝） */
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap[class],
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap.send-btn--disabled[class],
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap[class]:has(.send--disabled) {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding-right: 4px !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send {
+    padding: 0 8px !important;
+    color: var(--tg-icon-active) !important;
+    font-weight: 600 !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send--disabled,
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send--disabled .send-msg {
+    color: var(--tg-text-muted) !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .divider {
+    background-color: var(--tg-divider) !important;
 }
 ` : ''}
 

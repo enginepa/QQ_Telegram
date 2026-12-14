@@ -103,6 +103,19 @@ body .msg-text-tail {
     box-shadow: none !important;
     color: var(--tg-text-muted) !important;
 }
+
+/* 精简输入栏 QQ 专属冗余按钮（红包/语音转文字/机器人指令），保留表情/截图/文件/图片/语音/聊天记录 */
+body .chat-func-bar .bar-icon:has([aria-label*="红包"]),
+body .chat-func-bar .bar-icon[aria-label*="红包"],
+body .chat-func-bar .bar-icon:has([aria-label*="语音输入文字"]),
+body .chat-func-bar .bar-icon[aria-label*="语音输入文字"],
+body .chat-func-bar .bar-icon:has([aria-label*="机器人指令"]),
+body .chat-func-bar .bar-icon[aria-label*="机器人指令"],
+body .group-member-list [class*="qzone"],
+body .group-member-list [class*="update-status"],
+body .group-member-list [class*="active-tag"] {
+    display: none !important;
+}
 `);
     }
 

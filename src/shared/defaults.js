@@ -27,7 +27,7 @@ export const DEFAULT_CONFIG = Object.freeze({
     listDensity: 'compact',
     slimTopbar: true,
     compactComposer: true,
-    centeredReadingColumn: true,
+    centeredReadingColumn: false,
     hideSelfAvatar: true,
     overridePersonalizationBubble: false,
     controlsStyle: true,
