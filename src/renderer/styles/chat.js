@@ -19,6 +19,7 @@ export function buildChatCss(config) {
     const hideGroupSidePanel = config.hideGroupSidePanel !== false;
 
     const PLAIN_BUBBLE_EXCLUSIONS =
+        ':where(' +
         (keepPersonalization ? ':not(.container--personalization)' : '') +
         ':not(.ark-msg-content-container)' +
         ':not(.mix-message__container--lottie-face)' +
@@ -32,7 +33,8 @@ export function buildChatCss(config) {
         ':not(:has(.mix-message__container--pic))' +
         ':not(:has(.mix-message__container--struct-markdown))' +
         ':not(:has(.normal-file))' +
-        ':not(:has(.file-element))';
+        ':not(:has(.file-element))' +
+        ')';
 
     return `
 /* ==================== 聊天画布与扁平 54px 顶栏 ==================== */

@@ -23,6 +23,9 @@ const SVG_SIDEBAR_PANEL =
 const SVG_SEARCH =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
+const SVG_DOUBLE_CHECK =
+    '<svg width="14" height="10" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 5.6 4.4 9 10.6 2"/><polyline points="5.6 5.6 9 9 15.2 2"/></svg>';
+
 const ATTACH_MENU_ICONS = {
     media: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
     doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
@@ -84,11 +87,35 @@ function isPlainBubbleContainer(bubbleEl, cfg) {
     ) {
         return false;
     }
-    // 纯图片无正文文字时不强插文本气泡元信息
-    const hasPic = !!bubbleEl.querySelector('.pic-element');
+    // 纯图片/视频无正文文字时不强插文本气泡元信息（由媒体悬浮时间胶囊接管）
+    const hasMedia = !!bubbleEl.querySelector('.pic-element, .video-element');
     const hasText = !!bubbleEl.querySelector('.text-element, .reply-element');
-    if (hasPic && !hasText) return false;
+    if (hasMedia && !hasText) return false;
     return true;
+}
+
+function isMediaOnlyBubbleContainer(bubbleEl) {
+    if (!bubbleEl) return false;
+    if (
+        bubbleEl.classList.contains('ark-msg-content-container') ||
+        bubbleEl.classList.contains('mix-message__container--lottie-face') ||
+        bubbleEl.classList.contains('mix-message__container--market-face') ||
+        bubbleEl.classList.contains('mix-message__container--struct-markdown')
+    ) {
+        return false;
+    }
+    if (
+        bubbleEl.querySelector(
+            '.ark-view-message, .forward-msg, .normal-file, .file-element, .mix-message__container--lottie-face, .mix-message__container--market-face, .mix-message__container--struct-markdown',
+        )
+    ) {
+        return false;
+    }
+    const hasMedia =
+        bubbleEl.classList.contains('mix-message__container--pic') ||
+        !!bubbleEl.querySelector('.pic-element, .video-element');
+    const hasText = !!bubbleEl.querySelector('.text-element, .reply-element');
+    return hasMedia && !hasText;
 }
 
 function findNativeNavElement(ariaKeyword) {
@@ -842,7 +869,33 @@ export function createTgEnhancementsController(configStore) {
                 const bubbleEl =
                     contentEl.closest('.msg-content-container') ||
                     containerEl.querySelector('.msg-content-container');
-                if (!isPlainBubbleContainer(bubbleEl, currentCfg)) return;
+                if (!bubbleEl) return;
+
+                const timeText = formatMessageTime(message?.msgTime);
+
+                // 纯图片 / 视频消息：右下角悬浮 Telegram 半透明圆角时间胶囊
+                if (!isPlainBubbleContainer(bubbleEl, currentCfg)) {
+                    if (!timeText || !isMediaOnlyBubbleContainer(bubbleEl)) return;
+                    const mediaTimeNode = document.createElement('span');
+                    mediaTimeNode.className = 'qq-tg-media-time';
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = timeText;
+                    mediaTimeNode.append(textSpan);
+                    if (isSelf) {
+                        const checkSpan = document.createElement('span');
+                        checkSpan.className = 'qq-tg-inline-time__check';
+                        checkSpan.innerHTML = SVG_DOUBLE_CHECK;
+                        mediaTimeNode.append(checkSpan);
+                    }
+                    bubbleEl.dataset.qqTgMediaTime = '1';
+                    bubbleEl.append(mediaTimeNode);
+                    return () => {
+                        mediaTimeNode.remove();
+                        if (bubbleEl.dataset.qqTgMediaTime) {
+                            delete bubbleEl.dataset.qqTgMediaTime;
+                        }
+                    };
+                }
 
                 let senderNode = null;
                 let timeNode = null;
@@ -878,21 +931,28 @@ export function createTgEnhancementsController(configStore) {
                     }
                 }
 
-                // 3. 每条文本气泡右下角同行内联时间戳 (HH:MM) + 末尾隐形占位符
+                // 3. 每条文本气泡右下角同行内联时间戳 (HH:MM + 己方 ✓✓) + 末尾隐形占位符
                 let spacerNode = null;
-                const timeText = formatMessageTime(message?.msgTime);
                 if (timeText) {
                     const msgContentEl =
                         bubbleEl.querySelector('.message-content.mix-message__inner, .message-content.reply-message__inner, .message-content') ||
                         bubbleEl;
                     spacerNode = document.createElement('span');
-                    spacerNode.className = 'qq-tg-time-spacer';
+                    spacerNode.className = isSelf ? 'qq-tg-time-spacer qq-tg-time-spacer--self' : 'qq-tg-time-spacer';
                     spacerNode.setAttribute('aria-hidden', 'true');
                     msgContentEl.append(spacerNode);
 
                     timeNode = document.createElement('span');
                     timeNode.className = 'qq-tg-inline-time';
-                    timeNode.textContent = timeText;
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = timeText;
+                    timeNode.append(textSpan);
+                    if (isSelf) {
+                        const checkSpan = document.createElement('span');
+                        checkSpan.className = 'qq-tg-inline-time__check';
+                        checkSpan.innerHTML = SVG_DOUBLE_CHECK;
+                        timeNode.append(checkSpan);
+                    }
                     bubbleEl.append(timeNode);
                 }
 
@@ -975,13 +1035,22 @@ export function createTgEnhancementsController(configStore) {
             const container = item.querySelector('.message-container');
             if (!container) return null;
             const isSelf = container.classList.contains('message-container--self');
-            const avatarSrc = container.querySelector('.avatar-span img')?.getAttribute('src') || '';
+            const avatarImgSrc = container.querySelector('.avatar-span img')?.getAttribute('src') || '';
+            const avatarBg =
+                !avatarImgSrc
+                    ? container.querySelector('.avatar-span .avatar, .avatar-span .avatar-native')?.style?.backgroundImage || ''
+                    : '';
+            const userNameEl = container.querySelector('.user-name');
             const nameText =
                 container.querySelector('.qq-tg-inline-sender')?.textContent?.trim() ||
-                container.querySelector('.user-name')?.textContent?.trim() ||
+                userNameEl?.querySelector('.text-ellipsis, .user-name__text')?.textContent?.trim() ||
+                userNameEl?.textContent?.trim() ||
                 '';
-            const idPart = avatarSrc || nameText;
-            if (!isSelf && !idPart) return null;
+            const idPart = avatarImgSrc || avatarBg || nameText;
+            if (!isSelf && !idPart) {
+                // 私聊场景通常不含 .user-name 且头像可能懒加载，统一归为当前私聊对象
+                return !userNameEl ? 'other:peer' : null;
+            }
             return `${isSelf ? 'self' : 'other'}:${idPart}`;
         };
 

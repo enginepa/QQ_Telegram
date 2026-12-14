@@ -76,10 +76,17 @@ body .qq-tg-time-spacer {
     user-select: none;
 }
 
+body .qq-tg-time-spacer.qq-tg-time-spacer--self {
+    width: 58px;
+}
+
 body .qq-tg-inline-time {
     position: absolute;
     right: 10px;
     bottom: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     font-size: 11px;
     line-height: 14px;
     font-variant-numeric: tabular-nums;
@@ -90,9 +97,81 @@ body .qq-tg-inline-time {
     white-space: nowrap;
 }
 
+body .qq-tg-inline-time__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
 body .msg-content-container.container--self .qq-tg-inline-time {
     color: var(--tg-bubble-self-text);
-    opacity: 0.72;
+    opacity: 0.78;
+}
+
+/* 纯图片 / 视频消息右下角 Telegram 半透明悬浮时间胶囊 */
+body .msg-content-container[data-qq-tg-media-time="1"] {
+    position: relative !important;
+    width: fit-content !important;
+}
+
+body .qq-tg-media-time {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: #FFFFFF;
+    font-size: 11px;
+    line-height: 14px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+/* 连续消息中的纯图片/视频气泡同步收紧内侧圆角 */
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
+    border-radius: 12px 12px 12px 5px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
+    border-radius: 5px 12px 12px 5px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
+    border-radius: 5px 12px 12px 12px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
+    border-radius: 12px 12px 5px 12px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
+    border-radius: 12px 5px 5px 12px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
+    border-radius: 12px 5px 12px 12px !important;
 }
 
 /* Telegram 连续消息分组圆角与末条气泡 SVG 弯曲小尾巴 */
