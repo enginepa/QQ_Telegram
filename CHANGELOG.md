@@ -4,7 +4,14 @@ All notable changes to `QQ_Telegram` will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- 设置页新增 **隐藏群聊右侧公告 / 成员栏** 开关（`hideGroupSidePanel`，默认开启）：隐藏 `.group-panel > .group-box__container`，让聊天画布像 Telegram Desktop 一样占满右侧空间，可随时在设置页恢复显示。
+
 ### Changed
+- **深度对齐 Telegram Desktop 7.2.5 实拍与官方规范**：
+  - **消息流与气泡重构**：对方头像改为 Telegram 标志性的底端对齐（`align-self: end`）并校准至 `34px`；默认开启 `overridePersonalizationBubble` 以解决 QQ 个性装扮消息背景透明问题；默认关闭 `centeredReadingColumn` 让对话贴合左右边缘；优化 `.message__timestamp` 为居中半透明胶囊。
+  - **输入栏与顶栏精简**：将单行输入栏翻转为左输入（带 `"输入消息..."` 占位）+ 中右精简图标 + 最右透明扁平发送区（单行总高 `47px`）；在去噪模式下隐藏输入栏与聊天顶栏 QQ 专属冗余入口（红包、语音转文字、机器人指令、屏幕共享、群应用、邀请加群）以及群成员动态标签。
+  - **侧栏与列表去红精修**：侧栏激活态改为整格 `#202B36` 柔和底色 + 强调色图标，侧栏红点转为 TG 蓝；搜索框 `+` 按钮去圆底框弱化，列表行高与头像对齐 `dialogsRowHeight: 62px` / `46px`。
 - **对照官方 tdesktop `.style` 四项结构级精修**：
   - **顶栏瘦身去存在感（`window.style`）**：新增 `slimTopbar` 开关（默认开启），将 `.topbar` 压缩至 `28px` 并隐藏 QQ Logo 与资料装饰条（保留窗口拖拽及最小化/最大化/关闭按钮），由 `54px` 左右顶栏直接承接顶部视觉。
   - **单行 TG 紧凑输入栏（`chat_helpers.style`）**：升级 `compactComposer` 为 3 列 CSS Grid 单行左右排布（工具栏左置、`.ExEditor-qq-msg-editor` 居中自适应 `48px–224px`、发送按钮右置），完整保留点击热区与多行滚动。

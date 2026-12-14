@@ -16,6 +16,7 @@ export function buildChatCss(config) {
     const centeredReading = config.centeredReadingColumn === true;
     const compactComposer = config.compactComposer !== false;
     const hideSelfAvatar = config.hideSelfAvatar !== false;
+    const hideGroupSidePanel = config.hideGroupSidePanel !== false;
 
     const PLAIN_BUBBLE_EXCLUSIONS =
         (keepPersonalization ? ':not(.container--personalization)' : '') +
@@ -95,23 +96,61 @@ html body .chat-msg-area__vlist .message-container--self .avatar-span {
     min-width: 0 !important;
 }
 ` : ''}
+${hideGroupSidePanel ? `
+/* 隐藏群聊右侧公告/成员栏，让聊天画布占满右侧空间（贴齐 Telegram Desktop 默认布局） */
+html body .group-panel > .group-box__container,
+html body .group-panel .group-box__container {
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
+}
+` : ''}
 
 body .panel-header.chat-header-native .chat-header__contact-name,
 body .panel-header.chat-header-native .chat-header__title,
 body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title {
+    font-size: 14px;
     font-weight: 600;
     color: var(--tg-text-primary) !important;
 }
 
-/* ==================== 头像、居中时间轴胶囊与灰条提示 ==================== */
+/* ==================== 头像底端对齐 (Telegram 标志性排布)、居中时间轴胶囊与灰条提示 ==================== */
+html body .chat-msg-area__vlist .message-container:not(.message-container--self) .avatar-span {
+    align-self: end !important;
+    margin-bottom: 2px !important;
+}
+
 body .message-container .avatar-span .avatar,
 body .message-container .avatar-span .avatar-native,
 body .message-container .message-container__avatar,
 body .message-container .avatar-span .avatar img,
 body .message-container .message-container__avatar img {
+    width: 34px !important;
+    height: 34px !important;
     border-radius: var(--tg-avatar-radius) !important;
     border: none !important;
     box-shadow: none !important;
+}
+
+body .message-container .user-name {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 18px !important;
+    margin-bottom: 2px !important;
+}
+
+body .chat-msg-area__vlist .message__timestamp {
+    width: fit-content !important;
+    min-width: 0 !important;
+    margin: 10px auto !important;
+    padding: 3px 11px !important;
+    border-radius: var(--tg-pill-radius) !important;
+    background-color: var(--tg-service-pill-bg) !important;
+    color: var(--tg-service-pill-text) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 18px !important;
+    font-variant-numeric: tabular-nums;
 }
 
 body .chat-msg-area__vlist .babble,

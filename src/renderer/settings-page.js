@@ -216,8 +216,17 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
+                            title: '隐藏群聊右侧公告 / 成员栏',
+                            tip: '默认收起 QQ 右侧群公告与成员栏，让聊天画布像 Telegram 一样占满右侧空间',
+                            tail: toggle({
+                                checked: cfg.hideGroupSidePanel,
+                                onChange: (hideGroupSidePanel) =>
+                                    void patchAndToast({ hideGroupSidePanel }, '已更新右侧群面板显示'),
+                            }),
+                        }),
+                        row({
                             title: '强制覆盖 QQ 个性装扮气泡',
-                            tip: '默认关闭以保留 QQ 原生装扮气泡；开启后将纯文本个性气泡统一为 Telegram 风格',
+                            tip: '默认开启以将 QQ 个性装扮纯文本气泡统一为 Telegram 风格；关闭可恢复原生装扮气泡',
                             tail: toggle({
                                 checked: cfg.overridePersonalizationBubble,
                                 onChange: (overridePersonalizationBubble) =>

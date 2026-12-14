@@ -104,13 +104,16 @@ body .msg-text-tail {
     color: var(--tg-text-muted) !important;
 }
 
-/* 精简输入栏 QQ 专属冗余按钮（红包/语音转文字/机器人指令），保留表情/截图/文件/图片/语音/聊天记录 */
+/* 精简输入栏与聊天顶栏 QQ 专属冗余按钮（红包/语音转文字/机器人指令/屏幕共享/群应用/邀请加群） */
 body .chat-func-bar .bar-icon:has([aria-label*="红包"]),
 body .chat-func-bar .bar-icon[aria-label*="红包"],
 body .chat-func-bar .bar-icon:has([aria-label*="语音输入文字"]),
 body .chat-func-bar .bar-icon[aria-label*="语音输入文字"],
 body .chat-func-bar .bar-icon:has([aria-label*="机器人指令"]),
 body .chat-func-bar .bar-icon[aria-label*="机器人指令"],
+body .chat-header [aria-label="屏幕共享"],
+body .chat-header [aria-label="群应用"],
+body .chat-header [aria-label="邀请加群"],
 body .group-member-list [class*="qzone"],
 body .group-member-list [class*="update-status"],
 body .group-member-list [class*="active-tag"] {

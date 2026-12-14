@@ -11,10 +11,10 @@
   - 默认 `Auto` 模式跟随 QQ 亮暗主题自动在 `Day` / `Night` 间切换。
 - **Telegram Desktop 标志性细节与结构对齐（对照官方 `window.style` / `dialogs.style` / `chat.style` / `chat_helpers.style`）**：
   - 顶栏瘦身去存在感（`slimTopbar`，压缩 `.topbar` 至 `28px` 并保留窗口拖拽与最小化/最大化/关闭按钮），由 `54px` 严格等高的左搜索栏与右聊天顶栏承接顶部视觉；
-  - `72px` 深底文件夹化侧边栏（去圆角高亮底块，采用纯图标 + 强调色激活态与左侧 3px 指示条）；
-  - 边缘贴合的实心主题蓝会话选中行配纯白字阶与反色未读角标，支持紧凑 / 舒适两档密度；
-  - 单行 TG 紧凑输入栏（`compactComposer`，默认开启）：三列 Grid 将工具图标、自适应输入框（`48px` 起步，多行自动展开至 `224px`）与发送按钮整合为同排左右结构；
-  - 紧凑消息流（`padding: 2px 16px`、气泡内边距 `8px 11px`）、宽屏 `920px` 居中阅读列（`centeredReadingColumn`）、可选隐藏己方右侧头像（`hideSelfAvatar`，默认开启）与按需覆盖 QQ 个性气泡（`overridePersonalizationBubble`，默认关闭）。
+  - `72px` 深底文件夹化侧边栏（整格微亮底色 + 强调色激活图标，角标去红转 TG 蓝）；
+  - 边缘贴合的实心主题蓝会话选中行配纯白字阶与反色未读角标，支持紧凑（`62px` / `46px` 头像）/ 舒适两档密度；
+  - 单行 TG 紧凑输入栏（`compactComposer`，默认开启）：三列 Grid 左置输入区（含 `"输入消息..."` 占位与 `47px` 单行起步，多行自动展开至 `224px`）、中右精简工具栏、最右透明扁平发送区；
+  - 深度 TG 化消息流（对方 `34px` 头像底端对齐、气泡不对称尾角、居中半透明日期胶囊、默认覆盖 QQ 个性装扮气泡 `overridePersonalizationBubble`）、默认收起群聊右侧公告/成员栏（`hideGroupSidePanel`）、可选隐藏己方右侧头像（`hideSelfAvatar`）与宽屏居中阅读列（`centeredReadingColumn`）。
 - **QQ 视觉去噪减法（默认开启，设置页可独立开关）**：
   - 隐藏头像挂件、群头衔与等级铭牌；
   - 隐藏/弱化 VIP / 超级会员彩色标识与装扮角标；

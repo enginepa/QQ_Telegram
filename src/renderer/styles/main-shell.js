@@ -226,11 +226,14 @@ body .sidebar .item-mail__badge .q-badge-sub {
 }
 
 body .sidebar .item-mail__badge .q-badge-dot,
-body .sidebar .item-mail__badge .q-badge-dot__large {
+body .sidebar .item-mail__badge .q-badge-dot__large,
+body .sidebar-nav .q-badge-dot,
+body .sidebar-nav .q-badge-dot__large {
     width: 7px !important;
     height: 7px !important;
     margin: 0 !important;
     border-radius: 50% !important;
+    background-color: var(--tg-unread-bg) !important;
 }
 
 body .sidebar .q-tooltips__content,
@@ -321,13 +324,17 @@ body .contact-adder-btn {
     height: 30px !important;
     box-sizing: border-box !important;
     border-radius: 50% !important;
-    background-color: var(--tg-bg-input) !important;
-    border: 1px solid transparent !important;
-    transition: background-color 0.14s ease;
+    background-color: transparent !important;
+    border: none !important;
+    color: var(--tg-icon-secondary) !important;
+    opacity: 0.72;
+    transition: background-color 0.14s ease, opacity 0.14s ease, color 0.14s ease;
 }
 
 body .contact-adder-btn:hover {
     background-color: var(--tg-bg-hover) !important;
+    color: var(--tg-text-primary) !important;
+    opacity: 1;
 }
 
 body .pin-collapse-bar {
