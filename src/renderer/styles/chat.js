@@ -461,6 +461,7 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     align-items: end !important;
     column-gap: 4px !important;
     height: auto !important;
+    flex-basis: auto !important;
     min-height: 46px !important;
     max-height: 224px !important;
     padding: 5px 12px !important;
@@ -473,11 +474,8 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .resize-handler {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 4px !important;
+    display: none !important;
+    pointer-events: none !important;
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input {
