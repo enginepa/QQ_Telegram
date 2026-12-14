@@ -1,0 +1,50 @@
+# QQ_Telegram
+
+将桌面端 QQNT 彻底改造为 **Telegram Desktop (tdesktop)** 极简高效风格的独立 CloverNT 主题插件，采用原生 ESM 免打包架构，支持多窗口配置实时同步、频道 `<webview>` 注入与无刷新干净热卸载。
+
+## 核心特性
+
+- **三套官方经典预设**：
+  - `Day`：纯白会话列表 + `#E6EBEF` 浅灰蓝聊天底 + `#EFFDDE` 柔和浅绿己方气泡 + `#419FD9` 选中会话高亮。
+  - `Night`：`#17212B` 列表与顶底栏 + `#0E1621` 聊天底 + `#2B5278` 己方气泡 + `#182533` 对方气泡。
+  - `Tinted`：经典深蓝灰（`#1C2733` 列表 + `#141D26` 聊天底 + `#2E5880` 己方气泡）。
+  - 默认 `Auto` 模式跟随 QQ 亮暗主题自动在 `Day` / `Night` 间切换。
+- **Telegram Desktop 标志性细节**：紧凑高信息密度会话列表、圆形/微圆角头像切换、12px–14px 柔和圆角消息气泡、扁平顶栏与底栏、6px 极细圆角半透明滚动条、克制分割线与悬停反馈、可选聊天背景淡纹。
+- **QQ 视觉去噪减法（默认开启，设置页可独立开关）**：
+  - 隐藏头像挂件、群头衔与等级铭牌；
+  - 隐藏/弱化 VIP / 超级会员彩色标识与装扮角标；
+  - 压平冗余卡片边框、重阴影与推广装饰入口。
+
+## 目录结构
+
+```text
+QQ_Telegram/
+├─ clover.json                    # CloverNT 插件清单
+├─ src/
+│  ├─ main.js                     # 主进程入口：配置持久化与 Bridge RPC
+│  ├─ renderer.js                 # 渲染进程入口：分窗口 kinds 注入与热卸载
+│  ├─ shared/
+│  │  └─ defaults.js              # 默认配置、枚举与参数清洗
+│  └─ renderer/
+│     ├─ state.js                 # BroadcastChannel 跨窗口实时同步
+│     ├─ guild-bridge.js          # 腾讯频道 <webview> 样式注入与回收
+│     ├─ settings-page.js         # CloverNT 设置页（实时生效）
+│     └─ styles/
+│        ├─ tokens.js             # Day / Night / Tinted 三套语义 Token
+│        ├─ controls.js           # 通用控件与极细圆角滚动条
+│        ├─ main-shell.js         # 窗口壳层、导航栏与高密度会话列表
+│        ├─ chat.js               # 聊天顶栏、气泡、底栏与抽屉
+│        ├─ profile-and-contacts.js # 资料卡、群管理与联系人页
+│        ├─ media-and-dialogs.js  # 聊天记录、媒体查看器与弹窗
+│        ├─ settings-and-login.js # 设置页、CloverNT 面板与登录页
+│        ├─ guild.js              # 腾讯频道 webview 样式
+│        └─ denoise.js            # QQ 视觉去噪减法模块
+├─ AGENTS.md
+├─ LICENSE
+└─ README.md
+```
+
+## 本地部署与生效
+
+1. 将插件源码（排除 `.git/`、`_ref/`、`dist/` 与临时脚本）同步至 `<CloverLoader>\plugins\QQ_Telegram\`。
+2. 在 QQ 设置 → **CloverNT** → **插件管理** 中点击「热重载」或「加载」即可无刷新生效（无需重启 `QQ.exe`）。
