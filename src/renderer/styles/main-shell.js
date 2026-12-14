@@ -367,11 +367,11 @@ body .sidebar-nav .q-badge-dot__large {
     height: 7px !important;
     margin: 0 !important;
     border-radius: 50% !important;
-    background-color: var(--tg-unread-bg) !important;
+    background-color: var(--tg-badge-bg) !important;
 }
 
 body .sidebar .q-tooltips__content,
-body .sidebar .sidebar-tooltips__content {
+body .sidebar-tooltips__content {
     margin-left: 8px !important;
 }
 
@@ -391,8 +391,8 @@ body .nav .nav-item[aria-selected="true"],
 body .nav .nav-item[data-active="true"],
 body .nav .nav-item:has(.tab-item-mask.is-active),
 body .func-menu .func-menu__item.active {
-    background: var(--tg-bg-hover) !important;
-    background-color: var(--tg-bg-hover) !important;
+    background: var(--tg-sidebar-active) !important;
+    background-color: var(--tg-sidebar-active) !important;
     color: var(--tg-sidebar-icon-active) !important;
 }
 

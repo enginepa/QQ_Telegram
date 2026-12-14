@@ -24,13 +24,15 @@ const logger = log(PLUGIN_ID);
 
 export default function onLoad() {
     // 绝不向 QQ 截屏独立渲染窗口注入任何样式或脚本
-    if (typeof location !== 'undefined' && /screenshot/i.test(location.pathname || location.href || '')) {
+    if (typeof location !== 'undefined' && /screenshot|hiddenwindow|screencapture/i.test(location.href || location.pathname || '')) {
         return () => {};
     }
 
     let unloaded = false;
     let stopSubscribe = null;
     let stopRouteWatch = null;
+    let supportsGuild = false;
+    let currentWindowKind = 'other';
 
     const configStore = createConfigStore();
     const guildStylist = createGuildWebviewStylist();
@@ -87,8 +89,10 @@ export default function onLoad() {
         styleLogin.update(buildLoginCss(cfg));
         styleDenoise.update(buildDenoiseCss(cfg));
         styleTgEnhancements.update(buildTgEnhancementsCss(cfg));
-        guildStylist.update(buildGuildCss(cfg));
-        tgEnhancements.update(cfg);
+        if (supportsGuild) {
+            guildStylist.update(buildGuildCss(cfg));
+        }
+        tgEnhancements.update(cfg, currentWindowKind);
     };
 
     const cleanupAll = () => {
@@ -120,6 +124,8 @@ export default function onLoad() {
         try {
             const info = await page.whenReady();
             if (unloaded) return;
+            currentWindowKind = info.kind || 'other';
+            supportsGuild = currentWindowKind === 'main' || currentWindowKind === 'guild';
 
             const initialCfg = await configStore.load();
             if (unloaded) return;
@@ -127,8 +133,15 @@ export default function onLoad() {
             applyAll(initialCfg);
             stopSubscribe = configStore.subscribe(applyAll);
             stopRouteWatch = page.onRouteChange(
-                () => {
-                    applyAll(configStore.get());
+                (nextInfo) => {
+                    const nextKind = nextInfo?.kind || currentWindowKind;
+                    if (nextKind !== currentWindowKind) {
+                        currentWindowKind = nextKind;
+                        supportsGuild = currentWindowKind === 'main' || currentWindowKind === 'guild';
+                        tgEnhancements.update(configStore.get(), currentWindowKind);
+                    } else {
+                        tgEnhancements.onRouteChange();
+                    }
                 },
                 { immediate: false },
             );

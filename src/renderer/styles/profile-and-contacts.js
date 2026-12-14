@@ -32,7 +32,7 @@ body .q-popover:has(.mini-group) {
     background-color: var(--tg-bg-panel) !important;
     background-image: none !important;
     border: 1px solid var(--tg-border-strong) !important;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42) !important;
+    box-shadow: var(--tg-shadow-dialog) !important;
     color: var(--tg-text-primary) !important;
 }
 
@@ -152,7 +152,7 @@ body .notify-option--selected {
 
 /* ==================== 4. 好友管理器 (.contact-management) ==================== */
 body .contact-management .sidebar {
-    background-color: var(--tg-bg-sidebar) !important;
+    background-color: var(--tg-bg-list) !important;
     border-right: 1px solid var(--tg-border) !important;
 }
 
@@ -224,9 +224,13 @@ body .sys-notify-card .list-item,
 body .sys-notify-card .list-item .list-item__container,
 body .sys-notify-card .list-item .list-item__container:before,
 body .sys-notify-card .list-item .list-item__container:hover:before,
+body .sys-notify-card .list-item .list-item__container:active:before,
+body .sys-notify-card .across-mode.list-item:hover:before,
+body .sys-notify-card .across-mode.list-item:active:before,
 body .sys-notify-card .list-item .list-item__container .list-item__content,
 body .sys-notify-card .list-item .list-item__container .list-item__content:hover,
 body .sys-notify-card .list-item .list-item__container .list-item__content:active,
+body .sys-notify-card .list-item .list-item__container .list-item__content.active,
 body .sys-notify-card .list-item--selected .list-item__content {
     background: transparent !important;
     box-shadow: none !important;

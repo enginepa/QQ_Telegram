@@ -340,9 +340,9 @@ body .window-control-area > div.close:active {
 
 /* ==================== Telegram 极细圆角半透明滚动条 (6px) ==================== */
 /* 保留虚拟列表隐藏原生滚动条，避免双滚动条叠加 */
-body .q-scroll-view.scroll-view--hide-scrollbar::-webkit-scrollbar,
-body .v-list-area::-webkit-scrollbar,
-body .v-list-area .q-scroll-view::-webkit-scrollbar {
+html body .q-scroll-view.scroll-view--hide-scrollbar::-webkit-scrollbar,
+html body .v-list-area::-webkit-scrollbar,
+html body .v-list-area .q-scroll-view::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;

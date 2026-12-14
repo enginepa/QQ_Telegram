@@ -69,7 +69,7 @@ export function buildSettingsCss(config) {
 }
 
 .qq-tg-banner--paused {
-    background-color: rgba(229, 158, 31, 0.14);
+    background-color: var(--clovernt-warn-bg, rgba(229, 158, 31, 0.14));
     color: var(--tg-text-primary, inherit);
 }
 

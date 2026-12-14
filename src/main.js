@@ -53,7 +53,6 @@ export default definePlugin({
                 platform: ctx.env.platform,
                 mode: ctx.env.mode,
                 hasUI: ctx.env.hasUI,
-                configPath: cfg.path,
             }),
             { exposure: 'renderer' },
         );

@@ -224,7 +224,7 @@ body .qq-tg-drawer {
     z-index: 9999;
     background-color: var(--tg-bg-panel);
     color: var(--tg-text-primary);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.36);
+    box-shadow: var(--tg-shadow-dialog);
     display: flex;
     flex-direction: column;
     transform: translateX(-100%);
@@ -470,7 +470,7 @@ body .qq-tg-attach-menu {
     border-radius: 10px;
     background-color: var(--tg-bg-panel);
     border: 1px solid var(--tg-border-strong);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+    box-shadow: var(--tg-shadow-menu);
     display: none;
     flex-direction: column;
     user-select: none;

@@ -8,16 +8,8 @@ import { PLUGIN_ID, PLUGIN_META } from '../shared/defaults.js';
 
 const logger = log(PLUGIN_ID);
 
-// Telegram Desktop 官方发送者昵称调色板（按发送者 ID 确定性分配）
-const TG_SENDER_COLORS = [
-    '#6AB2F2',
-    '#7BC862',
-    '#E17076',
-    '#FAA774',
-    '#A695E7',
-    '#6EC9CB',
-    '#EE7AAE',
-];
+// Telegram Desktop 语义色板索引数量（实际色值在 tokens.js 三套主题中分别映射）
+const TG_SENDER_COLOR_COUNT = 7;
 
 const SVG_HAMBURGER =
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>';
@@ -54,7 +46,7 @@ function pickSenderColor(seed) {
     for (let i = 0; i < str.length; i++) {
         hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
     }
-    return TG_SENDER_COLORS[Math.abs(hash) % TG_SENDER_COLORS.length];
+    return `var(--tg-sender-color-${Math.abs(hash) % TG_SENDER_COLOR_COUNT})`;
 }
 
 function formatMessageTime(rawTime) {
@@ -84,7 +76,7 @@ function isPlainBubbleContainer(bubbleEl, cfg) {
     }
     if (
         bubbleEl.querySelector(
-            '.ark-view-message, .forward-msg, .normal-file, .file-element, .mix-message__container--lottie-face, .mix-message__container--market-face',
+            '.ark-view-message, .forward-msg, .normal-file, .file-element, .mix-message__container--lottie-face, .mix-message__container--market-face, .mix-message__container--struct-markdown',
         )
     ) {
         return false;
@@ -662,7 +654,7 @@ export function createTgEnhancementsController(configStore) {
     };
 
     const syncInlineBubbleMeta = () => {
-        const shouldRun = Boolean(currentCfg.enabled && currentCfg.tgInlineBubbleMeta);
+        const shouldRun = Boolean(currentCfg.enabled && currentCfg.tgInlineBubbleMeta && supportsInlineMeta);
         if (!shouldRun) {
             stopChatMessages?.();
             stopChatMessages = null;
@@ -854,29 +846,45 @@ export function createTgEnhancementsController(configStore) {
         rafToken = requestAnimationFrame(() => {
             rafToken = 0;
             if (disposed) return;
-            ensureHamburger();
-            syncHeaderEnhancements();
-            syncAttachProxy();
-            syncMessageGrouping();
+            if (supportsShellEnhance) {
+                ensureHamburger();
+                syncHeaderEnhancements();
+                syncAttachProxy();
+            } else {
+                unmountDrawerDom();
+                cleanupHeaderEnhancements();
+                cleanupAttachProxy();
+            }
+            if (supportsInlineMeta) {
+                syncMessageGrouping();
+            } else {
+                clearMessageGrouping();
+            }
         });
     };
 
+    let supportsShellEnhance = false;
+    let supportsInlineMeta = false;
+
     const ensureObserverAndKeys = () => {
-        const needAnyDom =
+        const needShell =
+            supportsShellEnhance &&
             currentCfg.enabled &&
-            (currentCfg.tgSideDrawer ||
-                currentCfg.tgHeaderEnhance ||
-                currentCfg.tgComposerAndShortcuts ||
-                currentCfg.tgInlineBubbleMeta);
+            (currentCfg.tgSideDrawer || currentCfg.tgHeaderEnhance || currentCfg.tgComposerAndShortcuts);
+        const needMeta = supportsInlineMeta && currentCfg.enabled && currentCfg.tgInlineBubbleMeta;
+        const needAnyDom = needShell || needMeta;
 
         if (needAnyDom) {
             if (!domObserver && document.body) {
                 domObserver = new MutationObserver(scheduleDomSync);
                 domObserver.observe(document.body, { childList: true, subtree: true });
             }
-            if (!keydownAttached) {
+            if (supportsShellEnhance && !keydownAttached) {
                 window.addEventListener('keydown', onKeyDown, true);
                 keydownAttached = true;
+            } else if (!supportsShellEnhance && keydownAttached) {
+                window.removeEventListener('keydown', onKeyDown, true);
+                keydownAttached = false;
             }
             scheduleDomSync();
         } else {
@@ -894,13 +902,25 @@ export function createTgEnhancementsController(configStore) {
     };
 
     return {
-        update(nextCfg) {
+        update(nextCfg, windowKind = 'main') {
             if (disposed) return;
             currentCfg = nextCfg;
+            supportsShellEnhance = windowKind === 'main' || windowKind === 'chat';
+            supportsInlineMeta =
+                windowKind === 'main' ||
+                windowKind === 'chat' ||
+                windowKind === 'record' ||
+                windowKind === 'other';
             syncInlineBubbleMeta();
             ensureObserverAndKeys();
             if (drawerEl) {
                 syncDrawerMeta();
+            }
+        },
+        onRouteChange() {
+            if (disposed) return;
+            if (supportsShellEnhance || supportsInlineMeta) {
+                scheduleDomSync();
             }
         },
         dispose() {

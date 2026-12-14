@@ -243,23 +243,10 @@ body .message-container .message-content__wrapper .msg-content-container.contain
 }
 
 ${keepPersonalization ? `
-/* 个性装扮气泡保留原生装扮，同时强制恢复 QQ 内联对比度文字色，避免暗色主题白字盖在浅色装扮气泡上 */
+/* 个性装扮气泡保留原生装扮与内联文字配色，仅解除主题外层边框/阴影干扰 */
 body .msg-content-container.container--personalization {
-    background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-}
-
-body .msg-content-container.container--personalization.container--others .message-content,
-body .msg-content-container.container--personalization.container--others .text-element,
-body .msg-content-container.container--personalization.container--others .text-normal {
-    color: var(--bubble_guest_text, #141B22) !important;
-}
-
-body .msg-content-container.container--personalization.container--self .message-content,
-body .msg-content-container.container--personalization.container--self .text-element,
-body .msg-content-container.container--personalization.container--self .text-normal {
-    color: var(--on_bubble_host_text, #141B22) !important;
 }
 ` : `
 /* 开启覆盖个性装扮气泡时彻底清除 .personalization-bubble 贴图与超大最小尺寸，还原紧凑 TG 气泡 */
@@ -359,7 +346,9 @@ body .forward-msg .count {
 }
 
 body .chat-msg-area__vlist .msg-content-container:has(.normal-file),
-body .chat-msg-area__vlist .msg-content-container:has(.file-element) {
+body .chat-msg-area__vlist .msg-content-container:has(.file-element),
+body .message-container .message-content__wrapper .msg-content-container:has(.normal-file),
+body .message-container .message-content__wrapper .msg-content-container:has(.file-element) {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;

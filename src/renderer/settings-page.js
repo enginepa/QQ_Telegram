@@ -403,11 +403,20 @@ export function registerTelegramSettingsPage(configStore) {
                 const resetBtnRow = document.createElement('div');
                 resetBtnRow.className = 'qq-tg-btn-row';
                 resetBtnRow.append(
-                    createTgButton('恢复默认设置', 'secondary', () => {
-                        void configStore.reset().then((nextCfg) => {
+                    createTgButton('恢复默认设置', 'secondary', async () => {
+                        isLocalPatch = true;
+                        try {
+                            const nextCfg = await configStore.reset();
+                            if (disposed) return;
                             buildUI(nextCfg);
                             ui.toast('已恢复默认设置', 'success');
-                        });
+                        } catch (err) {
+                            if (!disposed) {
+                                ui.toast(`重置失败: ${err?.message ?? String(err)}`, 'error');
+                            }
+                        } finally {
+                            isLocalPatch = false;
+                        }
                     }),
                 );
 

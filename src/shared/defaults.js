@@ -31,7 +31,7 @@ export const DEFAULT_CONFIG = Object.freeze({
     hideSelfAvatar: true,
     hideGroupSidePanel: true,
     compactSidebarFolders: true,
-    overridePersonalizationBubble: true,
+    overridePersonalizationBubble: false,
     tgInlineBubbleMeta: true,
     tgSideDrawer: true,
     tgHeaderEnhance: true,
