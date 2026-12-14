@@ -125,18 +125,35 @@ html body .global-container .topbar .user-profile-card__tools {
     overflow: hidden !important;
 }
 
-/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag/app-region:no-drag 就会阻止窗口拖动；强制覆盖为 drag */
+/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag/app-region:no-drag 就会阻止窗口拖动；仅对已隐藏的 Logo 与资料区强制覆盖为 drag，禁止波及 .window-control-area 与窄屏搜索条 */
 html body .global-container .topbar .topbar-content,
 html body .global-container .topbar .qq-logo,
+html body .global-container .topbar .qq-logo .no-drag-region,
 html body .global-container .topbar .topbar-logo,
+html body .global-container .topbar .topbar-logo .no-drag-region,
+html body .global-container .topbar .topbar-profile,
+html body .global-container .topbar .topbar-profile .no-drag-region,
 html body .global-container .topbar .user-profile-card,
 html body .global-container .topbar .user-profile-card *,
 html body .global-container .topbar .user-profile-card__content *,
 html body .global-container .topbar .profile_longnick.no-drag-region,
-html body .global-container .topbar .user-profile-card__long-nick.no-drag-region,
-html body .global-container .topbar .no-drag-region {
+html body .global-container .topbar .user-profile-card__long-nick.no-drag-region {
     -webkit-app-region: drag !important;
     app-region: drag !important;
+}
+
+/* 窗口控制按钮必须在所有 drag 规则之后声明高优先级 no-drag 与可点击，防止被顶栏拖拽热区吞掉点击 */
+html body .global-container .topbar .window-control-area,
+html body .global-container .topbar .window-control-area *,
+html body .global-container .topbar .window-controls-container,
+html body .global-container .topbar .window-controls-container *,
+html body .window-title-bar--app .window-control-area,
+html body .window-title-bar--app .window-control-area *,
+html body .window-control-area,
+html body .window-control-area * {
+    -webkit-app-region: no-drag !important;
+    app-region: no-drag !important;
+    pointer-events: auto !important;
 }
 
 html body .window-title-bar--app,
