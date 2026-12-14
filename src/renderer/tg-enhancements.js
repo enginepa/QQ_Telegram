@@ -43,6 +43,7 @@ const DRAWER_ICONS = {
     guild: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
     saved: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
     qzone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    folders: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
     settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
 };
@@ -95,30 +96,52 @@ function isPlainBubbleContainer(bubbleEl, cfg) {
     return true;
 }
 
-function clickNativeNav(ariaKeyword) {
+function findNativeNavElement(ariaKeyword) {
     if (ariaKeyword === '更多') {
-        const moreBtn =
-            document.querySelector('.sidebar-nav .func-menu-more-component .sidebar-more-wrapper') ||
-            document.querySelector('.sidebar-nav .func-menu-more-component');
-        if (moreBtn instanceof HTMLElement) {
-            moreBtn.click();
-            return true;
-        }
+        return (
+            document.querySelector('.sidebar-nav .func-menu-more-component .icon-item') ||
+            document.querySelector('.sidebar-nav .func-menu-more-component')
+        );
     }
     const candidates = Array.from(
         document.querySelectorAll('.sidebar-nav .nav-item, .sidebar-nav .func-menu__item'),
     );
-    const target = candidates.find((el) => {
-        const label =
-            el.getAttribute('aria-label') ||
-            el.querySelector('[aria-label]')?.getAttribute('aria-label') ||
-            '';
-        return label.includes(ariaKeyword);
-    });
+    return (
+        candidates.find((el) => {
+            const label =
+                el.getAttribute('aria-label') ||
+                el.querySelector('[aria-label]')?.getAttribute('aria-label') ||
+                '';
+            return label.includes(ariaKeyword);
+        }) || null
+    );
+}
+
+function isNativeSidebarItemVisible(ariaKeyword) {
+    const el = findNativeNavElement(ariaKeyword);
+    if (!el) return false;
+    const target = el.closest('.nav-item, .func-menu__item') || el;
+    const cs = getComputedStyle(target);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.1) {
+        return false;
+    }
+    const rect = target.getBoundingClientRect();
+    return rect.width > 10 && rect.height > 10;
+}
+
+function clickNativeNav(ariaKeyword) {
+    if (ariaKeyword === '更多') {
+        const iconBtn = document.querySelector('.sidebar-nav .func-menu-more-component .icon-item');
+        if (iconBtn instanceof HTMLElement) {
+            iconBtn.click();
+            return true;
+        }
+    }
+    const target = findNativeNavElement(ariaKeyword);
     if (target) {
-        const innerBtn = target.querySelector('[role="button"], .nav-item-activator');
+        const innerBtn = target.querySelector('.icon-item[role="button"], .nav-item-activator, [role="button"]');
         if (innerBtn instanceof HTMLElement) innerBtn.click();
-        else target.click();
+        else if (target instanceof HTMLElement) target.click();
         return true;
     }
     return false;
@@ -238,7 +261,27 @@ export function createTgEnhancementsController(configStore) {
             const sig = document.querySelector('.topbar .profile_signature')?.textContent?.trim();
             subEl.textContent = sig || '在线 · Telegram 风格模式';
         }
+
+        // 动态去重：主界面侧栏已可见的导航入口不在抽屉重复显示，仅展示主界面隐藏或未呈现的入口
+        drawerEl.querySelectorAll('.qq-tg-drawer__item[data-native-keyword]').forEach((btn) => {
+            const kw = btn.getAttribute('data-native-keyword');
+            if (!kw) return;
+            const visibleOnRail = isNativeSidebarItemVisible(kw);
+            btn.style.display = visibleOnRail ? 'none' : '';
+        });
+
+        // 松耦合群分组插件联动：检测到外部插件宣告能力时展示「管理聊天分组」入口
+        const foldersBtn = drawerEl.querySelector('.qq-tg-drawer__item[data-clover-folders-entry="1"]');
+        if (foldersBtn instanceof HTMLElement) {
+            const hasFoldersPlugin = document.documentElement.dataset.cloverFoldersActive === '1';
+            foldersBtn.style.display = hasFoldersPlugin ? '' : 'none';
+        }
     };
+
+    const onFoldersProtocolEvent = () => {
+        if (drawerEl) syncDrawerMeta();
+    };
+    let foldersEventsAttached = false;
 
     const openDrawer = () => {
         syncDrawerMeta();
@@ -279,10 +322,14 @@ export function createTgEnhancementsController(configStore) {
         const list = document.createElement('div');
         list.className = 'qq-tg-drawer__list';
 
-        const addItem = (iconSvg, label, onClick, extraRight = null) => {
+        const addItem = (iconSvg, label, onClick, { extraRight = null, nativeKeyword = '', extraAttrs = null } = {}) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'qq-tg-drawer__item';
+            if (nativeKeyword) btn.setAttribute('data-native-keyword', nativeKeyword);
+            if (extraAttrs) {
+                for (const [k, v] of Object.entries(extraAttrs)) btn.setAttribute(k, v);
+            }
 
             const iconSpan = document.createElement('span');
             iconSpan.className = 'qq-tg-drawer__item-icon';
@@ -299,28 +346,34 @@ export function createTgEnhancementsController(configStore) {
         };
 
         addItem(DRAWER_ICONS.chat, '所有消息', () => {
+            closeDrawer();
             clickNativeNav('消息');
-            closeDrawer();
-        });
+        }, { nativeKeyword: '消息' });
         addItem(DRAWER_ICONS.contacts, '联系人', () => {
+            closeDrawer();
             clickNativeNav('联系人');
-            closeDrawer();
-        });
+        }, { nativeKeyword: '联系人' });
         addItem(DRAWER_ICONS.guild, '腾讯频道', () => {
+            closeDrawer();
             clickNativeNav('频道');
-            closeDrawer();
-        });
+        }, { nativeKeyword: '频道' });
         addItem(DRAWER_ICONS.saved, '我的手机 / 收藏', () => {
+            closeDrawer();
             clickNativeNav('我的手机');
-            closeDrawer();
-        });
+        }, { nativeKeyword: '我的手机' });
         addItem(DRAWER_ICONS.qzone, 'QQ 空间', () => {
+            closeDrawer();
             clickNativeNav('空间');
+        }, { nativeKeyword: '空间' });
+        addItem(DRAWER_ICONS.folders, '管理聊天分组', () => {
             closeDrawer();
-        });
+            window.dispatchEvent(new CustomEvent('clover:folders:open-manager'));
+        }, { extraAttrs: { 'data-clover-folders-entry': '1' } });
         addItem(DRAWER_ICONS.settings, '更多与设置', () => {
-            clickNativeNav('更多');
             closeDrawer();
+            setTimeout(() => {
+                clickNativeNav('更多');
+            }, 0);
         });
 
         drawerSwitchEl = document.createElement('span');
@@ -332,7 +385,7 @@ export function createTgEnhancementsController(configStore) {
                 const nextPreset = isCurrentNightMode(currentCfg) ? 'day' : 'night';
                 void configStore.patch({ themePreset: nextPreset });
             },
-            drawerSwitchEl,
+            { extraRight: drawerSwitchEl },
         );
 
         const footer = document.createElement('div');
@@ -341,11 +394,21 @@ export function createTgEnhancementsController(configStore) {
 
         drawerEl.append(header, list, footer);
         document.body.append(drawerBackdrop, drawerEl);
+        if (!foldersEventsAttached) {
+            window.addEventListener('clover:folders:changed', onFoldersProtocolEvent);
+            window.addEventListener('clover:folders:disposed', onFoldersProtocolEvent);
+            foldersEventsAttached = true;
+        }
         syncDrawerMeta();
     };
 
     const unmountDrawerDom = () => {
         closeDrawer();
+        if (foldersEventsAttached) {
+            window.removeEventListener('clover:folders:changed', onFoldersProtocolEvent);
+            window.removeEventListener('clover:folders:disposed', onFoldersProtocolEvent);
+            foldersEventsAttached = false;
+        }
         hamburgerBtn?.remove();
         hamburgerBtn = null;
         drawerBackdrop?.remove();

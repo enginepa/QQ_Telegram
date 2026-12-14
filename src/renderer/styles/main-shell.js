@@ -177,8 +177,9 @@ body .sidebar .func-menu .func-menu__item_wrap {
     width: 100% !important;
 }
 
-/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签) */
-body .sidebar .nav .nav-item:not(.nav-item-weather) {
+/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；兼容外部松耦合分组插件 [data-clover-folder-item]) */
+body .sidebar .nav .nav-item:not(.nav-item-weather),
+body .sidebar .nav [data-clover-folder-item="1"] {
     width: 100% !important;
     height: 58px !important;
     min-width: 100% !important;
@@ -198,6 +199,16 @@ body .sidebar .nav .nav-item:not(.nav-item-weather) {
     gap: 4px !important;
     -webkit-app-region: no-drag !important;
     transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
+}
+
+body .sidebar .nav [data-clover-folder-item="1"]:hover {
+    background-color: var(--tg-sidebar-hover) !important;
+    color: #FFFFFF !important;
+}
+
+body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
+    background-color: var(--tg-bg-hover) !important;
+    color: var(--tg-sidebar-icon-active) !important;
 }
 
 body .sidebar .func-menu .func-menu__item,

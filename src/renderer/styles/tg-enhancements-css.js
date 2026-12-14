@@ -157,17 +157,17 @@ html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"
     if (config.tgSideDrawer) {
         parts.push(`
 /* ==================== 左侧栏汉堡按钮与 TG 侧滑主菜单抽屉 ==================== */
-/* 启用顶部 TG 汉堡后，零宽视觉隐藏底部重复的原生 ≡（保留抽屉内「更多与设置」的点击代理链路） */
-html body .sidebar .func-menu .func-menu__item_wrap:has(.func-menu-more-component),
-html body .sidebar-nav .func-menu-more-component {
-    position: absolute !important;
-    width: 0 !important;
-    height: 0 !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
+/* 启用顶部 TG 汉堡后，保留底部原生 ≡ 真实几何锚点（34x34 固定在左下角）并视觉透明，既消除双汉堡又保证 QQ 原生设置弹层可正常定位弹出 */
+html body .sidebar .func-menu .func-menu__item_wrap:has(.func-menu-more-component) {
+    position: fixed !important;
+    left: 18px !important;
+    bottom: 14px !important;
+    width: 34px !important;
+    height: 34px !important;
     opacity: 0 !important;
     pointer-events: none !important;
+    overflow: visible !important;
+    z-index: -1 !important;
 }
 body .qq-tg-hamburger-btn {
     position: relative;
