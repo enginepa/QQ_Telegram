@@ -180,8 +180,17 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '极简 TG 紧凑输入栏',
-                            tip: '压缩底部输入区高度并将发送按钮贴合至右下角，关闭则恢复标准三段式输入栏',
+                            title: '顶栏瘦身（去存在感标题栏）',
+                            tip: '将 QQ 顶部通栏压缩至 28px 并隐藏多余品牌装饰（保留窗口拖拽与最小化/最大化/关闭按钮）',
+                            tail: toggle({
+                                checked: cfg.slimTopbar,
+                                onChange: (slimTopbar) =>
+                                    void patchAndToast({ slimTopbar }, '已更新顶栏布局'),
+                            }),
+                        }),
+                        row({
+                            title: '单行 TG 紧凑输入栏',
+                            tip: '对齐 tdesktop historyComposeArea：将工具栏、输入框与发送按钮整合为同排单行（多行自适应展开至 224px）',
                             tail: toggle({
                                 checked: cfg.compactComposer,
                                 onChange: (compactComposer) =>
@@ -195,6 +204,15 @@ export function registerTelegramSettingsPage(configStore) {
                                 checked: cfg.centeredReadingColumn,
                                 onChange: (centeredReadingColumn) =>
                                     void patchAndToast({ centeredReadingColumn }, '已更新消息阅读宽度'),
+                            }),
+                        }),
+                        row({
+                            title: '隐藏己方消息右侧头像',
+                            tip: '贴近 Telegram 纯气泡对话流：隐藏右侧自己的头像并消除占位空隙，关闭可恢复显示',
+                            tail: toggle({
+                                checked: cfg.hideSelfAvatar,
+                                onChange: (hideSelfAvatar) =>
+                                    void patchAndToast({ hideSelfAvatar }, '已更新己方头像显示'),
                             }),
                         }),
                         row({

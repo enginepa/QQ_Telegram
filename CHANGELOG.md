@@ -5,7 +5,12 @@ All notable changes to `QQ_Telegram` will be documented in this file.
 ## [Unreleased]
 
 ### Changed
-- **壳层与分区骨架强对齐**：移除 `.container-content` 外层留边与圆角卡片壳，统一 `.topbar` 无痕平铺；侧边导航栏规范至 `60px`（`40×40` 图标热区），左右顶栏（`.contact-top-bar` 与 `.chat-header` / `ForwardMsgWindow`）严格等高 `54px` 底线对齐。
+- **对照官方 tdesktop `.style` 四项结构级精修**：
+  - **顶栏瘦身去存在感（`window.style`）**：新增 `slimTopbar` 开关（默认开启），将 `.topbar` 压缩至 `28px` 并隐藏 QQ Logo 与资料装饰条（保留窗口拖拽及最小化/最大化/关闭按钮），由 `54px` 左右顶栏直接承接顶部视觉。
+  - **单行 TG 紧凑输入栏（`chat_helpers.style`）**：升级 `compactComposer` 为 3 列 CSS Grid 单行左右排布（工具栏左置、`.ExEditor-qq-msg-editor` 居中自适应 `48px–224px`、发送按钮右置），完整保留点击热区与多行滚动。
+  - **消息流紧凑化与隐藏己方头像（`ui/chat/chat.style`）**：校准消息行距（`2px 16px`）、气泡内边距（`8px 11px`）与最大宽度（`min(460px, 72vw)`），新增 `hideSelfAvatar` 开关（默认开启）隐藏己方右侧头像并折叠占位网格列。
+  - **侧边栏文件夹化（`window.style` / `dialogs.style`）**：对齐 `windowFiltersWidth: 72px`，移除 QQ 圆角高亮底块，改为深底纯图标 + 强调色激活态与左侧 3px 指示条。
+- **壳层与分区骨架强对齐**：移除 `.container-content` 外层留边与圆角卡片壳，左右顶栏（`.contact-top-bar` 与 `.chat-header` / `ForwardMsgWindow`）严格等高 `54px` 底线对齐。
 - **会话列表实心蓝选中态与密度校准**：切换为边缘贴合（`0px` 圆角）会话行与 Telegram 经典实心主题蓝选中行（`Day #419FD9` / `Night #2B5278` / `Tinted #2F5C86`）+ 纯白字阶 + 选中行反色白底蓝字角标；校准紧凑（`42px` 头像）/ 舒适（`46px` 头像）两档密度与置顶项底色。
 - **消息排版与控件状态体系**：收紧连续消息纵向节奏（`4px 20px`）与气泡内边距（`7px 11px`），统一按钮/输入框 `:focus-visible` / `:focus-within` 聚焦环、禁用态对比度与 `120ms/140ms` 过渡时长 Token。
 

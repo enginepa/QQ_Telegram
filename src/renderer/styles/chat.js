@@ -15,6 +15,7 @@ export function buildChatCss(config) {
     const keepPersonalization = !config.overridePersonalizationBubble;
     const centeredReading = config.centeredReadingColumn !== false;
     const compactComposer = config.compactComposer !== false;
+    const hideSelfAvatar = config.hideSelfAvatar !== false;
 
     const PLAIN_BUBBLE_EXCLUSIONS =
         (keepPersonalization ? ':not(.container--personalization)' : '') +
@@ -61,10 +62,14 @@ body[window-name="ForwardMsgWindow"] .forward-title-bar {
     box-shadow: none !important;
 }
 
-/* ==================== 消息阅读列宽与连续消息节奏 ==================== */
+/* ==================== 消息流紧凑化 (对齐 ui/chat/chat.style) ==================== */
+body .chat-msg-area__vlist {
+    padding-bottom: 8px !important;
+}
+
 html body .chat-msg-area__vlist .ml-item .message-container[class],
 html body .chat-msg-area__vlist .message-container[class] {
-    padding: 4px 20px !important;
+    padding: 2px 16px !important;
     box-sizing: border-box !important;
 }
 ${centeredReading ? `
@@ -76,6 +81,18 @@ body .chat-msg-area__vlist .gray-tip-message {
     margin-left: auto !important;
     margin-right: auto !important;
     box-sizing: border-box !important;
+}
+` : ''}
+${hideSelfAvatar ? `
+/* 隐藏己方消息右侧头像并折叠占位网格列，贴近 TG 纯气泡对话流 */
+html body .chat-msg-area__vlist .message-container--self.message-container--align-right[class] {
+    grid-template-columns: auto 1fr auto auto 0px 0px !important;
+}
+
+html body .chat-msg-area__vlist .message-container--self .avatar-span {
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
 }
 ` : ''}
 
@@ -118,13 +135,13 @@ body .message-container .only-time .send-time {
     font-size: 11px;
 }
 
-/* ==================== Telegram 大圆角柔和消息气泡 (13px / 尾角 4px) ==================== */
+/* ==================== Telegram 大圆角柔和消息气泡 (对齐 chat.style: padding 8px 11px, max-width 430-460px) ==================== */
 body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS},
 body .message-container .message-content__wrapper .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} {
-    padding: 7px 11px !important;
-    max-width: min(560px, 72vw);
+    padding: 8px 11px !important;
+    max-width: min(460px, 72vw);
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.42;
     box-shadow: var(--tg-bubble-shadow) !important;
     transition: background-color var(--tg-transition-fast);
 }
@@ -342,27 +359,79 @@ body .chat-input-area .operation {
 }
 
 ${compactComposer ? `
-/* 极简 TG 紧凑输入栏：压缩输入区总高并将发送区贴合右下角，保留完整编辑热区与多行滚动 */
-body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) {
-    height: min(var(--inputAreaHeight, 112px), 116px) !important;
-    min-height: 88px !important;
-}
-
-body .chat-input-area .chat-func-bar {
-    height: 32px !important;
-    min-height: 32px !important;
-    padding: 2px 10px 0 !important;
-}
-
-body .chat-input-area .operation {
-    position: absolute !important;
-    right: 12px !important;
-    bottom: 10px !important;
-    width: auto !important;
+/* 单行 TG 紧凑输入栏 (对齐 chat_helpers.style: historySendSize 46px, historyComposeFieldMaxHeight 224px) */
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto !important;
+    align-items: end !important;
+    column-gap: 6px !important;
     height: auto !important;
+    min-height: 48px !important;
+    max-height: 224px !important;
+    padding: 6px 10px !important;
+    box-sizing: border-box !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .expression-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .resize-handler {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 4px !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: auto !important;
+    height: 36px !important;
+    min-height: 36px !important;
     padding: 0 !important;
     margin: 0 !important;
-    z-index: 5 !important;
+    gap: 2px !important;
+    align-items: center !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar .bar-icon {
+    width: 28px !important;
+    height: 32px !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 36px !important;
+    max-height: 204px !important;
+    border-radius: var(--tg-control-radius) !important;
+    background-color: transparent !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input .ExEditor-qq-msg-editor {
+    height: auto !important;
+    min-height: 36px !important;
+    max-height: 204px !important;
+    padding: 8px 10px !important;
+    line-height: 20px !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    position: static !important;
+    width: auto !important;
+    height: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-items: center !important;
     background: transparent !important;
 }
 ` : ''}
@@ -417,7 +486,7 @@ body .chat-input-area .ExEditor-qq-msg-editor {
     min-height: 0 !important;
     max-height: 100% !important;
     box-sizing: border-box !important;
-    padding: ${compactComposer ? '6px 116px 8px 14px' : '6px 14px'} !important;
+    padding: ${compactComposer ? '8px 10px' : '6px 14px'} !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     cursor: text !important;

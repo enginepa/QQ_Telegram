@@ -14,10 +14,11 @@ export function buildMainShellCss(config) {
 
     const parts = [];
     const isCompact = config.listDensity === 'compact';
+    const slimTopbar = config.slimTopbar !== false;
 
     if (config.sidebarStyle) {
         parts.push(`
-/* ==================== 主容器与扁平顶栏 ==================== */
+/* ==================== 主容器与瘦身顶栏 (对齐 window.style) ==================== */
 html body .global-container[class],
 html body[is-base-theme="true"] .global-container[class],
 html body[is-simple-theme="true"] .global-container[class],
@@ -41,10 +42,46 @@ html body .global-container .container-content {
 
 html body .global-container .container-topbar,
 html body .global-container .topbar {
-    background-color: var(--tg-bg-sidebar) !important;
-    border-bottom: 1px solid var(--tg-border) !important;
+    background-color: var(--tg-bg-panel) !important;
+    border-bottom: none !important;
     box-shadow: none !important;
 }
+
+${slimTopbar ? `
+/* 顶栏瘦身去存在感：压缩至 28px，隐藏 QQ Logo 与冗长资料条，保留窗口拖拽与最小化/最大化/关闭按钮 */
+html body .global-container .container-topbar,
+html body .global-container .topbar,
+html body .global-container .topbar .topbar-content {
+    height: var(--tg-topbar-height) !important;
+    min-height: var(--tg-topbar-height) !important;
+    max-height: var(--tg-topbar-height) !important;
+    box-sizing: border-box !important;
+}
+
+html body .global-container .topbar .qq-logo,
+html body .global-container .topbar .topbar-logo,
+html body .global-container .topbar .user-profile-card__content,
+html body .global-container .topbar .user-profile-card__tools {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: var(--tg-topbar-height) !important;
+    overflow: hidden !important;
+}
+
+html body .window-title-bar--app,
+html body .window-title-bar--app .window-control-area {
+    height: var(--tg-topbar-height) !important;
+    min-height: var(--tg-topbar-height) !important;
+    align-items: center !important;
+}
+
+html body .window-title-bar--app .window-control-area > div {
+    height: 26px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+` : ''}
 
 html body .global-container .container-content .container-content-view[class],
 html body[q-theme="dark"] .global-container .container-content .container-content-view[class],
@@ -107,20 +144,32 @@ body .sidebar .func-menu .func-menu__item_wrap {
     width: 100% !important;
 }
 
+/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 纯图标无圆角底块 + 左侧激活强调条) */
 body .sidebar .nav .nav-item:not(.nav-item-weather),
 body .sidebar .func-menu .func-menu__item {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    max-width: 40px !important;
+    width: 100% !important;
+    height: 50px !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
     padding: 0 !important;
-    margin: 2px auto !important;
+    margin: 0 !important;
     box-sizing: border-box !important;
-    border-radius: 10px !important;
+    border-radius: 0 !important;
+    position: relative !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--tg-sidebar-icon) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    transition: background-color var(--tg-transition-normal), color var(--tg-transition-normal);
+    transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
+}
+
+body .sidebar .nav .nav-item .q-svg-icon,
+body .sidebar .nav .nav-item .q-icon,
+body .sidebar .func-menu .func-menu__item .q-svg-icon,
+body .sidebar .func-menu .func-menu__item .q-icon {
+    color: inherit !important;
 }
 
 /* 保证图标与外层 .q-badge 完整撑满 38x38 热区，防止角标塌陷与点击死区 */
@@ -196,7 +245,8 @@ body .nav .nav-item .icon-item:before {
 
 body .nav .nav-item:hover,
 body .func-menu .func-menu__item:hover {
-    background-color: var(--tg-bg-hover) !important;
+    background-color: var(--tg-sidebar-hover) !important;
+    color: #FFFFFF !important;
 }
 
 body .nav .nav-item.nav-item-active,
@@ -204,8 +254,25 @@ body .nav .nav-item[aria-selected="true"],
 body .nav .nav-item[data-active="true"],
 body .nav .nav-item:has(.tab-item-mask.is-active),
 body .func-menu .func-menu__item.active {
-    background-color: var(--tg-accent-soft) !important;
-    color: var(--tg-icon-active) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--tg-sidebar-icon-active) !important;
+}
+
+body .nav .nav-item.nav-item-active:after,
+body .nav .nav-item[aria-selected="true"]:after,
+body .nav .nav-item[data-active="true"]:after,
+body .nav .nav-item:has(.tab-item-mask.is-active):after,
+body .func-menu .func-menu__item.active:after {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 12px !important;
+    bottom: 12px !important;
+    width: 3px !important;
+    border-radius: 0 3px 3px 0 !important;
+    background-color: var(--tg-sidebar-icon-active) !important;
+    pointer-events: none !important;
 }
 
 body .nav .nav-divider {

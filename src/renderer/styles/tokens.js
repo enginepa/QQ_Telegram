@@ -19,8 +19,11 @@ function buildPresetVarBlock(preset, usePattern) {
     if (preset === 'day') {
         return `
     /* Telegram Desktop Day 官方色板 */
-    --tg-bg-nav: #F4F5F7;
-    --tg-bg-sidebar: #F4F5F7;
+    --tg-bg-nav: #293A4C;
+    --tg-bg-sidebar: #293A4C;
+    --tg-sidebar-icon: #9DB2C6;
+    --tg-sidebar-icon-active: #64B5F6;
+    --tg-sidebar-hover: rgba(255, 255, 255, 0.08);
     --tg-bg-list: #FFFFFF;
     --tg-bg-chat: #E6EBEF;
     --tg-chat-pattern: ${usePattern ? CHAT_PATTERN_LIGHT_SVG : 'none'};
@@ -211,6 +214,9 @@ function buildPresetVarBlock(preset, usePattern) {
     /* Telegram Desktop Tinted 经典深蓝灰色板 */
     --tg-bg-nav: #131B24;
     --tg-bg-sidebar: #16202B;
+    --tg-sidebar-icon: #8397AC;
+    --tg-sidebar-icon-active: #5EB5F7;
+    --tg-sidebar-hover: rgba(255, 255, 255, 0.06);
     --tg-bg-list: #1C2733;
     --tg-bg-chat: #141D26;
     --tg-chat-pattern: ${usePattern ? CHAT_PATTERN_DARK_SVG : 'none'};
@@ -399,7 +405,10 @@ function buildPresetVarBlock(preset, usePattern) {
     return `
     /* Telegram Desktop Night 官方深色色板 */
     --tg-bg-nav: #0E1621;
-    --tg-bg-sidebar: #111A24;
+    --tg-bg-sidebar: #0E1621;
+    --tg-sidebar-icon: #7F91A4;
+    --tg-sidebar-icon-active: #6AB2F2;
+    --tg-sidebar-hover: rgba(255, 255, 255, 0.06);
     --tg-bg-list: #17212B;
     --tg-bg-chat: #0E1621;
     --tg-chat-pattern: ${usePattern ? CHAT_PATTERN_DARK_SVG : 'none'};
@@ -610,8 +619,9 @@ html body.q-theme-tokens-dark {
     --tg-control-radius: 8px;
     --tg-pill-radius: 999px;
     --tg-list-item-radius: 0px;
+    --tg-topbar-height: 28px;
     --tg-header-height: 54px;
-    --tg-sidebar-width: 60px;
+    --tg-sidebar-width: 72px;
     --tg-reading-max-width: 920px;
     --tg-transition-fast: 120ms ease;
     --tg-transition-normal: 140ms ease;
