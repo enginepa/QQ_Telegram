@@ -42,7 +42,13 @@ html body .global-container .container-content {
 
 html body .global-container .container-topbar,
 html body .global-container .topbar {
-    background-color: var(--tg-bg-panel) !important;
+    background: linear-gradient(
+        to right,
+        var(--tg-bg-sidebar) 0,
+        var(--tg-bg-sidebar) var(--tg-sidebar-width),
+        var(--tg-bg-panel) var(--tg-sidebar-width),
+        var(--tg-bg-panel) 100%
+    ) !important;
     border-bottom: none !important;
     box-shadow: none !important;
     -webkit-app-region: drag !important;
@@ -146,18 +152,41 @@ body .online-avatar img {
     border-radius: var(--tg-avatar-radius) !important;
 }
 
+body .sidebar .func-menu,
 body .sidebar .func-menu .func-menu__item_wrap {
     display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
     justify-content: center !important;
     width: 100% !important;
 }
 
-/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 纯图标无圆角底块 + 左侧激活强调条) */
-body .sidebar .nav .nav-item:not(.nav-item-weather),
+/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签) */
+body .sidebar .nav .nav-item:not(.nav-item-weather) {
+    width: 100% !important;
+    height: 58px !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    padding: 7px 4px 5px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    border-radius: 0 !important;
+    position: relative !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--tg-sidebar-icon) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
+}
+
 body .sidebar .func-menu .func-menu__item,
 body .sidebar-nav .func-menu__item {
     width: 100% !important;
-    height: 50px !important;
+    height: 46px !important;
     min-width: 100% !important;
     max-width: 100% !important;
     padding: 0 !important;
@@ -174,6 +203,34 @@ body .sidebar-nav .func-menu__item {
     transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
 }
 
+/* Telegram 文件夹轨道 10px 底部标签 */
+body .sidebar .nav .nav-item:not(.nav-item-weather)::after {
+    display: block !important;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+    line-height: 13px !important;
+    letter-spacing: 0.01em;
+    color: inherit !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 64px;
+    pointer-events: none;
+}
+
+body .sidebar .nav .nav-item[aria-label*="消息"]::after,
+body .sidebar .nav .nav-item:has([aria-label*="消息"])::after { content: "所有聊天"; }
+body .sidebar .nav .nav-item[aria-label*="联系人"]::after,
+body .sidebar .nav .nav-item:has([aria-label*="联系人"])::after { content: "联系人"; }
+body .sidebar .nav .nav-item[aria-label*="空间"]::after,
+body .sidebar .nav .nav-item:has([aria-label*="空间"])::after { content: "空间"; }
+body .sidebar .nav .nav-item[aria-label*="频道"]::after,
+body .sidebar .nav .nav-item:has([aria-label*="频道"])::after { content: "频道"; }
+body .sidebar .nav .nav-item[aria-label*="会员"]::after,
+body .sidebar .nav .nav-item:has([aria-label*="会员"])::after { content: "会员"; }
+body .sidebar .nav .nav-item[aria-label*="更多"]::after,
+body .sidebar .nav .nav-item:has([aria-label*="更多"])::after { content: "编辑"; }
+
 body .sidebar .nav .nav-item .q-svg-icon,
 body .sidebar .nav .nav-item .q-icon,
 body .sidebar .func-menu .func-menu__item .q-svg-icon,
@@ -181,11 +238,21 @@ body .sidebar .func-menu .func-menu__item .q-icon {
     color: inherit !important;
 }
 
-/* 保证图标与外层 .q-badge 完整撑满 38x38 热区，防止角标塌陷与点击死区 */
-body .sidebar .func-menu .func-menu__item .icon-item,
+/* 保证图标与外层 .q-badge 合理撑开，避免角标塌陷且不挤走下方文件夹标签 */
 body .sidebar .nav .nav-item .icon-item,
+body .sidebar .nav .nav-item > .q-badge {
+    width: auto !important;
+    height: 26px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
+}
+
+body .sidebar .func-menu .func-menu__item .icon-item,
 body .sidebar .func-menu .func-menu__item > .q-badge,
-body .sidebar .nav .nav-item > .q-badge,
 body .sidebar .func-menu-more-component .update-badge,
 body .sidebar .item-mail__activator-wrapper,
 body .sidebar .func-menu-more-component .sidebar-more-wrapper {
@@ -271,10 +338,6 @@ body .func-menu .func-menu__item.active {
     color: var(--tg-sidebar-icon-active) !important;
 }
 
-body .nav .nav-item.nav-item-active:after,
-body .nav .nav-item[aria-selected="true"]:after,
-body .nav .nav-item[data-active="true"]:after,
-body .nav .nav-item:has(.tab-item-mask.is-active):after,
 body .func-menu .func-menu__item.active:after {
     display: none !important;
 }

@@ -196,13 +196,14 @@ body .message-container .only-time .send-time {
     font-size: 11px;
 }
 
-/* ==================== Telegram 大圆角柔和消息气泡 (对齐 chat.style: padding 8px 11px, max-width 430-460px) ==================== */
+/* ==================== Telegram 大圆角柔和消息气泡 (对齐 chat.style: padding 6px 10px 6px 11px, max-width 430-460px) ==================== */
 body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS},
 body .message-container .message-content__wrapper .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} {
-    padding: 8px 11px !important;
+    padding: 6px 10px 6px 11px !important;
     max-width: min(460px, 72vw);
     font-size: 14px;
     line-height: 1.42;
+    overflow: visible !important;
     box-shadow: var(--tg-bubble-shadow) !important;
     transition: background-color var(--tg-transition-fast);
 }
@@ -318,9 +319,21 @@ body .fixed-box {
 /* ==================== 引用、合并转发与文件卡片 ==================== */
 body .msg-content-container .reply-element {
     border-radius: 6px !important;
-    border-left: 3px solid var(--tg-accent) !important;
-    background-color: var(--tg-accent-soft) !important;
+    border-left: 3px solid var(--tg-quote-color, var(--tg-accent)) !important;
+    background-color: color-mix(in srgb, var(--tg-quote-color, var(--tg-accent)) 14%, transparent) !important;
     padding: 4px 8px !important;
+    margin-bottom: 4px !important;
+}
+
+body .msg-content-container .reply-element .reply-info,
+body .msg-content-container .reply-element .reply-info .text-ellipsis,
+body .msg-content-container .reply-element .reply-jump {
+    color: var(--tg-quote-color, var(--tg-link-text)) !important;
+    font-weight: 600 !important;
+}
+
+body .msg-content-container .reply-element .reply-content {
+    color: var(--tg-text-secondary) !important;
 }
 
 body .forward-msg {
@@ -543,7 +556,7 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     background: transparent !important;
 }
 
-/* 去除笨重灰框，还原 TG 扁平透明发送区（有内容时呈 TG 主题蓝） */
+/* 去除笨重「发送 | ▾」拆分按钮，还原 Telegram 标志性纸飞机 ➤ 发送键（有内容呈 TG 主题蓝，空态柔和弱化） */
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap[class],
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap.send-btn--disabled[class],
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap[class]:has(.send--disabled) {
@@ -551,25 +564,77 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     background-color: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    padding-right: 4px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .divider,
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send-setting__wrapper {
+    display: none !important;
 }
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send {
-    padding: 0 8px !important;
-    color: var(--tg-icon-active) !important;
-    font-weight: 600 !important;
+    position: relative !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    transition: background-color var(--tg-transition-fast) !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send--disabled,
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send--disabled .send-msg {
-    color: var(--tg-text-muted) !important;
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send:not(.send--disabled):hover {
+    background-color: var(--tg-bg-hover) !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .divider {
-    background-color: var(--tg-divider) !important;
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send .send-msg {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    overflow: hidden !important;
 }
 
-/* 语音录制面板跨全列铺满，杜绝被挤进 36px 窄列 */
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send::after {
+    content: "";
+    width: 20px;
+    height: 20px;
+    display: block;
+    pointer-events: none;
+    background-color: var(--tg-icon-active);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.993.993 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.993.993 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z' fill='%23000'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    transition: background-color var(--tg-transition-fast), opacity var(--tg-transition-fast);
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .send.send--disabled::after {
+    background-color: var(--tg-icon-secondary);
+    opacity: 0.45;
+}
+
+/* 兜底防御：任何未点名的动态子面板（语音录制、引用条、拖拽层等）强制跨全列铺满，绝不被挤进 36px 附件窄列 */
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > :not(.qq-tg-attach-btn):not(.msg-input):not(.chat-func-bar):not(.operation):not(.expression-panel):not(.expression-bar):not(.resize-handler) {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 / 2 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* 语音录制面板跨全列铺满 */
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .audio-msg-input,
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > [class*="audio-record"] {
     grid-column: 1 / -1 !important;

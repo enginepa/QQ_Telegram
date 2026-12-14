@@ -183,19 +183,33 @@ export function createTgEnhancementsController(configStore) {
         const nightOn = isCurrentNightMode(currentCfg);
         drawerSwitchEl?.classList.toggle('is-on', nightOn);
 
-        const avatarImg = document.querySelector(
-            '.sidebar__avatar img, .online-avatar img, .sidebar .avatar img',
-        );
         if (drawerAvatarEl) {
-            if (avatarImg && avatarImg.getAttribute('src')) {
-                const src = avatarImg.getAttribute('src');
-                if (drawerAvatarEl.dataset.src !== src) {
-                    drawerAvatarEl.dataset.src = src;
+            const avatarImg = document.querySelector(
+                '.topbar .user-avatar img, .sidebar__avatar img, .online-avatar img, .sidebar .avatar img',
+            );
+            const avatarBgEl = document.querySelector(
+                '.topbar .user-avatar, .topbar .user-profile-card__avatar .avatar, .sidebar__avatar .avatar',
+            );
+            const imgSrc = avatarImg?.getAttribute('src') || '';
+            const bgImage = avatarBgEl ? getComputedStyle(avatarBgEl).backgroundImage : '';
+
+            if (imgSrc) {
+                if (drawerAvatarEl.dataset.src !== imgSrc) {
+                    drawerAvatarEl.dataset.src = imgSrc;
+                    drawerAvatarEl.style.backgroundImage = '';
                     drawerAvatarEl.innerHTML = '';
                     const img = document.createElement('img');
-                    img.src = src;
+                    img.src = imgSrc;
                     img.alt = 'avatar';
                     drawerAvatarEl.append(img);
+                }
+            } else if (bgImage && bgImage !== 'none') {
+                if (drawerAvatarEl.dataset.src !== bgImage) {
+                    drawerAvatarEl.dataset.src = bgImage;
+                    drawerAvatarEl.innerHTML = '';
+                    drawerAvatarEl.style.backgroundImage = bgImage;
+                    drawerAvatarEl.style.backgroundSize = 'cover';
+                    drawerAvatarEl.style.backgroundPosition = 'center';
                 }
             } else if (!drawerAvatarEl.textContent) {
                 drawerAvatarEl.textContent = 'Q';
@@ -203,9 +217,15 @@ export function createTgEnhancementsController(configStore) {
         }
         if (drawerNameEl) {
             const nick =
+                document.querySelector('.topbar .profile-nickname__text')?.textContent?.trim() ||
                 document.querySelector('.topbar .user-profile-card__nick')?.textContent?.trim() ||
                 'QQ Desktop';
             drawerNameEl.textContent = nick;
+        }
+        const subEl = drawerEl.querySelector('.qq-tg-drawer__sub');
+        if (subEl) {
+            const sig = document.querySelector('.topbar .profile_signature')?.textContent?.trim();
+            subEl.textContent = sig || '在线 · Telegram 风格模式';
         }
     };
 
@@ -611,9 +631,29 @@ export function createTgEnhancementsController(configStore) {
                     containerEl.dataset.qqTgInlineSender = '1';
                 }
 
-                // 2. 每条文本气泡右下角内联时间戳 (HH:MM)
+                // 2. 彩色引用块：按被引用发送者名称确定性着色，还原 TG 左竖条 + 柔和同色底纹
+                const replyEl = bubbleEl.querySelector('.reply-element');
+                if (replyEl) {
+                    const quotedAuthor =
+                        replyEl.querySelector('.reply-info .text-ellipsis, .reply-info')?.textContent?.trim() ||
+                        '';
+                    if (quotedAuthor) {
+                        replyEl.style.setProperty('--tg-quote-color', pickSenderColor(quotedAuthor));
+                    }
+                }
+
+                // 3. 每条文本气泡右下角同行内联时间戳 (HH:MM) + 末尾隐形占位符
+                let spacerNode = null;
                 const timeText = formatMessageTime(message?.msgTime);
                 if (timeText) {
+                    const msgContentEl =
+                        bubbleEl.querySelector('.message-content.mix-message__inner, .message-content.reply-message__inner, .message-content') ||
+                        bubbleEl;
+                    spacerNode = document.createElement('span');
+                    spacerNode.className = 'qq-tg-time-spacer';
+                    spacerNode.setAttribute('aria-hidden', 'true');
+                    msgContentEl.append(spacerNode);
+
                     timeNode = document.createElement('span');
                     timeNode.className = 'qq-tg-inline-time';
                     timeNode.textContent = timeText;
@@ -622,7 +662,11 @@ export function createTgEnhancementsController(configStore) {
 
                 return () => {
                     senderNode?.remove();
+                    spacerNode?.remove();
                     timeNode?.remove();
+                    if (replyEl) {
+                        replyEl.style.removeProperty('--tg-quote-color');
+                    }
                     if (containerEl.dataset.qqTgInlineSender) {
                         delete containerEl.dataset.qqTgInlineSender;
                     }

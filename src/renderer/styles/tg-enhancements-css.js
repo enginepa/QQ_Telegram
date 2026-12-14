@@ -49,9 +49,8 @@ html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .qq-
 
 body .msg-content-container:has(> .qq-tg-inline-sender),
 body .msg-content-container:has(> .qq-tg-inline-time) {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
+    position: relative !important;
+    display: block !important;
 }
 
 body .qq-tg-inline-sender {
@@ -67,22 +66,90 @@ body .qq-tg-inline-sender {
     user-select: none;
 }
 
+/* 同行隐形占位符：让短消息文本与右下角时间戳同行排布，长消息自然换行不遮挡 */
+body .qq-tg-time-spacer {
+    display: inline-block;
+    width: 42px;
+    height: 1px;
+    vertical-align: baseline;
+    pointer-events: none;
+    user-select: none;
+}
+
 body .qq-tg-inline-time {
-    display: block;
-    align-self: flex-end;
-    margin-top: 2px;
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
     font-size: 11px;
     line-height: 14px;
     font-variant-numeric: tabular-nums;
     color: var(--tg-text-muted);
-    opacity: 0.82;
+    opacity: 0.84;
     user-select: none;
     pointer-events: none;
+    white-space: nowrap;
 }
 
 body .msg-content-container.container--self .qq-tg-inline-time {
     color: var(--tg-bubble-self-text);
-    opacity: 0.68;
+    opacity: 0.72;
+}
+
+/* Telegram 连续消息分组圆角与末条气泡 SVG 弯曲小尾巴 */
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others:has(> .qq-tg-inline-time) {
+    border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-radius) 5px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others:has(> .qq-tg-inline-time) {
+    border-radius: 5px var(--tg-bubble-radius) var(--tg-bubble-radius) 5px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others:has(> .qq-tg-inline-time) {
+    border-radius: 5px var(--tg-bubble-radius) var(--tg-bubble-radius) 3px !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self:has(> .qq-tg-inline-time) {
+    border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) 5px var(--tg-bubble-radius) !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self:has(> .qq-tg-inline-time) {
+    border-radius: var(--tg-bubble-radius) 5px 5px var(--tg-bubble-radius) !important;
+}
+
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self:has(> .qq-tg-inline-time) {
+    border-radius: var(--tg-bubble-radius) 5px 3px var(--tg-bubble-radius) !important;
+}
+
+/* 独立消息或连续组末条：底部渲染 Telegram 标志性弯曲气泡尾角 */
+html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--others:has(> .qq-tg-inline-time)::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    bottom: -1px;
+    width: 9px;
+    height: 16px;
+    background-color: var(--tg-bubble-other-bg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 16'%3E%3Cpath d='M9 0v16H0c3.6 0 6.5-2.6 7.5-6.2C8.3 6.8 9 3.5 9 0z' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 16'%3E%3Cpath d='M9 0v16H0c3.6 0 6.5-2.6 7.5-6.2C8.3 6.8 9 3.5 9 0z' fill='%23000'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    pointer-events: none;
+}
+
+html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--self:has(> .qq-tg-inline-time)::after {
+    content: "";
+    position: absolute;
+    right: -6px;
+    bottom: -1px;
+    width: 9px;
+    height: 16px;
+    background-color: var(--tg-bubble-self-bg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 16'%3E%3Cpath d='M9 0v16H0c3.6 0 6.5-2.6 7.5-6.2C8.3 6.8 9 3.5 9 0z' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 16'%3E%3Cpath d='M9 0v16H0c3.6 0 6.5-2.6 7.5-6.2C8.3 6.8 9 3.5 9 0z' fill='%23000'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    transform: scaleX(-1);
+    pointer-events: none;
 }
 `);
     }
@@ -90,6 +157,18 @@ body .msg-content-container.container--self .qq-tg-inline-time {
     if (config.tgSideDrawer) {
         parts.push(`
 /* ==================== 左侧栏汉堡按钮与 TG 侧滑主菜单抽屉 ==================== */
+/* 启用顶部 TG 汉堡后，零宽视觉隐藏底部重复的原生 ≡（保留抽屉内「更多与设置」的点击代理链路） */
+html body .sidebar .func-menu .func-menu__item_wrap:has(.func-menu-more-component),
+html body .sidebar-nav .func-menu-more-component {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
 body .qq-tg-hamburger-btn {
     width: 100%;
     height: 48px;
