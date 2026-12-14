@@ -117,6 +117,8 @@ body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title
 /* ==================== 头像底端对齐 (Telegram 标志性排布)、居中时间轴胶囊与灰条提示 ==================== */
 html body .chat-msg-area__vlist .message-container:not(.message-container--self) .avatar-span {
     align-self: end !important;
+    width: 34px !important;
+    min-width: 34px !important;
     margin-bottom: 2px !important;
 }
 

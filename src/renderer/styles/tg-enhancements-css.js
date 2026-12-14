@@ -23,6 +23,13 @@ html body .message-container[data-qq-tg-inline-sender="1"] > .user-name {
     margin: 0 !important;
 }
 
+body .msg-content-container:has(> .qq-tg-inline-sender),
+body .msg-content-container:has(> .qq-tg-inline-time) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
 body .qq-tg-inline-sender {
     display: block;
     font-size: 13px;
@@ -37,15 +44,14 @@ body .qq-tg-inline-sender {
 }
 
 body .qq-tg-inline-time {
-    display: inline-block;
-    float: right;
-    margin-left: 10px;
-    margin-top: 4px;
+    display: block;
+    align-self: flex-end;
+    margin-top: 2px;
     font-size: 11px;
     line-height: 14px;
     font-variant-numeric: tabular-nums;
     color: var(--tg-text-muted);
-    opacity: 0.85;
+    opacity: 0.82;
     user-select: none;
     pointer-events: none;
 }
@@ -309,11 +315,11 @@ body .qq-tg-panel-toggle-btn.is-active {
     if (config.tgComposerAndShortcuts && config.compactComposer !== false) {
         parts.push(`
 /* ==================== 输入栏左置回形针代理 (对齐 Telegram 左附件 + 中输入 + 右操作) ==================== */
-html body .chat-input-area:has(> .qq-tg-attach-btn) {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) {
     grid-template-columns: 36px minmax(0, 1fr) auto auto !important;
 }
 
-html body .chat-input-area > .qq-tg-attach-btn {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn {
     grid-column: 1 / 2 !important;
     grid-row: 2 / 3 !important;
     align-self: end !important;
@@ -330,21 +336,24 @@ html body .chat-input-area > .qq-tg-attach-btn {
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-html body .chat-input-area > .qq-tg-attach-btn:hover {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn:hover {
     background-color: var(--tg-bg-hover);
     color: var(--tg-text-primary);
 }
 
-html body .chat-input-area:has(> .qq-tg-attach-btn) > .msg-input {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .msg-input {
     grid-column: 2 / 3 !important;
+    grid-row: 2 / 3 !important;
 }
 
-html body .chat-input-area:has(> .qq-tg-attach-btn) > .chat-func-bar {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .chat-func-bar {
     grid-column: 3 / 4 !important;
+    grid-row: 2 / 3 !important;
 }
 
-html body .chat-input-area:has(> .qq-tg-attach-btn) > .operation {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .operation {
     grid-column: 4 / 5 !important;
+    grid-row: 2 / 3 !important;
 }
 
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="文件"]),

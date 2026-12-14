@@ -446,20 +446,25 @@ export function createTgEnhancementsController(configStore) {
         try {
             stopChatMessages = chat.onMessage(({ el, contentEl, message, isSelf }) => {
                 if (!el || !contentEl) return;
+                const containerEl =
+                    contentEl.closest('.message-container') ||
+                    el.querySelector('.message-container') ||
+                    el;
                 const bubbleEl =
                     contentEl.closest('.msg-content-container') ||
-                    el.querySelector('.msg-content-container');
+                    containerEl.querySelector('.msg-content-container');
                 if (!isPlainBubbleContainer(bubbleEl)) return;
 
                 let senderNode = null;
                 let timeNode = null;
 
                 // 1. 群聊对方消息：将发送者昵称无损放进气泡顶部，并隐藏外部 .user-name
-                const extUserName = el.querySelector(':scope > .user-name');
+                const extUserName = containerEl.querySelector('.user-name');
                 const senderName =
                     (typeof message?.sendMemberName === 'string' && message.sendMemberName.trim()) ||
                     (typeof message?.sendNickName === 'string' && message.sendNickName.trim()) ||
                     extUserName?.querySelector('.text-ellipsis, .user-name__text')?.textContent?.trim() ||
+                    extUserName?.textContent?.trim() ||
                     '';
 
                 if (!isSelf && senderName && extUserName) {
@@ -470,7 +475,7 @@ export function createTgEnhancementsController(configStore) {
                         message?.senderUid || message?.senderUin || senderName,
                     );
                     bubbleEl.prepend(senderNode);
-                    el.dataset.qqTgInlineSender = '1';
+                    containerEl.dataset.qqTgInlineSender = '1';
                 }
 
                 // 2. 每条文本气泡右下角内联时间戳 (HH:MM)
@@ -485,8 +490,8 @@ export function createTgEnhancementsController(configStore) {
                 return () => {
                     senderNode?.remove();
                     timeNode?.remove();
-                    if (el.dataset.qqTgInlineSender) {
-                        delete el.dataset.qqTgInlineSender;
+                    if (containerEl.dataset.qqTgInlineSender) {
+                        delete containerEl.dataset.qqTgInlineSender;
                     }
                 };
             });
