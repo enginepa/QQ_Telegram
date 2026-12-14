@@ -3,11 +3,14 @@
  * MIT License
  */
 
-import { dom, log, page } from 'clover:renderer';
-import { PLUGIN_ID } from './shared/defaults.js';
-import { createGuildWebviewStylist } from './renderer/guild-bridge.js';
+import { log } from 'clover:renderer';
+import {
+    CONFIG_CHANNEL,
+    DEFAULT_CONFIG,
+    PLUGIN_ID,
+    normalizeConfig,
+} from './shared/defaults.js';
 import { registerTelegramSettingsPage } from './renderer/settings-page.js';
-import { createConfigStore } from './renderer/state.js';
 import { createTgEnhancementsController } from './renderer/tg-enhancements.js';
 import { buildChatCss } from './renderer/styles/chat.js';
 import { buildControlsCss } from './renderer/styles/controls.js';
@@ -23,134 +26,56 @@ import { buildTokensCss } from './renderer/styles/tokens.js';
 const logger = log(PLUGIN_ID);
 
 export default function onLoad() {
-    // 绝不向 QQ 截屏独立渲染窗口注入任何样式或脚本
-    if (typeof location !== 'undefined' && /screenshot|hiddenwindow|screencapture/i.test(location.href || location.pathname || '')) {
+    const core = globalThis.__cloverThemeCore;
+    if (!core) {
+        logger.error('ThemeCore is required but not loaded');
+        return () => {};
+    }
+    if (core.isExcludedRendererUrl(globalThis.location?.href)) {
         return () => {};
     }
 
-    let unloaded = false;
-    let stopSubscribe = null;
-    let stopRouteWatch = null;
-    let supportsGuild = false;
-    let currentWindowKind = 'other';
-
-    const configStore = createConfigStore();
-    const guildStylist = createGuildWebviewStylist();
+    const configStore = core.createConfigStore({
+        pluginId: PLUGIN_ID,
+        channelName: CONFIG_CHANNEL,
+        defaults: DEFAULT_CONFIG,
+        normalizeConfig,
+    });
     const tgEnhancements = createTgEnhancementsController(configStore);
-
-    // 设置页注册在顶层安全执行，非设置窗口仅记录到注册表
     const unregisterSettings = registerTelegramSettingsPage(configStore);
+    const { WINDOW_KIND_PRESETS } = core.selectors;
 
-    const styleTokens = dom.injectStyle('', { id: 'qq-telegram-tokens' });
-    const styleControls = dom.injectStyle('', { id: 'qq-telegram-controls' });
-    const styleMainShell = dom.injectStyle('', {
-        id: 'qq-telegram-main-shell',
-        kinds: ['main', 'chat'],
-    });
-    const styleChat = dom.injectStyle('', {
-        id: 'qq-telegram-chat',
-        kinds: ['main', 'chat', 'record', 'other'],
-    });
-    const styleProfileAndContacts = dom.injectStyle('', {
-        id: 'qq-telegram-profile-contacts',
-        kinds: ['main', 'chat', 'profile', 'other'],
-    });
-    const styleMediaAndDialogs = dom.injectStyle('', {
-        id: 'qq-telegram-media-dialogs',
-        kinds: ['main', 'chat', 'record', 'profile', 'setting', 'other'],
-    });
-    const styleSettings = dom.injectStyle('', {
-        id: 'qq-telegram-settings',
-        kinds: ['setting'],
-    });
-    const styleLogin = dom.injectStyle('', {
-        id: 'qq-telegram-login',
-        kinds: ['login'],
-    });
-    const styleDenoise = dom.injectStyle('', {
-        id: 'qq-telegram-denoise',
-        kinds: ['main', 'chat', 'record', 'profile', 'other'],
-    });
-    const styleTgEnhancements = dom.injectStyle('', {
-        id: 'qq-telegram-enhancements',
-        kinds: ['main', 'chat', 'record', 'other'],
+    const unregisterTheme = core.registerTheme(PLUGIN_ID, {
+        configStore,
+        styles: [
+            { id: 'qq-telegram-tokens', kinds: WINDOW_KIND_PRESETS.ALL, build: buildTokensCss },
+            { id: 'qq-telegram-controls', kinds: WINDOW_KIND_PRESETS.ALL, build: buildControlsCss },
+            { id: 'qq-telegram-main-shell', kinds: WINDOW_KIND_PRESETS.MAIN_SHELL, build: buildMainShellCss },
+            { id: 'qq-telegram-chat', kinds: WINDOW_KIND_PRESETS.CHAT, build: buildChatCss },
+            { id: 'qq-telegram-profile-contacts', kinds: WINDOW_KIND_PRESETS.PROFILE_CONTACTS, build: buildProfileAndContactsCss },
+            { id: 'qq-telegram-media-dialogs', kinds: WINDOW_KIND_PRESETS.MEDIA_DIALOGS, build: buildMediaAndDialogsCss },
+            { id: 'qq-telegram-settings', kinds: WINDOW_KIND_PRESETS.SETTINGS, build: buildSettingsCss },
+            { id: 'qq-telegram-login', kinds: WINDOW_KIND_PRESETS.LOGIN, build: buildLoginCss },
+            { id: 'qq-telegram-denoise', kinds: WINDOW_KIND_PRESETS.PROFILE_CONTACTS.concat(['record']), build: buildDenoiseCss },
+            { id: 'qq-telegram-enhancements', kinds: WINDOW_KIND_PRESETS.CHAT, build: buildTgEnhancementsCss },
+        ],
+        guildCss: (cfg) => buildGuildCss(cfg),
+        onApply: (cfg, runtimeCtx) => {
+            tgEnhancements.update(cfg, runtimeCtx.windowKind);
+        },
+        onRouteChange: (_nextInfo, { windowKind, config }) => {
+            tgEnhancements.update(config, windowKind);
+            tgEnhancements.onRouteChange();
+        },
+        onDispose: () => {
+            tgEnhancements.dispose();
+        },
     });
 
-    const applyAll = (cfg) => {
-        if (unloaded) return;
-
-        styleTokens.update(buildTokensCss(cfg));
-        styleControls.update(buildControlsCss(cfg));
-        styleMainShell.update(buildMainShellCss(cfg));
-        styleChat.update(buildChatCss(cfg));
-        styleProfileAndContacts.update(buildProfileAndContactsCss(cfg));
-        styleMediaAndDialogs.update(buildMediaAndDialogsCss(cfg));
-        styleSettings.update(buildSettingsCss(cfg));
-        styleLogin.update(buildLoginCss(cfg));
-        styleDenoise.update(buildDenoiseCss(cfg));
-        styleTgEnhancements.update(buildTgEnhancementsCss(cfg));
-        if (supportsGuild) {
-            guildStylist.update(buildGuildCss(cfg));
-        }
-        tgEnhancements.update(cfg, currentWindowKind);
-    };
-
-    const cleanupAll = () => {
-        if (unloaded) return;
-        unloaded = true;
-        stopRouteWatch?.();
-        stopRouteWatch = null;
-        stopSubscribe?.();
-        stopSubscribe = null;
+    return () => {
         unregisterSettings();
-        tgEnhancements.dispose();
-        guildStylist.dispose();
-        styleTgEnhancements();
-        styleDenoise();
-        styleLogin();
-        styleSettings();
-        styleMediaAndDialogs();
-        styleProfileAndContacts();
-        styleChat();
-        styleMainShell();
-        styleControls();
-        styleTokens();
+        unregisterTheme();
         configStore.dispose();
         logger.info('QQ_Telegram renderer unloaded cleanly');
     };
-
-    // 非阻塞等待页面脱离 /blank 预热池，确保任意阶段卸载都能立即回收全部资源
-    void (async () => {
-        try {
-            const info = await page.whenReady();
-            if (unloaded) return;
-            currentWindowKind = info.kind || 'other';
-            supportsGuild = currentWindowKind === 'main' || currentWindowKind === 'guild';
-
-            const initialCfg = await configStore.load();
-            if (unloaded) return;
-
-            applyAll(initialCfg);
-            stopSubscribe = configStore.subscribe(applyAll);
-            stopRouteWatch = page.onRouteChange(
-                (nextInfo) => {
-                    const nextKind = nextInfo?.kind || currentWindowKind;
-                    if (nextKind !== currentWindowKind) {
-                        currentWindowKind = nextKind;
-                        supportsGuild = currentWindowKind === 'main' || currentWindowKind === 'guild';
-                        tgEnhancements.update(configStore.get(), currentWindowKind);
-                    } else {
-                        tgEnhancements.onRouteChange();
-                    }
-                },
-                { immediate: false },
-            );
-
-            logger.info(`QQ_Telegram renderer ready on kind=${info.kind}, route=${info.route}`);
-        } catch (err) {
-            logger.error(`QQ_Telegram renderer init failed: ${err?.message ?? String(err)}`);
-        }
-    })();
-
-    return cleanupAll;
 }

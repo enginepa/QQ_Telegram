@@ -7,6 +7,13 @@
   "description": "将桌面端 QQNT 改造为 Telegram Desktop (tdesktop) 极简高效风格，内置 Day / Night / Tinted 三套经典预设、高信息密度会话列表、柔和圆角气泡与可选 QQ 视觉去噪减法。",
   "entry": "src/main.js",
   "rendererEntry": "src/renderer.js",
+  "dependencies": {
+    "ThemeCore": "1.0.0"
+  },
+  "conflicts": {
+    "QQ_WinUI3": "*",
+    "QQ_OreUI": "*"
+  },
   "extraInfo": {
     "license": "MIT",
     "designOrigin": "Telegram Desktop (tdesktop)"
