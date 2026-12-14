@@ -23,8 +23,26 @@ const SVG_SIDEBAR_PANEL =
 const SVG_SEARCH =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
+const SVG_SINGLE_CHECK =
+    '<svg width="11" height="10" viewBox="0 0 12 11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1.5 5.6 4.8 9 10.6 2"/></svg>';
+
 const SVG_DOUBLE_CHECK =
     '<svg width="14" height="10" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 5.6 4.4 9 10.6 2"/><polyline points="5.6 5.6 9 9 15.2 2"/></svg>';
+
+function cleanSenderText(raw) {
+    return String(raw || '')
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function resolveCheckmarkSvg(cfg, isSelf) {
+    if (!isSelf) return '';
+    const style = cfg?.outgoingCheckmarkStyle || 'off';
+    if (style === 'single') return SVG_SINGLE_CHECK;
+    if (style === 'double') return SVG_DOUBLE_CHECK;
+    return '';
+}
 
 const ATTACH_MENU_ICONS = {
     media: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
@@ -304,6 +322,7 @@ export function createTgEnhancementsController(configStore) {
 
     // 1. 气泡内联昵称与时间戳 (chat.onMessage)
     let stopChatMessages = null;
+    let lastInlineMetaSig = '';
 
     // 2. 侧滑主菜单抽屉状态
     let drawerBackdrop = null;
@@ -328,6 +347,9 @@ export function createTgEnhancementsController(configStore) {
     let domObserver = null;
     let rafToken = 0;
     let keydownAttached = false;
+    let supportsShellEnhance = false;
+    let supportsInlineMeta = false;
+    let scheduleDomSync = () => {};
 
     const closeDrawer = () => {
         drawerOpen = false;
@@ -855,9 +877,16 @@ export function createTgEnhancementsController(configStore) {
         if (!shouldRun) {
             stopChatMessages?.();
             stopChatMessages = null;
+            lastInlineMetaSig = '';
             return;
         }
-        if (stopChatMessages) return;
+        const nextSig = `${Boolean(currentCfg.overridePersonalizationBubble)}:${currentCfg.outgoingCheckmarkStyle || 'off'}`;
+        if (stopChatMessages && lastInlineMetaSig === nextSig) return;
+        if (stopChatMessages) {
+            stopChatMessages();
+            stopChatMessages = null;
+        }
+        lastInlineMetaSig = nextSig;
 
         try {
             stopChatMessages = chat.onMessage(({ el, contentEl, message, isSelf }) => {
@@ -871,7 +900,10 @@ export function createTgEnhancementsController(configStore) {
                     containerEl.querySelector('.msg-content-container');
                 if (!bubbleEl) return;
 
+                scheduleDomSync();
+
                 const timeText = formatMessageTime(message?.msgTime);
+                const checkSvg = resolveCheckmarkSvg(currentCfg, isSelf);
 
                 // 纯图片 / 视频消息：右下角悬浮 Telegram 半透明圆角时间胶囊
                 if (!isPlainBubbleContainer(bubbleEl, currentCfg)) {
@@ -881,10 +913,10 @@ export function createTgEnhancementsController(configStore) {
                     const textSpan = document.createElement('span');
                     textSpan.textContent = timeText;
                     mediaTimeNode.append(textSpan);
-                    if (isSelf) {
+                    if (checkSvg) {
                         const checkSpan = document.createElement('span');
                         checkSpan.className = 'qq-tg-inline-time__check';
-                        checkSpan.innerHTML = SVG_DOUBLE_CHECK;
+                        checkSpan.innerHTML = checkSvg;
                         mediaTimeNode.append(checkSpan);
                     }
                     bubbleEl.dataset.qqTgMediaTime = '1';
@@ -902,12 +934,13 @@ export function createTgEnhancementsController(configStore) {
 
                 // 1. 群聊对方消息：将发送者昵称无损放进气泡顶部，并隐藏外部 .user-name
                 const extUserName = containerEl.querySelector('.user-name');
-                const senderName =
-                    (typeof message?.sendMemberName === 'string' && message.sendMemberName.trim()) ||
-                    (typeof message?.sendNickName === 'string' && message.sendNickName.trim()) ||
-                    extUserName?.querySelector('.text-ellipsis, .user-name__text')?.textContent?.trim() ||
-                    extUserName?.textContent?.trim() ||
-                    '';
+                const senderName = cleanSenderText(
+                    (typeof message?.sendMemberName === 'string' && message.sendMemberName) ||
+                        (typeof message?.sendNickName === 'string' && message.sendNickName) ||
+                        extUserName?.querySelector('.text-ellipsis, .user-name__text')?.textContent ||
+                        extUserName?.textContent ||
+                        '',
+                );
 
                 if (!isSelf && senderName && extUserName) {
                     senderNode = document.createElement('div');
@@ -923,22 +956,22 @@ export function createTgEnhancementsController(configStore) {
                 // 2. 彩色引用块：按被引用发送者名称确定性着色，还原 TG 左竖条 + 柔和同色底纹
                 const replyEl = bubbleEl.querySelector('.reply-element');
                 if (replyEl) {
-                    const quotedAuthor =
-                        replyEl.querySelector('.reply-info .text-ellipsis, .reply-info')?.textContent?.trim() ||
-                        '';
+                    const quotedAuthor = cleanSenderText(
+                        replyEl.querySelector('.reply-info .text-ellipsis, .reply-info')?.textContent || '',
+                    );
                     if (quotedAuthor) {
                         replyEl.style.setProperty('--tg-quote-color', pickSenderColor(quotedAuthor));
                     }
                 }
 
-                // 3. 每条文本气泡右下角同行内联时间戳 (HH:MM + 己方 ✓✓) + 末尾隐形占位符
+                // 3. 每条文本气泡右下角同行内联时间戳 (HH:MM + 可选纯装饰勾号) + 末尾隐形占位符
                 let spacerNode = null;
                 if (timeText) {
                     const msgContentEl =
                         bubbleEl.querySelector('.message-content.mix-message__inner, .message-content.reply-message__inner, .message-content') ||
                         bubbleEl;
                     spacerNode = document.createElement('span');
-                    spacerNode.className = isSelf ? 'qq-tg-time-spacer qq-tg-time-spacer--self' : 'qq-tg-time-spacer';
+                    spacerNode.className = checkSvg ? 'qq-tg-time-spacer qq-tg-time-spacer--self' : 'qq-tg-time-spacer';
                     spacerNode.setAttribute('aria-hidden', 'true');
                     msgContentEl.append(spacerNode);
 
@@ -947,10 +980,10 @@ export function createTgEnhancementsController(configStore) {
                     const textSpan = document.createElement('span');
                     textSpan.textContent = timeText;
                     timeNode.append(textSpan);
-                    if (isSelf) {
+                    if (checkSvg) {
                         const checkSpan = document.createElement('span');
                         checkSpan.className = 'qq-tg-inline-time__check';
-                        checkSpan.innerHTML = SVG_DOUBLE_CHECK;
+                        checkSpan.innerHTML = checkSvg;
                         timeNode.append(checkSpan);
                     }
                     bubbleEl.append(timeNode);
@@ -1020,6 +1053,9 @@ export function createTgEnhancementsController(configStore) {
         document.querySelectorAll('.message-container[data-qq-tg-group]').forEach((el) => {
             delete el.dataset.qqTgGroup;
         });
+        document.querySelectorAll('.message-container[data-qq-tg-avatar]').forEach((el) => {
+            delete el.dataset.qqTgAvatar;
+        });
     };
 
     const syncMessageGrouping = () => {
@@ -1030,57 +1066,101 @@ export function createTgEnhancementsController(configStore) {
         const items = Array.from(document.querySelectorAll('.chat-msg-area__vlist .ml-item'));
         if (!items.length) return;
 
-        const getSenderKey = (item) => {
-            if (item.querySelector('.message__timestamp, .gray-tip-message')) return null;
+        let lastOtherKey = null;
+        const rows = items.map((item) => {
+            const hasBreakBefore = Boolean(item.querySelector('.message__timestamp, .gray-tip-message'));
+            if (hasBreakBefore) {
+                lastOtherKey = null;
+            }
             const container = item.querySelector('.message-container');
-            if (!container) return null;
+            if (!container) {
+                lastOtherKey = null;
+                return { container: null, key: null, hasAvatar: false, breakBefore: true };
+            }
             const isSelf = container.classList.contains('message-container--self');
-            const avatarImgSrc = container.querySelector('.avatar-span img')?.getAttribute('src') || '';
+            const avatarImgSrc =
+                container.querySelector('.avatar-span img:not([src*="pendant"])')?.getAttribute('src') || '';
             const avatarBg =
                 !avatarImgSrc
                     ? container.querySelector('.avatar-span .avatar, .avatar-span .avatar-native')?.style?.backgroundImage || ''
                     : '';
+            const hasAvatar = Boolean(
+                avatarImgSrc ||
+                (avatarBg && avatarBg !== 'none') ||
+                container.querySelector('.avatar-span img'),
+            );
             const userNameEl = container.querySelector('.user-name');
-            const nameText =
-                container.querySelector('.qq-tg-inline-sender')?.textContent?.trim() ||
-                userNameEl?.querySelector('.text-ellipsis, .user-name__text')?.textContent?.trim() ||
-                userNameEl?.textContent?.trim() ||
-                '';
-            const idPart = avatarImgSrc || avatarBg || nameText;
-            if (!isSelf && !idPart) {
-                // 私聊场景通常不含 .user-name 且头像可能懒加载，统一归为当前私聊对象
-                return !userNameEl ? 'other:peer' : null;
+            const nameText = cleanSenderText(
+                container.querySelector('.qq-tg-inline-sender')?.textContent ||
+                    userNameEl?.querySelector('.text-ellipsis, .user-name__text')?.textContent ||
+                    userNameEl?.textContent ||
+                    '',
+            );
+
+            if (isSelf) {
+                lastOtherKey = null;
+                return { container, key: `self:${nameText || avatarImgSrc || 'me'}`, hasAvatar, breakBefore: hasBreakBefore };
             }
-            return `${isSelf ? 'self' : 'other'}:${idPart}`;
-        };
 
-        const rows = items.map((item) => ({
-            container: item.querySelector('.message-container'),
-            key: getSenderKey(item),
-        }));
+            const idPart = nameText || avatarImgSrc || avatarBg;
+            let key = null;
+            if (idPart) {
+                key = `other:${idPart}`;
+                lastOtherKey = key;
+            } else if (!userNameEl) {
+                // 私聊无 .user-name
+                key = 'other:peer';
+                lastOtherKey = key;
+            } else if (lastOtherKey) {
+                // QQNT 群聊原生连续消息：中间/后续项 .user-name 含不可见字符 \u2061 且无头像，继承上一条发送者
+                key = lastOtherKey;
+            }
+            return { container, key, hasAvatar, breakBefore: hasBreakBefore };
+        });
 
-        for (let i = 0; i < rows.length; i++) {
+        let i = 0;
+        while (i < rows.length) {
             const cur = rows[i];
-            if (!cur.container) continue;
-            if (!cur.key) {
-                delete cur.container.dataset.qqTgGroup;
+            if (!cur.container || !cur.key) {
+                if (cur.container) {
+                    delete cur.container.dataset.qqTgGroup;
+                    delete cur.container.dataset.qqTgAvatar;
+                }
+                i += 1;
                 continue;
             }
-            const prevSame = i > 0 && rows[i - 1].key === cur.key;
-            const nextSame = i + 1 < rows.length && rows[i + 1].key === cur.key;
-            if (prevSame && nextSame) {
-                cur.container.dataset.qqTgGroup = 'mid';
-            } else if (!prevSame && nextSame) {
-                cur.container.dataset.qqTgGroup = 'first';
-            } else if (prevSame && !nextSame) {
-                cur.container.dataset.qqTgGroup = 'last';
-            } else {
-                delete cur.container.dataset.qqTgGroup;
+            let j = i;
+            while (j + 1 < rows.length && !rows[j + 1].breakBefore && rows[j + 1].key === cur.key) {
+                j += 1;
             }
+            const groupLen = j - i + 1;
+            if (groupLen === 1) {
+                delete cur.container.dataset.qqTgGroup;
+                delete cur.container.dataset.qqTgAvatar;
+            } else {
+                // 仅在同组中最后一条拥有真实头像的消息上显示头像，其余隐藏；若全组无头像则不强制隐藏
+                let lastAvatarIdx = -1;
+                for (let k = i; k <= j; k++) {
+                    if (rows[k].hasAvatar) lastAvatarIdx = k;
+                }
+                for (let k = i; k <= j; k++) {
+                    const row = rows[k];
+                    if (k === i) row.container.dataset.qqTgGroup = 'first';
+                    else if (k === j) row.container.dataset.qqTgGroup = 'last';
+                    else row.container.dataset.qqTgGroup = 'mid';
+
+                    if (lastAvatarIdx !== -1 && k !== lastAvatarIdx) {
+                        row.container.dataset.qqTgAvatar = 'hide';
+                    } else {
+                        delete row.container.dataset.qqTgAvatar;
+                    }
+                }
+            }
+            i = j + 1;
         }
     };
 
-    const scheduleDomSync = () => {
+    scheduleDomSync = () => {
         if (disposed || rafToken) return;
         rafToken = requestAnimationFrame(() => {
             rafToken = 0;
@@ -1101,9 +1181,6 @@ export function createTgEnhancementsController(configStore) {
             }
         });
     };
-
-    let supportsShellEnhance = false;
-    let supportsInlineMeta = false;
 
     const ensureObserverAndKeys = () => {
         const needShell =

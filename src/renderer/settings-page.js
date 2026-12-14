@@ -291,6 +291,29 @@ export function registerTelegramSettingsPage(configStore) {
                     ),
                 );
 
+                // 2.5 纯装饰
+                pageRoot.append(
+                    group(
+                        '纯装饰',
+                        [
+                            row({
+                                title: '己方气泡勾号样式',
+                                tip: '纯视觉装饰（QQNT 普通私聊无对方已读回执），默认关闭以保留 QQ 感',
+                                tail: select({
+                                    value: cfg.outgoingCheckmarkStyle || 'off',
+                                    options: [
+                                        { value: 'off', label: '关闭（仅显示时间）' },
+                                        { value: 'single', label: '单勾 ✓（已发送）' },
+                                        { value: 'double', label: '双勾 ✓✓（TG 视觉）' },
+                                    ],
+                                    onChange: (outgoingCheckmarkStyle) =>
+                                        void patchAndToast({ outgoingCheckmarkStyle }, '已更新气泡勾号样式'),
+                                }),
+                            }),
+                        ],
+                    ),
+                );
+
                 // 3. QQ 视觉去噪减法
                 pageRoot.append(
                     group(

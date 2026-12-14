@@ -34,8 +34,7 @@ html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] {
     padding-top: 1px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .avatar-span,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .avatar-span {
+html body .chat-msg-area__vlist .message-container[data-qq-tg-avatar="hide"] .avatar-span {
     visibility: hidden !important;
     pointer-events: none !important;
 }
@@ -235,6 +234,17 @@ html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"
 
     if (config.tgSideDrawer) {
         parts.push(`
+/* ==================== 联动 ChatFolders：选中具体分组时消除「所有聊天」双重高亮 ==================== */
+html[data-clover-folders-active="1"]:has(.cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) body .sidebar .nav .nav-item:has(.tab-item-mask.is-active),
+html[data-clover-folders-active="1"]:has(.cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) body .sidebar .nav .nav-item.nav-item-active {
+    background-color: transparent !important;
+    color: var(--tg-sidebar-icon) !important;
+}
+
+html[data-clover-folders-active="1"]:has(.cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) body .sidebar .nav .nav-item.nav-item-active::before {
+    display: none !important;
+}
+
 /* ==================== 左侧栏汉堡按钮与 TG 侧滑主菜单抽屉 ==================== */
 /* 启用顶部 TG 汉堡后，保留底部原生 ≡ 真实几何锚点（34x34 固定在左下角）并视觉透明，既消除双汉堡又保证 QQ 原生设置弹层可正常定位弹出 */
 html body .sidebar .func-menu .func-menu__item_wrap:has(.func-menu-more-component) {

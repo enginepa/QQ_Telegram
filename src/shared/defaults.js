@@ -18,6 +18,7 @@ export const THEME_PRESETS = ['auto', 'day', 'night', 'tinted'];
 export const AVATAR_SHAPES = ['circle', 'rounded'];
 export const CHAT_BACKGROUNDS = ['solid', 'pattern'];
 export const LIST_DENSITIES = ['compact', 'comfortable'];
+export const OUTGOING_CHECKMARK_STYLES = ['off', 'single', 'double'];
 
 export const DEFAULT_CONFIG = Object.freeze({
     enabled: true,
@@ -33,6 +34,7 @@ export const DEFAULT_CONFIG = Object.freeze({
     compactSidebarFolders: true,
     overridePersonalizationBubble: false,
     tgInlineBubbleMeta: true,
+    outgoingCheckmarkStyle: 'off',
     tgSideDrawer: true,
     tgHeaderEnhance: true,
     tgComposerAndShortcuts: true,
@@ -107,6 +109,10 @@ export function sanitizeConfigPatch(rawPatch) {
 
     if (LIST_DENSITIES.includes(rawPatch.listDensity)) {
         patch.listDensity = rawPatch.listDensity;
+    }
+
+    if (OUTGOING_CHECKMARK_STYLES.includes(rawPatch.outgoingCheckmarkStyle)) {
+        patch.outgoingCheckmarkStyle = rawPatch.outgoingCheckmarkStyle;
     }
 
     return patch;
