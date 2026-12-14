@@ -393,8 +393,8 @@ body .sidebar .func-menu-more-component .update-badge .q-badge-sub {
 }
 
 body .sidebar .item-mail__badge .q-badge-sub {
-    right: -4px !important;
-    top: -4px !important;
+    right: calc(50% - 13px) !important;
+    top: calc(50% - 12px) !important;
     left: auto !important;
     margin: 0 !important;
     transform: none !important;
