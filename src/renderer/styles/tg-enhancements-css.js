@@ -515,6 +515,16 @@ body .qq-tg-panel-toggle-btn.is-active {
     if (config.tgComposerAndShortcuts && config.compactComposer !== false) {
         parts.push(`
 /* ==================== 输入栏左置回形针与 TG 附件浮层菜单 (对齐 TG 7.5.3) ==================== */
+body .qq-tg-attach-btn {
+    border: none;
+    background: transparent;
+    color: var(--tg-icon-secondary);
+}
+
+html body .chat-input-area:has(.forward-ops:not([style*="display: none"])) > .qq-tg-attach-btn {
+    display: none !important;
+}
+
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) {
     grid-template-columns: 36px minmax(0, 1fr) auto auto !important;
     position: relative !important;
