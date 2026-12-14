@@ -15,6 +15,11 @@
   - 边缘贴合的实心主题蓝会话选中行配纯白字阶与反色未读角标，支持紧凑（`62px` / `46px` 头像）/ 舒适两档密度；
   - 单行 TG 紧凑输入栏（`compactComposer`，默认开启）：三列 Grid 左置输入区（含 `"输入消息..."` 占位与 `47px` 单行起步，多行自动展开至 `224px`）、中右精简工具栏、最右透明扁平发送区；
   - 深度 TG 化消息流（对方 `34px` 头像底端对齐、气泡不对称尾角、居中半透明日期胶囊、默认覆盖 QQ 个性装扮气泡 `overridePersonalizationBubble`）、默认收起群聊右侧公告/成员栏（`hideGroupSidePanel`）、可选隐藏己方右侧头像（`hideSelfAvatar`）与宽屏居中阅读列（`centeredReadingColumn`）。
+- **Telegram 交互增强（内置于同一插件，四项独立开关，热卸载自动回收）**：
+  - **气泡内昵称与右下角时间戳**（`tgInlineBubbleMeta`）：基于 `chat.onMessage` 在对方纯文本气泡顶部内联彩色发送者昵称，并在气泡右下角追加 `HH:MM` 内联时间；
+  - **左侧滑出主菜单抽屉**（`tgSideDrawer`）：在左侧栏顶部挂载 `☰` 按钮，滑出带夜间模式即时开关的 Telegram 风格主菜单抽屉；
+  - **双行聊天顶栏与右侧群栏一键切换**（`tgHeaderEnhance`）：将 `群名 (99)` 拆为上下双行标题/成员数，并在顶栏右侧添加一键展开/收起群侧栏按钮；
+  - **左置回形针代理与 TG 快捷键**（`tgComposerAndShortcuts`）：在输入框最左侧挂载回形针按钮代理原生文件入口，并支持 `Ctrl+K` 搜索、`Esc` 关闭抽屉/搜索与 `Alt+]` 切换群侧栏。
 - **QQ 视觉去噪减法（默认开启，设置页可独立开关）**：
   - 隐藏头像挂件、群头衔与等级铭牌；
   - 隐藏/弱化 VIP / 超级会员彩色标识与装扮角标；
@@ -33,6 +38,7 @@ QQ_Telegram/
 │  └─ renderer/
 │     ├─ state.js                 # BroadcastChannel 跨窗口实时同步
 │     ├─ guild-bridge.js          # 腾讯频道 <webview> 样式注入与回收
+│     ├─ tg-enhancements.js       # Telegram 交互增强（气泡元信息/抽屉/顶栏/回形针/快捷键）
 │     ├─ settings-page.js         # CloverNT 设置页（实时生效）
 │     └─ styles/
 │        ├─ tokens.js             # Day / Night / Tinted 三套语义 Token
@@ -42,6 +48,7 @@ QQ_Telegram/
 │        ├─ profile-and-contacts.js # 资料卡、群管理与联系人页
 │        ├─ media-and-dialogs.js  # 聊天记录、媒体查看器与弹窗
 │        ├─ settings-and-login.js # 设置页、CloverNT 面板与登录页
+│        ├─ tg-enhancements-css.js # Telegram 交互增强配套样式
 │        ├─ guild.js              # 腾讯频道 webview 样式
 │        └─ denoise.js            # QQ 视觉去噪减法模块
 ├─ AGENTS.md

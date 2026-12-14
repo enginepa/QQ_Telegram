@@ -5,6 +5,11 @@ All notable changes to `QQ_Telegram` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- 内置 **Telegram 交互增强模块**（`src/renderer/tg-enhancements.js` + `src/renderer/styles/tg-enhancements-css.js`），在设置页提供四项独立开关，支持实时切换与无残留热卸载：
+  - `tgInlineBubbleMeta`：通过 `chat.onMessage` 在对方纯文本气泡内联彩色发送者昵称，并在气泡右下角展示 `HH:MM` 内联时间戳。
+  - `tgSideDrawer`：在左侧栏顶部挂载 `☰` 汉堡按钮，滑出带夜间模式即时开关的 Telegram 风格主菜单抽屉。
+  - `tgHeaderEnhance`：将群聊顶栏 `群名 (99)` 拆为 TG 上下双行排版（群名 + `99 位成员`），并在顶栏右侧添加一键切换群公告/成员栏按钮。
+  - `tgComposerAndShortcuts`：在输入框最左侧挂载回形针按钮代理原生文件入口，并支持 `Ctrl+K` 搜索、`Esc` 关闭抽屉/搜索、`Alt+]` 切换群侧栏。
 - 设置页新增 **隐藏群聊右侧公告 / 成员栏** 开关（`hideGroupSidePanel`，默认开启）：隐藏 `.group-panel > .group-box__container`，让聊天画布像 Telegram Desktop 一样占满右侧空间，可随时在设置页恢复显示。
 
 ### Changed

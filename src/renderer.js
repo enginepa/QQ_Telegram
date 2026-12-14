@@ -8,6 +8,7 @@ import { PLUGIN_ID } from './shared/defaults.js';
 import { createGuildWebviewStylist } from './renderer/guild-bridge.js';
 import { registerTelegramSettingsPage } from './renderer/settings-page.js';
 import { createConfigStore } from './renderer/state.js';
+import { createTgEnhancementsController } from './renderer/tg-enhancements.js';
 import { buildChatCss } from './renderer/styles/chat.js';
 import { buildControlsCss } from './renderer/styles/controls.js';
 import { buildDenoiseCss } from './renderer/styles/denoise.js';
@@ -16,6 +17,7 @@ import { buildMainShellCss } from './renderer/styles/main-shell.js';
 import { buildMediaAndDialogsCss } from './renderer/styles/media-and-dialogs.js';
 import { buildProfileAndContactsCss } from './renderer/styles/profile-and-contacts.js';
 import { buildLoginCss, buildSettingsCss } from './renderer/styles/settings-and-login.js';
+import { buildTgEnhancementsCss } from './renderer/styles/tg-enhancements-css.js';
 import { buildTokensCss } from './renderer/styles/tokens.js';
 
 const logger = log(PLUGIN_ID);
@@ -27,6 +29,7 @@ export default function onLoad() {
 
     const configStore = createConfigStore();
     const guildStylist = createGuildWebviewStylist();
+    const tgEnhancements = createTgEnhancementsController(configStore);
 
     // 设置页注册在顶层安全执行，非设置窗口仅记录到注册表
     const unregisterSettings = registerTelegramSettingsPage(configStore);
@@ -61,6 +64,10 @@ export default function onLoad() {
         id: 'qq-telegram-denoise',
         kinds: ['main', 'chat', 'record', 'profile', 'other'],
     });
+    const styleTgEnhancements = dom.injectStyle('', {
+        id: 'qq-telegram-enhancements',
+        kinds: ['main', 'chat', 'record', 'other'],
+    });
 
     const applyAll = (cfg) => {
         if (unloaded) return;
@@ -74,7 +81,9 @@ export default function onLoad() {
         styleSettings.update(buildSettingsCss(cfg));
         styleLogin.update(buildLoginCss(cfg));
         styleDenoise.update(buildDenoiseCss(cfg));
+        styleTgEnhancements.update(buildTgEnhancementsCss(cfg));
         guildStylist.update(buildGuildCss(cfg));
+        tgEnhancements.update(cfg);
     };
 
     const cleanupAll = () => {
@@ -85,7 +94,9 @@ export default function onLoad() {
         stopSubscribe?.();
         stopSubscribe = null;
         unregisterSettings();
+        tgEnhancements.dispose();
         guildStylist.dispose();
+        styleTgEnhancements();
         styleDenoise();
         styleLogin();
         styleSettings();

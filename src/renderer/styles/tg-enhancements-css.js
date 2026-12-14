@@ -1,0 +1,358 @@
+/*
+ * Copyright (c) 2026 Engine
+ * MIT License
+ */
+
+/**
+ * Telegram 交互增强模块的配套样式（气泡内联元信息、侧滑主菜单抽屉、双行顶栏与右栏开关、左置回形针代理）。
+ * 作用范围：kinds: ['main', 'chat', 'record', 'other']。
+ * @param {import('../../shared/defaults.js').DEFAULT_CONFIG} config
+ * @returns {string}
+ */
+export function buildTgEnhancementsCss(config) {
+    if (!config.enabled) return '';
+
+    const parts = [];
+
+    if (config.tgInlineBubbleMeta) {
+        parts.push(`
+/* ==================== 气泡内发送者昵称与右下角内联时间戳 ==================== */
+html body .message-container[data-qq-tg-inline-sender="1"] > .user-name {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+}
+
+body .qq-tg-inline-sender {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    user-select: none;
+}
+
+body .qq-tg-inline-time {
+    display: inline-block;
+    float: right;
+    margin-left: 10px;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tg-text-muted);
+    opacity: 0.85;
+    user-select: none;
+    pointer-events: none;
+}
+
+body .msg-content-container.container--self .qq-tg-inline-time {
+    color: var(--tg-bubble-self-text);
+    opacity: 0.68;
+}
+`);
+    }
+
+    if (config.tgSideDrawer) {
+        parts.push(`
+/* ==================== 左侧栏汉堡按钮与 TG 侧滑主菜单抽屉 ==================== */
+body .qq-tg-hamburger-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    background: transparent;
+    color: var(--tg-sidebar-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+body .qq-tg-hamburger-btn:hover {
+    background-color: var(--tg-sidebar-hover);
+    color: #FFFFFF;
+}
+
+body .qq-tg-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(0, 0, 0, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+body .qq-tg-drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body .qq-tg-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    max-width: 82vw;
+    z-index: 9999;
+    background-color: var(--tg-bg-panel);
+    color: var(--tg-text-primary);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.36);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+}
+
+body .qq-tg-drawer.is-open {
+    transform: translateX(0);
+}
+
+body .qq-tg-drawer__header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--tg-divider);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+body .qq-tg-drawer__avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--tg-accent);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+body .qq-tg-drawer__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+body .qq-tg-drawer__name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--tg-text-primary);
+    line-height: 20px;
+}
+
+body .qq-tg-drawer__sub {
+    font-size: 12px;
+    color: var(--tg-link-text);
+    line-height: 16px;
+}
+
+body .qq-tg-drawer__list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+}
+
+body .qq-tg-drawer__item {
+    width: 100%;
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    background: transparent;
+    color: var(--tg-text-primary);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.12s ease;
+}
+
+body .qq-tg-drawer__item:hover {
+    background-color: var(--tg-bg-hover);
+}
+
+body .qq-tg-drawer__item-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tg-icon-secondary);
+    flex-shrink: 0;
+}
+
+body .qq-tg-drawer__item-label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body .qq-tg-drawer__switch {
+    width: 34px;
+    height: 18px;
+    border-radius: 999px;
+    background-color: var(--tg-border-strong);
+    position: relative;
+    transition: background-color 0.16s ease;
+    flex-shrink: 0;
+}
+
+body .qq-tg-drawer__switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--tg-bg-panel);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.16s ease;
+}
+
+body .qq-tg-drawer__switch.is-on {
+    background-color: var(--tg-accent);
+}
+
+body .qq-tg-drawer__switch.is-on::after {
+    transform: translateX(16px);
+}
+
+body .qq-tg-drawer__footer {
+    padding: 14px 20px 18px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--tg-text-muted);
+}
+`);
+    }
+
+    if (config.tgHeaderEnhance) {
+        parts.push(`
+/* ==================== 聊天顶栏双行标题与右侧群面板一键切换按钮 ==================== */
+body .chat-header__contact-name[data-qq-tg-split="1"] {
+    display: none !important;
+}
+
+body .qq-tg-header-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    gap: 1px;
+    padding-right: 8px;
+}
+
+body .qq-tg-header-meta__title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 19px;
+    color: var(--tg-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body .qq-tg-header-meta__sub {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--tg-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body .qq-tg-panel-toggle-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tg-icon-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+body .qq-tg-panel-toggle-btn:hover {
+    background-color: var(--tg-bg-hover);
+    color: var(--tg-text-primary);
+}
+
+body .qq-tg-panel-toggle-btn.is-active {
+    color: var(--tg-accent);
+}
+`);
+    }
+
+    if (config.tgComposerAndShortcuts && config.compactComposer !== false) {
+        parts.push(`
+/* ==================== 输入栏左置回形针代理 (对齐 Telegram 左附件 + 中输入 + 右操作) ==================== */
+html body .chat-input-area:has(> .qq-tg-attach-btn) {
+    grid-template-columns: 36px minmax(0, 1fr) auto auto !important;
+}
+
+html body .chat-input-area > .qq-tg-attach-btn {
+    grid-column: 1 / 2 !important;
+    grid-row: 2 / 3 !important;
+    align-self: end !important;
+    width: 34px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tg-icon-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+html body .chat-input-area > .qq-tg-attach-btn:hover {
+    background-color: var(--tg-bg-hover);
+    color: var(--tg-text-primary);
+}
+
+html body .chat-input-area:has(> .qq-tg-attach-btn) > .msg-input {
+    grid-column: 2 / 3 !important;
+}
+
+html body .chat-input-area:has(> .qq-tg-attach-btn) > .chat-func-bar {
+    grid-column: 3 / 4 !important;
+}
+
+html body .chat-input-area:has(> .qq-tg-attach-btn) > .operation {
+    grid-column: 4 / 5 !important;
+}
+
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="文件"]),
+html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="文件"] {
+    display: none !important;
+}
+`);
+    }
+
+    return parts.join('\n');
+}

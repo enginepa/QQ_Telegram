@@ -1,0 +1,605 @@
+/*
+ * Copyright (c) 2026 Engine
+ * MIT License
+ */
+
+import { chat, log } from 'clover:renderer';
+import { PLUGIN_ID, PLUGIN_META } from '../shared/defaults.js';
+
+const logger = log(PLUGIN_ID);
+
+// Telegram Desktop 官方发送者昵称调色板（按发送者 ID 确定性分配）
+const TG_SENDER_COLORS = [
+    '#6AB2F2',
+    '#7BC862',
+    '#E17076',
+    '#FAA774',
+    '#A695E7',
+    '#6EC9CB',
+    '#EE7AAE',
+];
+
+const SVG_HAMBURGER =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>';
+
+const SVG_ATTACH =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+
+const SVG_SIDEBAR_PANEL =
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>';
+
+const DRAWER_ICONS = {
+    chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    contacts: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    guild: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+    saved: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    qzone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+};
+
+function pickSenderColor(seed) {
+    const str = String(seed || '');
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+    }
+    return TG_SENDER_COLORS[Math.abs(hash) % TG_SENDER_COLORS.length];
+}
+
+function formatMessageTime(rawTime) {
+    const num = Number(rawTime);
+    if (!Number.isFinite(num) || num <= 0) return '';
+    const ms = num > 1e12 ? num : num * 1000;
+    const date = new Date(ms);
+    if (Number.isNaN(date.getTime())) return '';
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+}
+
+function isPlainBubbleContainer(bubbleEl) {
+    if (!bubbleEl) return false;
+    if (
+        bubbleEl.classList.contains('ark-msg-content-container') ||
+        bubbleEl.classList.contains('mix-message__container--lottie-face') ||
+        bubbleEl.classList.contains('mix-message__container--market-face') ||
+        bubbleEl.classList.contains('mix-message__container--pic') ||
+        bubbleEl.classList.contains('mix-message__container--struct-markdown')
+    ) {
+        return false;
+    }
+    if (
+        bubbleEl.querySelector(
+            '.ark-view-message, .forward-msg, .normal-file, .file-element, .mix-message__container--lottie-face, .mix-message__container--market-face',
+        )
+    ) {
+        return false;
+    }
+    // 纯图片无正文文字时不强插文本气泡元信息
+    const hasPic = !!bubbleEl.querySelector('.pic-element');
+    const hasText = !!bubbleEl.querySelector('.text-element, .reply-element');
+    if (hasPic && !hasText) return false;
+    return true;
+}
+
+function clickNativeNav(ariaKeyword) {
+    const candidates = Array.from(
+        document.querySelectorAll('.sidebar-nav .nav-item, .sidebar-nav .func-menu__item'),
+    );
+    const target = candidates.find((el) => {
+        const label =
+            el.getAttribute('aria-label') ||
+            el.querySelector('[aria-label]')?.getAttribute('aria-label') ||
+            '';
+        return label.includes(ariaKeyword);
+    });
+    if (target) {
+        target.click();
+        return true;
+    }
+    return false;
+}
+
+function isCurrentNightMode(cfg) {
+    if (cfg.themePreset === 'night' || cfg.themePreset === 'tinted') return true;
+    if (cfg.themePreset === 'day') return false;
+    return document.body?.getAttribute('q-theme') === 'dark';
+}
+
+/**
+ * 创建 Telegram 交互增强控制器（支持配置实时热更新与无残留热卸载）。
+ * @param {ReturnType<import('./state.js').createConfigStore>} configStore
+ */
+export function createTgEnhancementsController(configStore) {
+    let disposed = false;
+    let currentCfg = configStore.get();
+
+    // 1. 气泡内联昵称与时间戳 (chat.onMessage)
+    let stopChatMessages = null;
+
+    // 2. 侧滑主菜单抽屉状态
+    let drawerBackdrop = null;
+    let drawerEl = null;
+    let drawerSwitchEl = null;
+    let drawerAvatarEl = null;
+    let drawerNameEl = null;
+    let drawerOpen = false;
+    let hamburgerBtn = null;
+
+    // 3. 顶栏双行 + 右栏一键切换状态
+    let panelToggleBtn = null;
+
+    // 4. 输入栏左侧回形针代理
+    let attachBtn = null;
+
+    // 5. DOM 观察器与快捷键
+    let domObserver = null;
+    let rafToken = 0;
+    let keydownAttached = false;
+
+    const closeDrawer = () => {
+        drawerOpen = false;
+        drawerBackdrop?.classList.remove('is-open');
+        drawerEl?.classList.remove('is-open');
+    };
+
+    const syncDrawerMeta = () => {
+        if (!drawerEl) return;
+        const nightOn = isCurrentNightMode(currentCfg);
+        drawerSwitchEl?.classList.toggle('is-on', nightOn);
+
+        const avatarImg = document.querySelector(
+            '.sidebar__avatar img, .online-avatar img, .sidebar .avatar img',
+        );
+        if (drawerAvatarEl) {
+            if (avatarImg && avatarImg.getAttribute('src')) {
+                const src = avatarImg.getAttribute('src');
+                if (drawerAvatarEl.dataset.src !== src) {
+                    drawerAvatarEl.dataset.src = src;
+                    drawerAvatarEl.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = 'avatar';
+                    drawerAvatarEl.append(img);
+                }
+            } else if (!drawerAvatarEl.textContent) {
+                drawerAvatarEl.textContent = 'Q';
+            }
+        }
+        if (drawerNameEl) {
+            const nick =
+                document.querySelector('.topbar .user-profile-card__nick')?.textContent?.trim() ||
+                'QQ Desktop';
+            drawerNameEl.textContent = nick;
+        }
+    };
+
+    const openDrawer = () => {
+        syncDrawerMeta();
+        drawerOpen = true;
+        drawerBackdrop?.classList.add('is-open');
+        drawerEl?.classList.add('is-open');
+    };
+
+    const mountDrawerDom = () => {
+        if (drawerEl) return;
+
+        drawerBackdrop = document.createElement('div');
+        drawerBackdrop.className = 'qq-tg-drawer-backdrop';
+        drawerBackdrop.addEventListener('click', closeDrawer);
+
+        drawerEl = document.createElement('aside');
+        drawerEl.className = 'qq-tg-drawer';
+        drawerEl.setAttribute('role', 'dialog');
+        drawerEl.setAttribute('aria-label', 'Telegram 风格主菜单');
+
+        const header = document.createElement('div');
+        header.className = 'qq-tg-drawer__header';
+
+        drawerAvatarEl = document.createElement('div');
+        drawerAvatarEl.className = 'qq-tg-drawer__avatar';
+        drawerAvatarEl.textContent = 'Q';
+
+        drawerNameEl = document.createElement('div');
+        drawerNameEl.className = 'qq-tg-drawer__name';
+        drawerNameEl.textContent = 'QQ Desktop';
+
+        const sub = document.createElement('div');
+        sub.className = 'qq-tg-drawer__sub';
+        sub.textContent = '在线 · Telegram 风格模式';
+
+        header.append(drawerAvatarEl, drawerNameEl, sub);
+
+        const list = document.createElement('div');
+        list.className = 'qq-tg-drawer__list';
+
+        const addItem = (iconSvg, label, onClick, extraRight = null) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qq-tg-drawer__item';
+
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'qq-tg-drawer__item-icon';
+            iconSpan.innerHTML = iconSvg;
+
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'qq-tg-drawer__item-label';
+            labelSpan.textContent = label;
+
+            btn.append(iconSpan, labelSpan);
+            if (extraRight) btn.append(extraRight);
+            btn.addEventListener('click', onClick);
+            list.append(btn);
+        };
+
+        addItem(DRAWER_ICONS.chat, '所有消息', () => {
+            clickNativeNav('消息');
+            closeDrawer();
+        });
+        addItem(DRAWER_ICONS.contacts, '联系人', () => {
+            clickNativeNav('联系人');
+            closeDrawer();
+        });
+        addItem(DRAWER_ICONS.guild, '腾讯频道', () => {
+            clickNativeNav('频道');
+            closeDrawer();
+        });
+        addItem(DRAWER_ICONS.saved, '我的手机 / 收藏', () => {
+            clickNativeNav('我的手机');
+            closeDrawer();
+        });
+        addItem(DRAWER_ICONS.qzone, 'QQ 空间', () => {
+            clickNativeNav('空间');
+            closeDrawer();
+        });
+        addItem(DRAWER_ICONS.settings, '更多与设置', () => {
+            clickNativeNav('更多');
+            closeDrawer();
+        });
+
+        drawerSwitchEl = document.createElement('span');
+        drawerSwitchEl.className = 'qq-tg-drawer__switch';
+        addItem(
+            DRAWER_ICONS.moon,
+            '夜间模式',
+            () => {
+                const nextPreset = isCurrentNightMode(currentCfg) ? 'day' : 'night';
+                void configStore.patch({ themePreset: nextPreset });
+            },
+            drawerSwitchEl,
+        );
+
+        const footer = document.createElement('div');
+        footer.className = 'qq-tg-drawer__footer';
+        footer.textContent = `${PLUGIN_META.pluginName} ${PLUGIN_META.version} · tdesktop style`;
+
+        drawerEl.append(header, list, footer);
+        document.body.append(drawerBackdrop, drawerEl);
+        syncDrawerMeta();
+    };
+
+    const unmountDrawerDom = () => {
+        closeDrawer();
+        hamburgerBtn?.remove();
+        hamburgerBtn = null;
+        drawerBackdrop?.remove();
+        drawerBackdrop = null;
+        drawerEl?.remove();
+        drawerEl = null;
+        drawerSwitchEl = null;
+        drawerAvatarEl = null;
+        drawerNameEl = null;
+    };
+
+    const ensureHamburger = () => {
+        if (!currentCfg.enabled || !currentCfg.tgSideDrawer) {
+            unmountDrawerDom();
+            return;
+        }
+        const sidebarNav = document.querySelector('.sidebar-nav');
+        if (!sidebarNav) return;
+
+        mountDrawerDom();
+        if (!hamburgerBtn || !hamburgerBtn.isConnected) {
+            hamburgerBtn = document.createElement('button');
+            hamburgerBtn.type = 'button';
+            hamburgerBtn.className = 'qq-tg-hamburger-btn';
+            hamburgerBtn.title = '打开 Telegram 风格主菜单';
+            hamburgerBtn.setAttribute('aria-label', '主菜单');
+            hamburgerBtn.innerHTML = SVG_HAMBURGER;
+            hamburgerBtn.addEventListener('click', () => {
+                if (drawerOpen) closeDrawer();
+                else openDrawer();
+            });
+            sidebarNav.prepend(hamburgerBtn);
+        }
+        syncDrawerMeta();
+    };
+
+    const cleanupHeaderEnhancements = () => {
+        document.querySelectorAll('.chat-header__contact-name[data-qq-tg-split]').forEach((el) => {
+            delete el.dataset.qqTgSplit;
+        });
+        document.querySelectorAll('.qq-tg-header-meta').forEach((el) => el.remove());
+        panelToggleBtn?.remove();
+        panelToggleBtn = null;
+    };
+
+    const syncHeaderEnhancements = () => {
+        if (!currentCfg.enabled || !currentCfg.tgHeaderEnhance) {
+            cleanupHeaderEnhancements();
+            return;
+        }
+
+        const header = document.querySelector('.chat-header');
+        if (!header) return;
+
+        // 1. 双行标题：匹配 "群名 (99)" 或 "群名（99）"
+        const contactNameEl = header.querySelector('.chat-header__contact-name');
+        if (contactNameEl && contactNameEl.parentElement) {
+            const rawText = (contactNameEl.textContent || '').replace(/\s+/g, ' ').trim();
+            const match = rawText.match(/^(.*?)\s*[（(](\d+)[）)]\s*$/);
+            let metaEl = contactNameEl.parentElement.querySelector('.qq-tg-header-meta');
+
+            if (match) {
+                const titleText = match[1].trim() || rawText;
+                const countText = `${match[2]} 位成员`;
+                contactNameEl.dataset.qqTgSplit = '1';
+
+                if (!metaEl) {
+                    metaEl = document.createElement('div');
+                    metaEl.className = 'qq-tg-header-meta';
+                    const t = document.createElement('div');
+                    t.className = 'qq-tg-header-meta__title';
+                    const s = document.createElement('div');
+                    s.className = 'qq-tg-header-meta__sub';
+                    metaEl.append(t, s);
+                    contactNameEl.insertAdjacentElement('afterend', metaEl);
+                }
+
+                const titleNode = metaEl.querySelector('.qq-tg-header-meta__title');
+                const subNode = metaEl.querySelector('.qq-tg-header-meta__sub');
+                if (titleNode && titleNode.textContent !== titleText) {
+                    titleNode.textContent = titleText;
+                }
+                if (subNode && subNode.textContent !== countText) {
+                    subNode.textContent = countText;
+                }
+            } else {
+                if (contactNameEl.dataset.qqTgSplit) {
+                    delete contactNameEl.dataset.qqTgSplit;
+                }
+                metaEl?.remove();
+            }
+        }
+
+        // 2. 右侧群面板一键切换按钮（仅在存在群面板容器时展示）
+        const hasGroupPanel = !!document.querySelector('.group-panel .group-box__container');
+        const actionBar = header.querySelector('.func-bar-top, .func-bar-native');
+        if (hasGroupPanel && actionBar) {
+            if (!panelToggleBtn || !panelToggleBtn.isConnected) {
+                panelToggleBtn = document.createElement('button');
+                panelToggleBtn.type = 'button';
+                panelToggleBtn.className = 'qq-tg-panel-toggle-btn';
+                panelToggleBtn.title = '切换右侧群公告 / 成员栏 (Alt+])';
+                panelToggleBtn.setAttribute('aria-label', '切换群信息侧栏');
+                panelToggleBtn.innerHTML = SVG_SIDEBAR_PANEL;
+                panelToggleBtn.addEventListener('click', () => {
+                    void configStore.patch({
+                        hideGroupSidePanel: !configStore.get().hideGroupSidePanel,
+                    });
+                });
+                actionBar.prepend(panelToggleBtn);
+            }
+            const isPanelVisible = currentCfg.hideGroupSidePanel === false;
+            panelToggleBtn.classList.toggle('is-active', isPanelVisible);
+        } else {
+            panelToggleBtn?.remove();
+            panelToggleBtn = null;
+        }
+    };
+
+    const cleanupAttachProxy = () => {
+        attachBtn?.remove();
+        attachBtn = null;
+    };
+
+    const syncAttachProxy = () => {
+        if (!currentCfg.enabled || !currentCfg.tgComposerAndShortcuts || currentCfg.compactComposer === false) {
+            cleanupAttachProxy();
+            return;
+        }
+        const inputArea = document.querySelector('.chat-input-area');
+        if (!inputArea) return;
+
+        if (!attachBtn || !attachBtn.isConnected) {
+            attachBtn = document.createElement('button');
+            attachBtn.type = 'button';
+            attachBtn.className = 'qq-tg-attach-btn';
+            attachBtn.title = '发送文件';
+            attachBtn.setAttribute('aria-label', '发送文件');
+            attachBtn.innerHTML = SVG_ATTACH;
+            attachBtn.addEventListener('click', () => {
+                const fileIcon =
+                    inputArea.querySelector('.chat-func-bar .bar-icon[aria-label="文件"]') ||
+                    inputArea.querySelector('.chat-func-bar .bar-icon:has([aria-label="文件"])');
+                const clickTarget =
+                    fileIcon?.querySelector('button, [role="button"], i, svg') || fileIcon;
+                if (clickTarget instanceof HTMLElement) {
+                    clickTarget.click();
+                }
+            });
+            inputArea.prepend(attachBtn);
+        }
+    };
+
+    const syncInlineBubbleMeta = () => {
+        const shouldRun = Boolean(currentCfg.enabled && currentCfg.tgInlineBubbleMeta);
+        if (!shouldRun) {
+            stopChatMessages?.();
+            stopChatMessages = null;
+            return;
+        }
+        if (stopChatMessages) return;
+
+        try {
+            stopChatMessages = chat.onMessage(({ el, contentEl, message, isSelf }) => {
+                if (!el || !contentEl) return;
+                const bubbleEl =
+                    contentEl.closest('.msg-content-container') ||
+                    el.querySelector('.msg-content-container');
+                if (!isPlainBubbleContainer(bubbleEl)) return;
+
+                let senderNode = null;
+                let timeNode = null;
+
+                // 1. 群聊对方消息：将发送者昵称无损放进气泡顶部，并隐藏外部 .user-name
+                const extUserName = el.querySelector(':scope > .user-name');
+                const senderName =
+                    (typeof message?.sendMemberName === 'string' && message.sendMemberName.trim()) ||
+                    (typeof message?.sendNickName === 'string' && message.sendNickName.trim()) ||
+                    extUserName?.querySelector('.text-ellipsis, .user-name__text')?.textContent?.trim() ||
+                    '';
+
+                if (!isSelf && senderName && extUserName) {
+                    senderNode = document.createElement('div');
+                    senderNode.className = 'qq-tg-inline-sender';
+                    senderNode.textContent = senderName;
+                    senderNode.style.color = pickSenderColor(
+                        message?.senderUid || message?.senderUin || senderName,
+                    );
+                    bubbleEl.prepend(senderNode);
+                    el.dataset.qqTgInlineSender = '1';
+                }
+
+                // 2. 每条文本气泡右下角内联时间戳 (HH:MM)
+                const timeText = formatMessageTime(message?.msgTime);
+                if (timeText) {
+                    timeNode = document.createElement('span');
+                    timeNode.className = 'qq-tg-inline-time';
+                    timeNode.textContent = timeText;
+                    bubbleEl.append(timeNode);
+                }
+
+                return () => {
+                    senderNode?.remove();
+                    timeNode?.remove();
+                    if (el.dataset.qqTgInlineSender) {
+                        delete el.dataset.qqTgInlineSender;
+                    }
+                };
+            });
+        } catch (err) {
+            logger.warn(`chat.onMessage attach failed: ${err?.message ?? String(err)}`);
+        }
+    };
+
+    const onKeyDown = (event) => {
+        if (!currentCfg.enabled) return;
+
+        if (event.key === 'Escape') {
+            if (drawerOpen) {
+                event.preventDefault();
+                closeDrawer();
+                return;
+            }
+            const active = document.activeElement;
+            if (active instanceof HTMLElement && active.closest('.contact-top-bar')) {
+                active.blur();
+            }
+            return;
+        }
+
+        if (!currentCfg.tgComposerAndShortcuts) return;
+
+        // Ctrl+K：Telegram 经典快速聚焦搜索框
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+            const searchInput = document.querySelector('.contact-top-bar input');
+            if (searchInput instanceof HTMLInputElement) {
+                event.preventDefault();
+                searchInput.focus();
+                searchInput.select();
+            }
+            return;
+        }
+
+        // Alt+]：快速切换右侧群公告/成员栏
+        if (event.altKey && !event.ctrlKey && !event.metaKey && event.key === ']') {
+            event.preventDefault();
+            void configStore.patch({
+                hideGroupSidePanel: !configStore.get().hideGroupSidePanel,
+            });
+        }
+    };
+
+    const scheduleDomSync = () => {
+        if (disposed || rafToken) return;
+        rafToken = requestAnimationFrame(() => {
+            rafToken = 0;
+            if (disposed) return;
+            ensureHamburger();
+            syncHeaderEnhancements();
+            syncAttachProxy();
+        });
+    };
+
+    const ensureObserverAndKeys = () => {
+        const needAnyDom =
+            currentCfg.enabled &&
+            (currentCfg.tgSideDrawer || currentCfg.tgHeaderEnhance || currentCfg.tgComposerAndShortcuts);
+
+        if (needAnyDom) {
+            if (!domObserver && document.body) {
+                domObserver = new MutationObserver(scheduleDomSync);
+                domObserver.observe(document.body, { childList: true, subtree: true });
+            }
+            if (!keydownAttached) {
+                window.addEventListener('keydown', onKeyDown, true);
+                keydownAttached = true;
+            }
+            scheduleDomSync();
+        } else {
+            domObserver?.disconnect();
+            domObserver = null;
+            if (keydownAttached) {
+                window.removeEventListener('keydown', onKeyDown, true);
+                keydownAttached = false;
+            }
+            unmountDrawerDom();
+            cleanupHeaderEnhancements();
+            cleanupAttachProxy();
+        }
+    };
+
+    return {
+        update(nextCfg) {
+            if (disposed) return;
+            currentCfg = nextCfg;
+            syncInlineBubbleMeta();
+            ensureObserverAndKeys();
+            if (drawerEl) {
+                syncDrawerMeta();
+            }
+        },
+        dispose() {
+            if (disposed) return;
+            disposed = true;
+            if (rafToken) {
+                cancelAnimationFrame(rafToken);
+                rafToken = 0;
+            }
+            domObserver?.disconnect();
+            domObserver = null;
+            if (keydownAttached) {
+                window.removeEventListener('keydown', onKeyDown, true);
+                keydownAttached = false;
+            }
+            stopChatMessages?.();
+            stopChatMessages = null;
+            unmountDrawerDom();
+            cleanupHeaderEnhancements();
+            cleanupAttachProxy();
+        },
+    };
+}

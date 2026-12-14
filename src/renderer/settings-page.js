@@ -236,7 +236,53 @@ export function registerTelegramSettingsPage(configStore) {
                     ]),
                 );
 
-                // 2. QQ 视觉去噪减法
+                // 2. Telegram 交互增强
+                pageRoot.append(
+                    group(
+                        'Telegram 交互增强',
+                        [
+                            row({
+                                title: '气泡内发送者昵称与右下角时间戳',
+                                tip: '通过 chat.onMessage 在气泡顶部内联彩色昵称、右下角显示 HH:MM 时间，复用与热卸载自动清理',
+                                tail: toggle({
+                                    checked: cfg.tgInlineBubbleMeta,
+                                    onChange: (tgInlineBubbleMeta) =>
+                                        void patchAndToast({ tgInlineBubbleMeta }, '已更新气泡内联元信息'),
+                                }),
+                            }),
+                            row({
+                                title: 'Telegram 左侧滑出主菜单抽屉',
+                                tip: '在左侧栏顶部挂载 ☰ 汉堡按钮，滑出带夜间模式即时开关的 TG 风格主菜单抽屉',
+                                tail: toggle({
+                                    checked: cfg.tgSideDrawer,
+                                    onChange: (tgSideDrawer) =>
+                                        void patchAndToast({ tgSideDrawer }, '已更新侧滑主菜单开关'),
+                                }),
+                            }),
+                            row({
+                                title: '双行聊天顶栏与右侧群栏一键切换',
+                                tip: '将群名与成员数拆为 TG 上下双行排版，并在顶栏右侧添加一键展开/收起群侧栏按钮',
+                                tail: toggle({
+                                    checked: cfg.tgHeaderEnhance,
+                                    onChange: (tgHeaderEnhance) =>
+                                        void patchAndToast({ tgHeaderEnhance }, '已更新顶栏增强'),
+                                }),
+                            }),
+                            row({
+                                title: '输入栏左置回形针与 TG 快捷键',
+                                tip: '将附件回形针代理至输入框最左侧，并支持 Ctrl+K 快速搜索、Esc 退出抽屉/搜索、Alt+] 切换群侧栏',
+                                tail: toggle({
+                                    checked: cfg.tgComposerAndShortcuts,
+                                    onChange: (tgComposerAndShortcuts) =>
+                                        void patchAndToast({ tgComposerAndShortcuts }, '已更新输入栏与快捷键'),
+                                }),
+                            }),
+                        ],
+                        { note: '全部交互增强均采用非侵入挂载，禁用或热卸载时自动完整回收。' },
+                    ),
+                );
+
+                // 3. QQ 视觉去噪减法
                 pageRoot.append(
                     group(
                         'QQ 视觉去噪减法',
