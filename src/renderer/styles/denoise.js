@@ -104,9 +104,11 @@ body .msg-text-tail {
     color: var(--tg-text-muted) !important;
 }
 
-/* 精简输入栏与聊天顶栏 QQ 专属冗余按钮（红包/语音转文字/机器人指令/视频通话/屏幕共享/远程协助/群应用/邀请加群/发起群聊） */
+/* 精简输入栏与聊天顶栏 QQ 专属冗余按钮（红包/窗口抖动/语音转文字/机器人指令/视频通话/屏幕共享/远程协助/群应用/邀请加群/发起群聊） */
 body .chat-func-bar .bar-icon:has([aria-label*="红包"]),
 body .chat-func-bar .bar-icon[aria-label*="红包"],
+body .chat-func-bar .bar-icon:has([aria-label*="窗口抖动"]),
+body .chat-func-bar .bar-icon[aria-label*="窗口抖动"],
 body .chat-func-bar .bar-icon:has([aria-label*="语音输入文字"]),
 body .chat-func-bar .bar-icon[aria-label*="语音输入文字"],
 body .chat-func-bar .bar-icon:has([aria-label*="机器人指令"]),

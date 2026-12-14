@@ -9,6 +9,7 @@ All notable changes to `QQ_Telegram` will be documented in this file.
   - **极简底栏与 `📎` 附件浮层菜单**：将底栏冗余的「图片 / 文件 / 截图」收纳进左侧回形针 `📎` 浮层菜单（「图片或视频 / 文档 / 截图」，支持点击外部与 `Esc` 关闭），将「聊天记录」上移至聊天顶栏最左侧 `🔍` 按钮，底栏仅保留 `📎` + `输入消息...` + `😀 🎤 发送`。
   - **聊天顶栏四图标对齐**：增强 `denoise.js` 对顶栏冗余入口（视频通话、屏幕共享、远程协助、群应用、邀请/发起等）的隐藏覆盖，对齐 Telegram 7.5.3 顶栏 `🔍 · 📞 · ▯ · ⋮` 四图标排布。
   - **消息流全宽贴边与资料卡重塑**：在 `centeredReadingColumn: false` 时显式强制消息容器 `max-width: none; margin: 0` 消除左右大留白；将 `.q-popover` 悬浮资料卡重塑为 Telegram 风格 `#17212B` 无封面圆角卡片与 `#1F2C39` 扁平圆角操作按钮。
+  - **全元素联调修复（表情/语音/装扮气泡/截屏/抖动）**：将 `.expression-panel` 与悬浮快捷表情对齐右侧表情按钮上方；将 `.audio-msg-input` 语音录制面板跨全列铺满（`grid-column: 1 / -1`）修复 36px 窄列挤压；隐藏底栏冗余「窗口抖动」；改用零宽视觉隐藏保留原生截图按钮点击链路并跳过 `screenshot.html` 注入；修复未覆盖个性装扮气泡时内联时间与贴图冲突。
 
 ### Added
 - 内置 **Telegram 交互增强模块**（`src/renderer/tg-enhancements.js` + `src/renderer/styles/tg-enhancements-css.js`），在设置页提供四项独立开关，支持实时切换与无残留热卸载：

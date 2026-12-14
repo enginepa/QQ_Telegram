@@ -23,6 +23,11 @@ import { buildTokensCss } from './renderer/styles/tokens.js';
 const logger = log(PLUGIN_ID);
 
 export default function onLoad() {
+    // 绝不向 QQ 截屏独立渲染窗口注入任何样式或脚本
+    if (typeof location !== 'undefined' && /screenshot/i.test(location.pathname || location.href || '')) {
+        return () => {};
+    }
+
     let unloaded = false;
     let stopSubscribe = null;
     let stopRouteWatch = null;

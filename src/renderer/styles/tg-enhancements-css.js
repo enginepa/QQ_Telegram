@@ -407,7 +407,7 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     grid-row: 2 / 3 !important;
 }
 
-/* 将文件/图片/截图收纳进左侧回形针浮层，将聊天记录移至顶栏放大镜，底栏仅留 表情 + 语音 + 发送 */
+/* 将文件/图片/截图收纳进左侧回形针浮层，将聊天记录移至顶栏放大镜，底栏仅留 表情 + 语音 + 发送；采用零宽视觉隐藏保留原生点击链路与截图快捷键 */
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="文件"]),
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="文件"],
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="图片"]),
@@ -418,7 +418,15 @@ html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="聊天记录"],
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="消息记录"]),
 html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="消息记录"] {
-    display: none !important;
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
 }
 `);
     }

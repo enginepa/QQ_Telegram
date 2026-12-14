@@ -238,9 +238,16 @@ body .msg-content-container.container--personalization {
     box-shadow: none !important;
 }
 ` : `
-/* 开启覆盖个性装扮气泡时隐藏底层装扮贴图 */
+/* 开启覆盖个性装扮气泡时彻底清除底层装扮贴图与边框装饰 */
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} {
+    border-image: none !important;
+    background-image: none !important;
+}
+
 body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} .bubble-bg,
-body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} [class*="bubble-bg"] {
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} [class*="bubble-bg"],
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} [class*="bubble-dec"],
+body .msg-content-container.container--personalization${PLAIN_BUBBLE_EXCLUSIONS} .container--personalization-bg {
     display: none !important;
 }
 `}
@@ -527,6 +534,27 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
 
 html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .operation .send-btn-wrap .divider {
     background-color: var(--tg-divider) !important;
+}
+
+/* 语音录制面板跨全列铺满，杜绝被挤进 36px 窄列 */
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .audio-msg-input,
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > [class*="audio-record"] {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 / 2 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* 表情面板与悬浮快捷表情对齐右侧表情按钮上方，不再飘向最左侧 */
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .expression-panel {
+    left: auto !important;
+    right: 12px !important;
+}
+
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .expression-panel > .expression-panel-inner {
+    left: auto !important;
+    right: 0 !important;
 }
 ` : ''}
 

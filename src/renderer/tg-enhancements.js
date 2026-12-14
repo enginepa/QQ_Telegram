@@ -67,8 +67,11 @@ function formatMessageTime(rawTime) {
     return `${hh}:${mm}`;
 }
 
-function isPlainBubbleContainer(bubbleEl) {
+function isPlainBubbleContainer(bubbleEl, cfg) {
     if (!bubbleEl) return false;
+    if (cfg && !cfg.overridePersonalizationBubble && bubbleEl.classList.contains('container--personalization')) {
+        return false;
+    }
     if (
         bubbleEl.classList.contains('ark-msg-content-container') ||
         bubbleEl.classList.contains('mix-message__container--lottie-face') ||
@@ -116,7 +119,11 @@ function clickComposerBarIcon(ariaKeyword) {
     const icon =
         inputArea.querySelector(`.chat-func-bar .bar-icon[aria-label*="${ariaKeyword}"]`) ||
         inputArea.querySelector(`.chat-func-bar .bar-icon:has([aria-label*="${ariaKeyword}"])`);
-    const target = icon?.querySelector('button, [role="button"], i, svg') || icon;
+    const target =
+        icon?.querySelector(`.icon-item[aria-label*="${ariaKeyword}"]`) ||
+        icon?.querySelector('.icon-item[role="button"]') ||
+        icon?.querySelector('button, [role="button"], i, svg') ||
+        icon;
     if (target instanceof HTMLElement) {
         target.click();
         return true;
@@ -579,7 +586,7 @@ export function createTgEnhancementsController(configStore) {
                 const bubbleEl =
                     contentEl.closest('.msg-content-container') ||
                     containerEl.querySelector('.msg-content-container');
-                if (!isPlainBubbleContainer(bubbleEl)) return;
+                if (!isPlainBubbleContainer(bubbleEl, currentCfg)) return;
 
                 let senderNode = null;
                 let timeNode = null;
