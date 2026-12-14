@@ -17,6 +17,12 @@ const SVG_HAMBURGER =
 const SVG_ATTACH =
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
 
+const SVG_REPLY =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
+
+const SVG_CLOSE =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+
 const SVG_SIDEBAR_PANEL =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>';
 
@@ -48,6 +54,129 @@ const DRAWER_ICONS = {
     settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
 };
+
+function isSafeImageSrc(raw) {
+    const src = String(raw || '').trim();
+    if (!src) return false;
+    return /^(https?:|appimg:|file:|blob:|data:image\/)/i.test(src);
+}
+
+function extractCssUrl(raw) {
+    const match = String(raw || '').match(/url\(\s*['"]?([^'")]+)['"]?\s*\)/i);
+    return match ? match[1].trim() : '';
+}
+
+function extractNativeReplyInfo(replyNode) {
+    const rawName = cleanSenderText(replyNode.querySelector('.editor-el__reply--name')?.textContent || '');
+    const strippedName = rawName.replace(/[:：]\s*$/, '').replace(/^回复\s+/, '').trim();
+    const authorLabel = strippedName ? `回复 ${strippedName}` : '回复消息';
+
+    // 1. 提取图片 / 视频 / 缩略图
+    let thumbSrc = '';
+    const picEl = replyNode.querySelector('.editor-el__reply--pic');
+    if (picEl) {
+        const candidate =
+            picEl.getAttribute?.('src') ||
+            picEl.querySelector?.('img')?.getAttribute?.('src') ||
+            extractCssUrl(picEl.style?.backgroundImage);
+        if (isSafeImageSrc(candidate)) thumbSrc = candidate;
+    }
+    if (!thumbSrc) {
+        const videoEl = replyNode.querySelector('.editor-el__reply--video-thumb');
+        if (videoEl) {
+            const candidate =
+                extractCssUrl(videoEl.style?.getPropertyValue?.('--video-img')) ||
+                extractCssUrl(videoEl.style?.backgroundImage);
+            if (isSafeImageSrc(candidate)) thumbSrc = candidate;
+        }
+    }
+
+    // 2. 提取内置 QQ 表情（若有）
+    let faceSrc = '';
+    const faceImg = replyNode.querySelector('.face-item img, img.face-item');
+    if (faceImg) {
+        const candidate = faceImg.getAttribute('src') || '';
+        if (isSafeImageSrc(candidate)) faceSrc = candidate;
+    }
+
+    // 3. 提取正文摘要
+    const snippetContainer =
+        replyNode.querySelector('.editor-el__reply--text') ||
+        replyNode.querySelector('.editor-el__reply--file .file-name') ||
+        replyNode.querySelector('.mixed-container') ||
+        replyNode.querySelector('.reply-inline') ||
+        replyNode;
+
+    const pieces = [];
+    const walkSnippet = (node) => {
+        if (!node) return;
+        if (node.nodeType === 3) {
+            const txt = cleanSenderText(node.textContent);
+            if (txt) pieces.push(txt);
+            return;
+        }
+        if (!(node instanceof Element)) return;
+        if (
+            node.classList.contains('editor-el__reply--name') ||
+            node.classList.contains('editor-el__reply-delete')
+        ) {
+            return;
+        }
+        if (node.classList.contains('face-item') || node.classList.contains('face-item__default')) {
+            const alt = cleanSenderText(node.getAttribute('alt') || node.getAttribute('title') || '');
+            pieces.push(alt || '表情');
+            return;
+        }
+        for (const child of node.childNodes) {
+            walkSnippet(child);
+        }
+    };
+    walkSnippet(snippetContainer);
+
+    let snippetText = cleanSenderText(pieces.join(' '));
+    if (!snippetText) {
+        if (replyNode.querySelector('.editor-el__reply--pic')) snippetText = '[图片]';
+        else if (replyNode.querySelector('.editor-el__reply--video-thumb')) snippetText = '[视频]';
+        else if (replyNode.querySelector('.editor-el__reply--file')) snippetText = '[文件]';
+        else if (faceSrc) snippetText = '表情';
+        else snippetText = '引用消息';
+    }
+
+    return { authorLabel, snippetText, thumbSrc, faceSrc };
+}
+
+function isReplyEditorEmpty(editorEl, replyNode) {
+    if (!editorEl) return false;
+    for (const child of editorEl.children) {
+        if (child === replyNode || replyNode?.contains(child)) continue;
+        if (replyNode && child.contains(replyNode)) {
+            const walker = document.createTreeWalker(child, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+            let node = walker.nextNode();
+            while (node) {
+                if (!replyNode.contains(node)) {
+                    if (node.nodeType === 3 && cleanSenderText(node.textContent) !== '') return false;
+                    if (
+                        node instanceof Element &&
+                        node.matches(
+                            'img:not(.ProseMirror-separator), .editor-el__pic, .editor-el__qqface, .editor-el__at, .editor-el__media, .editor-el__combine',
+                        )
+                    ) {
+                        return false;
+                    }
+                }
+                node = walker.nextNode();
+            }
+            continue;
+        }
+        if (child.querySelector?.('img:not(.ProseMirror-separator), .editor-el__pic, .editor-el__qqface, .editor-el__at, .editor-el__media, .editor-el__combine')) {
+            return false;
+        }
+        if (cleanSenderText(child.textContent) !== '') {
+            return false;
+        }
+    }
+    return true;
+}
 
 function cleanSenderText(raw) {
     return String(raw || '')
@@ -344,16 +473,25 @@ export function createTgEnhancementsController(configStore) {
     let panelToggleBtn = null;
     let cachedPanelToggleActive = null;
 
-    // 4. 输入栏左侧回形针代理与附件浮层菜单
+    // 4. 输入栏左侧回形针代理、附件浮层菜单与顶置回复预览栏
     let attachBtn = null;
     let attachMenu = null;
     let attachHostEl = null;
     let attachMenuOpen = false;
     let outsideClickAttached = false;
 
+    let replyBarEl = null;
+    let replyAuthorEl = null;
+    let replyTextWrapEl = null;
+    let replyThumbEl = null;
+    let replyHostArea = null;
+    let replyEditorEl = null;
+    let lastReplySig = '';
+
     // 5. 局部观测器、rAF 与快捷键 / 定时器资源句柄
     let shellRafToken = 0;
     let groupingRafToken = 0;
+    let replyRafToken = 0;
     let keydownAttached = false;
     let visibilityAttached = false;
     let supportsShellEnhance = false;
@@ -370,6 +508,8 @@ export function createTgEnhancementsController(configStore) {
     let headerLocalObserver = null;
     let vlistLocalObserver = null;
     let vlistHostObserved = null;
+    let replyNodeInnerObserver = null;
+    let replyNodeObserved = null;
 
     // 缓存每条消息容器的上次分组结果，避免反复写相同 dataset
     let rowStateCache = new WeakMap();
@@ -1101,12 +1241,196 @@ export function createTgEnhancementsController(configStore) {
         attachBtn = null;
     };
 
+    const cleanupReplyBar = () => {
+        if (replyRafToken) {
+            cancelAnimationFrame(replyRafToken);
+            replyRafToken = 0;
+        }
+        replyNodeInnerObserver?.disconnect();
+        replyNodeInnerObserver = null;
+        replyNodeObserved = null;
+        if (replyHostArea?.dataset?.qqTgReplyMounted) {
+            delete replyHostArea.dataset.qqTgReplyMounted;
+        }
+        document.querySelectorAll('.chat-input-area[data-qq-tg-reply-mounted]').forEach((el) => {
+            delete el.dataset.qqTgReplyMounted;
+        });
+        if (replyEditorEl?.dataset?.qqTgReplyEmpty) {
+            delete replyEditorEl.dataset.qqTgReplyEmpty;
+        }
+        document.querySelectorAll('.ExEditor-qq-msg-editor[data-qq-tg-reply-empty]').forEach((el) => {
+            delete el.dataset.qqTgReplyEmpty;
+        });
+        replyBarEl?.remove();
+        replyBarEl = null;
+        replyAuthorEl = null;
+        replyTextWrapEl = null;
+        replyThumbEl = null;
+        replyHostArea = null;
+        replyEditorEl = null;
+        lastReplySig = '';
+    };
+
+    const ensureReplyBarDom = () => {
+        if (replyBarEl) return;
+        replyBarEl = document.createElement('div');
+        replyBarEl.className = 'qq-tg-reply-bar';
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'qq-tg-reply-bar__icon';
+        iconSpan.setAttribute('aria-hidden', 'true');
+        iconSpan.innerHTML = SVG_REPLY;
+
+        replyThumbEl = document.createElement('div');
+        replyThumbEl.className = 'qq-tg-reply-bar__thumb';
+        replyThumbEl.style.display = 'none';
+
+        const content = document.createElement('div');
+        content.className = 'qq-tg-reply-bar__content';
+
+        replyAuthorEl = document.createElement('div');
+        replyAuthorEl.className = 'qq-tg-reply-bar__author';
+
+        replyTextWrapEl = document.createElement('div');
+        replyTextWrapEl.className = 'qq-tg-reply-bar__text';
+
+        content.append(replyAuthorEl, replyTextWrapEl);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'qq-tg-reply-bar__close';
+        closeBtn.title = '取消回复';
+        closeBtn.setAttribute('aria-label', '取消回复');
+        closeBtn.innerHTML = SVG_CLOSE;
+        closeBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const editorEl = replyEditorEl || document.querySelector('.chat-input-area .ExEditor-qq-msg-editor');
+            const delBtn = editorEl?.querySelector('.editor-el__reply .editor-el__reply-delete');
+            if (delBtn instanceof HTMLElement) {
+                delBtn.click();
+            } else {
+                const wrap = editorEl?.closest('.qq-msg-editor');
+                const ed = globalThis.clovernt?.vue?.getInstance?.(wrap)?.setupState?.editor;
+                ed?.editor?.msgReply?.removeReply?.();
+            }
+            editorEl?.focus();
+            scheduleReplySync();
+        });
+
+        replyBarEl.addEventListener('click', (event) => {
+            if (closeBtn.contains(event.target)) return;
+            const editorEl = replyEditorEl || document.querySelector('.chat-input-area .ExEditor-qq-msg-editor');
+            editorEl?.focus();
+        });
+
+        replyBarEl.append(iconSpan, replyThumbEl, content, closeBtn);
+    };
+
+    const syncReplyBar = () => {
+        if (!supportsShellEnhance || !currentCfg.enabled || !currentCfg.tgComposerAndShortcuts) {
+            cleanupReplyBar();
+            return;
+        }
+        const replyNode = document.querySelector('.chat-input-area .ExEditor-qq-msg-editor .editor-el__reply');
+        const editorEl = replyNode?.closest?.('.ExEditor-qq-msg-editor') || null;
+        const inputArea = editorEl?.closest?.('.chat-input-area') || null;
+        if (!inputArea || !editorEl || !replyNode) {
+            cleanupReplyBar();
+            return;
+        }
+
+        replyHostArea = inputArea;
+        replyEditorEl = editorEl;
+        if (replyNodeObserved !== replyNode) {
+            replyNodeInnerObserver?.disconnect();
+            replyNodeObserved = replyNode;
+            replyNodeInnerObserver = new MutationObserver(() => scheduleReplySync());
+            replyNodeInnerObserver.observe(replyNode, { childList: true, subtree: true });
+        }
+        setDatasetIfChanged(inputArea, 'qqTgReplyMounted', '1');
+        setDatasetIfChanged(editorEl, 'qqTgReplyEmpty', isReplyEditorEmpty(editorEl, replyNode) ? '1' : '');
+
+        ensureReplyBarDom();
+        if (replyBarEl && replyBarEl.parentElement !== inputArea) {
+            inputArea.prepend(replyBarEl);
+        }
+
+        const { authorLabel, snippetText, thumbSrc, faceSrc } = extractNativeReplyInfo(replyNode);
+        const nextSig = `${authorLabel}\0${snippetText}\0${thumbSrc}\0${faceSrc}`;
+        if (nextSig !== lastReplySig) {
+            lastReplySig = nextSig;
+            if (replyAuthorEl && replyAuthorEl.textContent !== authorLabel) {
+                replyAuthorEl.textContent = authorLabel;
+            }
+            if (replyThumbEl) {
+                if (thumbSrc) {
+                    replyThumbEl.style.display = '';
+                    const existingImg = replyThumbEl.querySelector('img');
+                    if (!existingImg || existingImg.getAttribute('src') !== thumbSrc) {
+                        const img = document.createElement('img');
+                        img.src = thumbSrc;
+                        img.alt = '';
+                        replyThumbEl.replaceChildren(img);
+                    }
+                } else {
+                    if (replyThumbEl.style.display !== 'none') {
+                        replyThumbEl.style.display = 'none';
+                    }
+                    if (replyThumbEl.childNodes.length > 0) {
+                        replyThumbEl.replaceChildren();
+                    }
+                }
+            }
+            if (replyTextWrapEl) {
+                const nodes = [];
+                if (faceSrc && !thumbSrc) {
+                    const faceImg = document.createElement('img');
+                    faceImg.className = 'qq-tg-reply-bar__face';
+                    faceImg.src = faceSrc;
+                    faceImg.alt = '';
+                    nodes.push(faceImg);
+                }
+                const line = document.createElement('span');
+                line.className = 'qq-tg-reply-bar__text-line';
+                line.textContent = snippetText;
+                nodes.push(line);
+                replyTextWrapEl.replaceChildren(...nodes);
+            }
+        }
+    };
+
+    const scheduleReplySync = () => {
+        if (disposed || replyRafToken) return;
+        replyRafToken = requestAnimationFrame(() => {
+            replyRafToken = 0;
+            if (!disposed) syncReplyBar();
+        });
+    };
+
+    const onReplyEditorInput = () => {
+        if (disposed || !replyBarEl || !replyEditorEl) return;
+        const replyNode = replyEditorEl.querySelector('.editor-el__reply');
+        if (!replyNode) {
+            cleanupReplyBar();
+            return;
+        }
+        setDatasetIfChanged(
+            replyEditorEl,
+            'qqTgReplyEmpty',
+            isReplyEditorEmpty(replyEditorEl, replyNode) ? '1' : '',
+        );
+    };
+
     const syncAttachProxy = (targetInputArea = null) => {
         if (!currentCfg.enabled || !currentCfg.tgComposerAndShortcuts || currentCfg.compactComposer === false) {
             cleanupAttachProxy();
             return;
         }
-        const inputArea = targetInputArea || document.querySelector('.chat-input-area');
+        const activeEditorArea =
+            document.querySelector('.chat-input-area .ExEditor-qq-msg-editor')?.closest('.chat-input-area') ||
+            null;
+        const inputArea = activeEditorArea || targetInputArea || document.querySelector('.chat-input-area');
         if (!inputArea) return;
 
         attachHostEl = inputArea;
@@ -1526,11 +1850,15 @@ export function createTgEnhancementsController(configStore) {
                 currentCfg.tgComposerAndShortcuts &&
                 currentCfg.compactComposer !== false,
         );
-        const nextSig = `${enableDrawer ? 1 : 0}:${enableHeader ? 1 : 0}:${enableAttach ? 1 : 0}`;
+        const enableReplyBar = Boolean(
+            supportsShellEnhance && currentCfg.enabled && currentCfg.tgComposerAndShortcuts,
+        );
+        const nextSig = `${enableDrawer ? 1 : 0}:${enableHeader ? 1 : 0}:${enableAttach ? 1 : 0}:${enableReplyBar ? 1 : 0}`;
 
         if (!enableDrawer) unmountDrawerDom();
         if (!enableHeader) cleanupHeaderEnhancements();
         if (!enableAttach) cleanupAttachProxy();
+        if (!enableReplyBar) cleanupReplyBar();
 
         if (nextSig === shellMountedSig) {
             if (enableDrawer || enableHeader || enableAttach) {
@@ -1601,14 +1929,39 @@ export function createTgEnhancementsController(configStore) {
                     if (disposed || !(inputArea instanceof HTMLElement)) return;
                     syncAttachProxy(inputArea);
                     return () => {
-                        cleanupAttachProxy();
+                        if (attachHostEl === inputArea) {
+                            cleanupAttachProxy();
+                        }
                     };
                 }),
             );
         }
 
-        if (enableDrawer || enableHeader || enableAttach) {
+        if (enableReplyBar) {
+            shellStopCleanups.push(
+                dom.observe('.chat-input-area .ExEditor-qq-msg-editor', (editorEl) => {
+                    if (disposed || !(editorEl instanceof HTMLElement)) return;
+                    const localObserver = new MutationObserver((mutations) => {
+                        if (isPluginOnlyMutation(mutations)) return;
+                        scheduleReplySync();
+                    });
+                    localObserver.observe(editorEl, { childList: true });
+                    editorEl.addEventListener('input', onReplyEditorInput);
+                    syncReplyBar();
+                    return () => {
+                        localObserver.disconnect();
+                        editorEl.removeEventListener('input', onReplyEditorInput);
+                        if (replyEditorEl === editorEl) {
+                            cleanupReplyBar();
+                        }
+                    };
+                }),
+            );
+        }
+
+        if (enableDrawer || enableHeader || enableAttach || enableReplyBar) {
             scheduleShellSync();
+            if (enableReplyBar) scheduleReplySync();
         }
     };
 
@@ -1699,6 +2052,7 @@ export function createTgEnhancementsController(configStore) {
             if (disposed) return;
             if (supportsShellEnhance) {
                 scheduleShellSync();
+                scheduleReplySync();
                 if (drawerOpen && drawerEl) {
                     syncDrawerMeta();
                 }
@@ -1734,6 +2088,7 @@ export function createTgEnhancementsController(configStore) {
             unmountDrawerDom();
             cleanupHeaderEnhancements();
             cleanupAttachProxy();
+            cleanupReplyBar();
             clearMessageGrouping();
         },
     };

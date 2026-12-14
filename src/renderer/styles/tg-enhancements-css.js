@@ -728,5 +728,162 @@ html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-ic
 `);
     }
 
+    if (config.tgComposerAndShortcuts) {
+        parts.push(`
+/* ==================== TG 顶置回复预览栏 (.qq-tg-reply-bar) ==================== */
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) {
+    grid-template-rows: auto auto auto !important;
+    max-height: 276px !important;
+}
+
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .expression-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 / 2 !important;
+}
+
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .qq-tg-reply-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 / 3 !important;
+}
+
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .qq-tg-attach-btn,
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input,
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar,
+html body .chat-input-area[data-qq-tg-reply-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .operation {
+    grid-row: 3 / 4 !important;
+}
+
+html body .chat-input-area[data-qq-tg-reply-mounted="1"] .ExEditor-qq-msg-editor .editor-el__reply {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html body .chat-input-area[data-qq-tg-reply-mounted="1"] .ExEditor-qq-msg-editor[data-qq-tg-reply-empty="1"]::before {
+    content: "输入消息..." !important;
+    position: absolute !important;
+    left: 6px !important;
+    top: 8px !important;
+    color: var(--tg-text-muted) !important;
+    pointer-events: none !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+}
+
+html body .chat-input-area:has(.forward-ops:not([style*="display: none"])) > .qq-tg-reply-bar {
+    display: none !important;
+}
+
+body .qq-tg-reply-bar {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--tg-divider);
+    cursor: text;
+    user-select: none;
+    -webkit-app-region: no-drag;
+}
+
+body .qq-tg-reply-bar__icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tg-link-text);
+}
+
+body .qq-tg-reply-bar__thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 5px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: var(--tg-bg-recess);
+    background-size: cover;
+    background-position: center;
+}
+
+body .qq-tg-reply-bar__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+body .qq-tg-reply-bar__content {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+}
+
+body .qq-tg-reply-bar__author {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 17px;
+    color: var(--tg-link-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body .qq-tg-reply-bar__text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--tg-text-secondary);
+    min-width: 0;
+}
+
+body .qq-tg-reply-bar__text-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body .qq-tg-reply-bar__face {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+body .qq-tg-reply-bar__close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tg-icon-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+body .qq-tg-reply-bar__close:hover {
+    background-color: var(--tg-bg-hover);
+    color: var(--tg-text-primary);
+}
+`);
+    }
+
     return parts.join('\n');
 }

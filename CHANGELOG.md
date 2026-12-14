@@ -9,7 +9,7 @@ All notable changes to `QQ_Telegram` will be documented in this file.
   - `tgInlineBubbleMeta`：基于 `chat.onMessage` 在纯文本气泡内联按发送者语义着色的昵称与同行 `HH:MM` 时间戳，支持彩色引用块（`--tg-quote-color`）与连续消息分组圆角/SVG 弯曲气泡尾角。
   - `tgSideDrawer`：左侧栏顶部 `☰` 汉堡按钮与滑出主菜单抽屉，支持真实头像/昵称/签名展示、点击打开个人资料卡、行内编辑个性签名、夜间模式即时切换及一级直达原生功能（收藏 / 文件 / 聊天记录管理 / 设置 / 锁定）。
   - `tgHeaderEnhance`：双行群聊顶栏（群名 + 成员数）、聊天记录搜索 `🔍` 按钮与群公告/成员侧栏一键切换按钮，对齐顶栏四图标排布。
-  - `tgComposerAndShortcuts`：输入栏左置 `📎` 回形针与附件浮层菜单（图片或视频 / 文档 / 截图）、20px 纸飞机 `➤` 发送按钮及快捷键（`Ctrl+K`、`Esc`、`Alt+]`）。
+  - `tgComposerAndShortcuts`：输入栏左置 `📎` 回形针与附件浮层菜单（图片或视频 / 文档 / 截图）、顶部独立回复预览栏（`.qq-tg-reply-bar`，保留原生引用链路并支持取消与缩略图预览）、20px 纸飞机 `➤` 发送按钮及快捷键（`Ctrl+K`、`Esc`、`Alt+]`）。
 - **新增布局与减法开关**：`slimTopbar`（28px 无缝一体顶栏）、`compactComposer`（单行紧凑输入栏）、`centeredReadingColumn`（宽屏居中阅读列，默认关闭）、`hideSelfAvatar`（隐藏己方右侧头像）、`hideGroupSidePanel`（默认收起群聊右侧面板）、`compactSidebarFolders`（精简左侧栏入口）与 `overridePersonalizationBubble`（可选覆盖个性装扮气泡，默认关闭保留原生装扮）。
 - **松耦合群分组联动协议**：支持 `[data-clover-folder-item="1"]` / `[data-folder-active="true"]` 侧栏样式适配与 `clover:folders:*` 事件总线，检测到外部群分组插件宣告 `data-clover-folders-active="1"` 时自动在抽屉展示「管理聊天分组」入口。
 
