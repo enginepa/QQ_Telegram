@@ -26,6 +26,7 @@ All notable changes to `QQ_Telegram` will be documented in this file.
 - 修复多选消息操作栏 `.forward-ops` 展开时左置回形针按钮未隐藏导致出现整行白色按钮条的问题。
 - 修复顶栏隐藏抽屉/原生区域导致窗口无法拖动、底部「更多与设置」菜单弹出失效、表情面板/语音录制面板被挤入窄列、截屏窗口判断短路及设置页重置双渲染等问题。
 - 移除主进程 `getMeta` 中未使用的本地 `configPath` 暴露，强化 `isPlainBubbleContainer` 对结构化 Markdown 卡片的排除。
+- 修复渲染进程 `tg-enhancements.js` 因 `syncDrawerMeta()` 无条件赋值文本与 `document.body` 全树 `MutationObserver` 导致的 `requestAnimationFrame` 每帧死循环及 CPU 100% 占用问题：改为严格增量 diff 更新、抽屉打开时按需懒加载元数据、使用 `dom.observe` 与局部容器观测并过滤 `.qq-tg-*`/`data-qq-tg-*` 自触发变更，以及在 `tg-enhancements-css.js` 收窄根节点 `:has()` 作用域并改用直连 `dataset` 属性规则。
 
 ## [0.1.0] - 2026-12-13
 

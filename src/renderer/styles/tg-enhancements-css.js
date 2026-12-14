@@ -46,8 +46,8 @@ html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .qq-
     display: none !important;
 }
 
-body .msg-content-container:has(> .qq-tg-inline-sender),
-body .msg-content-container:has(> .qq-tg-inline-time) {
+body .msg-content-container[data-qq-tg-inline-sender-box="1"],
+body .msg-content-container[data-qq-tg-inline-time="1"] {
     position: relative !important;
     display: block !important;
 }
@@ -173,33 +173,33 @@ html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg
     border-radius: 12px 5px 12px 12px !important;
 }
 
-/* Telegram 连续消息分组圆角与末条气泡 SVG 弯曲小尾巴 */
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others:has(> .qq-tg-inline-time) {
+/* Telegram 连续消息分组圆角与末条气泡 SVG 弯曲小尾巴（直连 dataset 属性，避免每条气泡触发 :has() 重算） */
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-radius) 5px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others:has(> .qq-tg-inline-time) {
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
     border-radius: 5px var(--tg-bubble-radius) var(--tg-bubble-radius) 5px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others:has(> .qq-tg-inline-time) {
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
     border-radius: 5px var(--tg-bubble-radius) var(--tg-bubble-radius) 3px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self:has(> .qq-tg-inline-time) {
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) 5px var(--tg-bubble-radius) !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self:has(> .qq-tg-inline-time) {
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) 5px 5px var(--tg-bubble-radius) !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self:has(> .qq-tg-inline-time) {
+html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) 5px 3px var(--tg-bubble-radius) !important;
 }
 
 /* 独立消息或连续组末条：底部渲染 Telegram 标志性弯曲气泡尾角 */
-html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--others:has(> .qq-tg-inline-time)::after {
+html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--others[data-qq-tg-inline-time="1"]::after {
     content: "";
     position: absolute;
     left: -6px;
@@ -214,7 +214,7 @@ html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"
     pointer-events: none;
 }
 
-html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--self:has(> .qq-tg-inline-time)::after {
+html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--self[data-qq-tg-inline-time="1"]::after {
     content: "";
     position: absolute;
     right: -6px;
@@ -234,14 +234,14 @@ html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"
 
     if (config.tgSideDrawer) {
         parts.push(`
-/* ==================== 联动 ChatFolders：选中具体分组时消除「所有聊天」双重高亮 ==================== */
-html[data-clover-folders-active="1"]:has(.cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) body .sidebar .nav .nav-item:has(.tab-item-mask.is-active),
-html[data-clover-folders-active="1"]:has(.cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) body .sidebar .nav .nav-item.nav-item-active {
+/* ==================== 联动 ChatFolders：选中具体分组时消除「所有聊天」双重高亮（收窄 :has 作用域至 .sidebar .nav） ==================== */
+html[data-clover-folders-active="1"] body .sidebar .nav:has(> .cf-rail .cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) .nav-item:has(.tab-item-mask.is-active),
+html[data-clover-folders-active="1"] body .sidebar .nav:has(> .cf-rail .cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) .nav-item.nav-item-active {
     background-color: transparent !important;
     color: var(--tg-sidebar-icon) !important;
 }
 
-html[data-clover-folders-active="1"]:has(.cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) body .sidebar .nav .nav-item.nav-item-active::before {
+html[data-clover-folders-active="1"] body .sidebar .nav:has(> .cf-rail .cf-folder-item[data-folder-active="true"]:not([data-folder-id="all"])) .nav-item.nav-item-active::before {
     display: none !important;
 }
 
@@ -614,12 +614,12 @@ html body .chat-input-area:has(.forward-ops:not([style*="display: none"])) > .qq
     display: none !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) {
     grid-template-columns: 36px minmax(0, 1fr) auto auto !important;
     position: relative !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .qq-tg-attach-btn {
     grid-column: 1 / 2 !important;
     grid-row: 2 / 3 !important;
     align-self: end !important;
@@ -636,8 +636,8 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn:hover,
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .qq-tg-attach-btn.is-open {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .qq-tg-attach-btn:hover,
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .qq-tg-attach-btn.is-open {
     background-color: var(--tg-bg-hover);
     color: var(--tg-text-primary);
 }
@@ -689,32 +689,32 @@ body .qq-tg-attach-menu__icon {
     color: var(--tg-icon-secondary);
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .msg-input {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input {
     grid-column: 2 / 3 !important;
     grid-row: 2 / 3 !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .chat-func-bar {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .chat-func-bar {
     grid-column: 3 / 4 !important;
     grid-row: 2 / 3 !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))):has(> .qq-tg-attach-btn) > .operation {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .operation {
     grid-column: 4 / 5 !important;
     grid-row: 2 / 3 !important;
 }
 
 /* 将文件/图片/截图收纳进左侧回形针浮层，将聊天记录移至顶栏放大镜，底栏仅留 表情 + 语音 + 发送；采用零宽视觉隐藏保留原生点击链路与截图快捷键 */
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="文件"]),
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="文件"],
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label="图片"]),
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label="图片"],
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="截图"]),
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="截图"],
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="聊天记录"]),
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="聊天记录"],
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon:has([aria-label*="消息记录"]),
-html body .chat-input-area:has(> .qq-tg-attach-btn) .chat-func-bar .bar-icon[aria-label*="消息记录"] {
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon:has([aria-label="文件"]),
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon[aria-label="文件"],
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon:has([aria-label="图片"]),
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon[aria-label="图片"],
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon:has([aria-label*="截图"]),
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon[aria-label*="截图"],
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon:has([aria-label*="聊天记录"]),
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon[aria-label*="聊天记录"],
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon:has([aria-label*="消息记录"]),
+html body .chat-input-area[data-qq-tg-attach-mounted="1"] .chat-func-bar .bar-icon[aria-label*="消息记录"] {
     position: absolute !important;
     width: 0 !important;
     height: 0 !important;
