@@ -1109,8 +1109,13 @@ export function createTgEnhancementsController(configStore) {
             actionBar.prepend(searchMsgBtn);
         }
 
-        // 3. 右侧群面板一键切换按钮（对齐 tdesktop 顶栏 ▯，放在语音通话之后、更多之前）
-        const hasGroupPanel = !!document.querySelector('.group-panel .group-box__container');
+        // 3. 右侧群面板一键切换按钮（仅在当前 .aio 确实存在已挂载群信息容器 .group-box__wrapper 时显示，私聊空壳不误显示）
+        const aioScope = header.closest('.aio, .chat-container, .two-col-layout__main') || document;
+        const groupBox = aioScope.querySelector('.group-panel .group-box__container');
+        const hasGroupPanel = Boolean(
+            groupBox &&
+            (groupBox.childElementCount > 0 || groupBox.querySelector('.group-box__wrapper, .group-box')),
+        );
         if (hasGroupPanel) {
             if (!panelToggleBtn || !panelToggleBtn.isConnected) {
                 if (!panelToggleBtn) {
@@ -1918,7 +1923,7 @@ export function createTgEnhancementsController(configStore) {
                 }),
             );
             shellStopCleanups.push(
-                dom.observe('.group-panel .group-box__container', () => {
+                dom.observe('.group-panel .group-box__container .group-box__wrapper', () => {
                     if (disposed) return;
                     scheduleShellSync();
                     return () => {
