@@ -52,8 +52,16 @@ html body .global-container .topbar {
     ) !important;
     border-bottom: none !important;
     box-shadow: none !important;
-    -webkit-app-region: drag !important;
-    app-region: drag !important;
+    /* 禁止对全宽 .topbar/.container-topbar/.topbar-content 施加 drag：.global-container 在 DOM 中晚于 .window-title-bar--ghost，
+       Chromium 收集 DraggableRegion 时后序全宽 drag 会覆盖前序 .window-control-area 的 no-drag 导致按钮彻底无法点击；
+       设为 none 让原生 .draggable-view 与左侧 .topbar-profile/.qq-logo 承担拖拽，同时保留右侧控制按钮可点击 */
+    -webkit-app-region: none !important;
+    app-region: none !important;
+}
+
+html body .global-container .topbar .topbar-content {
+    -webkit-app-region: none !important;
+    app-region: none !important;
 }
 
 html body .global-container .topbar .window-control-area,
@@ -125,8 +133,7 @@ html body .global-container .topbar .user-profile-card__tools {
     overflow: hidden !important;
 }
 
-/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag/app-region:no-drag 就会阻止窗口拖动；仅对已隐藏的 Logo 与资料区强制覆盖为 drag，禁止波及 .window-control-area 与窄屏搜索条 */
-html body .global-container .topbar .topbar-content,
+/* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag/app-region:no-drag 就会阻止窗口拖动；仅对已隐藏的 Logo 与资料区（不覆盖右侧 .window-control-area）强制覆盖为 drag */
 html body .global-container .topbar .qq-logo,
 html body .global-container .topbar .qq-logo .no-drag-region,
 html body .global-container .topbar .topbar-logo,
