@@ -1038,7 +1038,148 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                     ]),
                 );
 
-                // 7. 配置导入 / 导出、重置与关于
+                // 7. 实验性功能（默认折叠，提供 ThemeCore DWM 材质与 WinUI 3 六区透传）
+                const expDetails = document.createElement('details');
+                expDetails.className = 'qq-tg-details';
+                if (cfg.experimentalDwmEnabled) {
+                    expDetails.open = true;
+                }
+                const expSummary = document.createElement('summary');
+                expSummary.className = 'qq-tg-details__summary';
+                expSummary.textContent = '实验性功能（Windows DWM 材质透传）';
+                const expBody = document.createElement('div');
+                expBody.className = 'qq-tg-details__body';
+
+                const expNote = document.createElement('div');
+                expNote.className = 'qq-tg-exp-note';
+                expNote.textContent =
+                    '由 ThemeCore 托管 Windows 11 DWM 系统材质。总开关默认关闭；下方六个区域已按 WinUI 3 分层规范预设，开启总开关后立即生效。';
+
+                const makeZoneTitle = (colorHex, label) => {
+                    const wrap = document.createElement('span');
+                    wrap.className = 'qq-tg-dwm-zone-title';
+                    const dot = document.createElement('span');
+                    dot.className = 'qq-tg-dwm-dot';
+                    dot.style.backgroundColor = colorHex;
+                    const text = document.createElement('span');
+                    text.textContent = label;
+                    wrap.append(dot, text);
+                    return wrap;
+                };
+
+                const dwmZoneDefs = [
+                    {
+                        key: 'dwmZoneShell',
+                        color: '#EF4444',
+                        title: '顶栏与左侧导航栏（红区）',
+                        tip: 'WinUI 3 基础层（默认开启）：全透明透出 DWM 材质，并启用内圆角分层',
+                    },
+                    {
+                        key: 'dwmZoneSearch',
+                        color: '#F59E0B',
+                        title: '会话列表搜索栏（橙区）',
+                        tip: 'WinUI 3 悬浮层（默认开启）：半透明透出 DWM，与下方会话列表衔接',
+                    },
+                    {
+                        key: 'dwmZoneList',
+                        color: '#84CC16',
+                        title: '左侧会话列表区（绿区）',
+                        tip: 'WinUI 3 悬浮层（默认开启）：半透明透出 DWM，保留头像与未读角标对比度',
+                    },
+                    {
+                        key: 'dwmZoneChatHeader',
+                        color: '#9CA3AF',
+                        title: '右侧聊天顶栏（灰区）',
+                        tip: 'WinUI 3 内容顶栏（默认关闭）：开启后顶栏转为半透明透出 DWM',
+                    },
+                    {
+                        key: 'dwmZoneChatCanvas',
+                        color: '#1F2937',
+                        title: '右侧聊天消息画布（黑区）',
+                        tip: 'WinUI 3 内容画布（默认关闭）：开启后将覆盖不透明壁纸，使消息背景透出 DWM',
+                    },
+                    {
+                        key: 'dwmZoneComposer',
+                        color: '#0EA5E9',
+                        title: '右侧底部输入栏（蓝区）',
+                        tip: 'WinUI 3 输入区域（默认关闭）：开启后输入栏转为半透明透出 DWM',
+                    },
+                ];
+
+                const zoneWrap = document.createElement('div');
+                zoneWrap.className = `qq-tg-dwm-zones${cfg.experimentalDwmEnabled ? '' : ' qq-tg-dwm-zones--inactive'}`;
+
+                for (const z of dwmZoneDefs) {
+                    const zoneRow = row({
+                        title: z.title,
+                        tip: z.tip,
+                        tail: toggle({
+                            checked: Boolean(cfg[z.key]),
+                            onChange: (val) => void patchAndToast({ [z.key]: val }),
+                        }),
+                    });
+                    const titleNode = zoneRow.querySelector('.clovernt-row__title');
+                    if (titleNode) {
+                        titleNode.replaceChildren(makeZoneTitle(z.color, z.title));
+                    }
+                    zoneWrap.append(zoneRow);
+                }
+
+                expBody.append(
+                    expNote,
+                    row({
+                        title: '启用 Windows DWM 材质透传',
+                        tip: '默认关闭；关闭时不请求系统透明材质且不产生额外开销',
+                        tail: toggle({
+                            checked: cfg.experimentalDwmEnabled === true,
+                            onChange: (experimentalDwmEnabled) =>
+                                void patchAndToast(
+                                    { experimentalDwmEnabled },
+                                    experimentalDwmEnabled ? '已启用 DWM 材质透传' : '已关闭 DWM 材质透传',
+                                    { rebuild: true },
+                                ),
+                        }),
+                    }),
+                    row({
+                        title: 'DWM 材质类型',
+                        tip: '推荐使用 Mica Alt（Tabbed），更贴近 Windows 11 导航框架层次',
+                        tail: select({
+                            value: cfg.experimentalDwmMaterial || 'tabbed',
+                            options: [
+                                { value: 'tabbed', label: 'Mica Alt (推荐)' },
+                                { value: 'mica', label: 'Mica 云母' },
+                                { value: 'acrylic', label: 'Acrylic 亚克力' },
+                            ],
+                            onChange: (experimentalDwmMaterial) =>
+                                void patchAndToast({ experimentalDwmMaterial }),
+                        }),
+                    }),
+                    zoneWrap,
+                    row({
+                        title: '恢复 WinUI 3 默认分区',
+                        tip: '重置为红/橙/绿区开启，灰/黑/蓝区关闭，材质设为 Mica Alt',
+                        tail: createTgButton('恢复默认', 'secondary', () =>
+                            void patchAndToast(
+                                {
+                                    experimentalDwmMaterial: 'tabbed',
+                                    dwmZoneShell: true,
+                                    dwmZoneSearch: true,
+                                    dwmZoneList: true,
+                                    dwmZoneChatHeader: false,
+                                    dwmZoneChatCanvas: false,
+                                    dwmZoneComposer: false,
+                                },
+                                '已恢复 WinUI 3 默认分区配置',
+                                { rebuild: true },
+                            ),
+                        ),
+                    }),
+                );
+
+                expDetails.append(expSummary, expBody);
+                pageRoot.append(group('实验性功能', [expDetails]));
+
+                // 8. 配置导入 / 导出、重置与关于
                 const jsonBox = document.createElement('div');
                 jsonBox.className = 'qq-tg-json-box';
                 jsonBox.style.display = 'none';

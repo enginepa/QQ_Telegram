@@ -261,9 +261,10 @@ html body .sidebar .func-menu .func-menu__item_wrap:has(.func-menu-more-componen
 body .qq-tg-hamburger-btn {
     position: relative;
     z-index: 2;
-    width: 100%;
-    height: var(--tg-header-height);
+    width: calc(100% - 12px);
+    height: calc(var(--tg-header-height) - 10px);
     border: none;
+    border-radius: 10px;
     background: transparent;
     color: var(--tg-sidebar-icon);
     display: flex;
@@ -271,7 +272,7 @@ body .qq-tg-hamburger-btn {
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    margin: 0;
+    margin: 5px 6px;
     flex-shrink: 0;
     -webkit-app-region: no-drag !important;
     transition: background-color 0.14s ease, color 0.14s ease;

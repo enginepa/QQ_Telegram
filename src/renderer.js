@@ -176,6 +176,21 @@ html body.q-theme-tokens-dark {
 
     const unregisterTheme = core.registerTheme(PLUGIN_ID, {
         configStore,
+        materialPolicy: (cfg) => {
+            const themeMode =
+                cfg.themePreset === 'day'
+                    ? 'light'
+                    : cfg.themePreset === 'night' || cfg.themePreset === 'tinted'
+                      ? 'dark'
+                      : 'auto';
+            if (!cfg.enabled || !cfg.experimentalDwmEnabled) {
+                return { material: 'none', themeMode };
+            }
+            return {
+                material: cfg.experimentalDwmMaterial || 'tabbed',
+                themeMode,
+            };
+        },
         hideNativeSettings: (cfg) =>
             cfg.enabled && cfg.hideNativeConflictingSettings !== false
                 ? [...NATIVE_CONFLICTING_SETTINGS]

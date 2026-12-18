@@ -2,7 +2,7 @@
   "name": "QQ_Telegram",
   "type": "js",
   "format": "esm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Engine",
   "description": "适用于桌面端 QQNT 的 Telegram Desktop (tdesktop) 风格主题，内置独立设置页、实时聊天预览、自定义强调色与壁纸、气泡圆角与字号调节及可定制侧滑主菜单。",
   "entry": "src/main.js",

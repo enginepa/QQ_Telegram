@@ -9,7 +9,7 @@ export const CONFIG_CHANNEL = 'qq-telegram:config-sync';
 export const PLUGIN_META = Object.freeze({
     pluginName: PLUGIN_ID,
     pluginAuthor: 'Engine',
-    version: '1.0.1',
+    version: '1.0.2',
     licenseName: 'MIT License',
     repoUrl: 'https://github.com/enginepa/QQ_Telegram',
     designOrigin: 'Telegram Desktop (tdesktop)',
@@ -21,6 +21,7 @@ export const CHAT_BACKGROUNDS = ['solid', 'pattern'];
 export const WALLPAPER_MODES = ['solid', 'gradient', 'pattern', 'image'];
 export const LIST_DENSITIES = ['compact', 'comfortable'];
 export const OUTGOING_CHECKMARK_STYLES = ['off', 'single', 'double'];
+export const DWM_MATERIALS = ['tabbed', 'mica', 'acrylic'];
 
 export const ACCENT_PRESETS = Object.freeze([
     { id: 'default', label: '默认蓝', hex: '#3390EC' },
@@ -124,6 +125,14 @@ export const DEFAULT_CONFIG = Object.freeze({
     denoisePendantsAndTitles: true,
     denoiseVipBadges: true,
     denoiseCardsAndPromos: true,
+    experimentalDwmEnabled: false,
+    experimentalDwmMaterial: 'tabbed',
+    dwmZoneShell: true,
+    dwmZoneSearch: true,
+    dwmZoneList: true,
+    dwmZoneChatHeader: false,
+    dwmZoneChatCanvas: false,
+    dwmZoneComposer: false,
 });
 
 const BOOLEAN_KEYS = [
@@ -152,6 +161,13 @@ const BOOLEAN_KEYS = [
     'denoisePendantsAndTitles',
     'denoiseVipBadges',
     'denoiseCardsAndPromos',
+    'experimentalDwmEnabled',
+    'dwmZoneShell',
+    'dwmZoneSearch',
+    'dwmZoneList',
+    'dwmZoneChatHeader',
+    'dwmZoneChatCanvas',
+    'dwmZoneComposer',
 ];
 
 function clampNumber(value, min, max) {
@@ -262,6 +278,10 @@ export function sanitizeConfigPatch(rawPatch) {
 
     if (OUTGOING_CHECKMARK_STYLES.includes(rawPatch.outgoingCheckmarkStyle)) {
         patch.outgoingCheckmarkStyle = rawPatch.outgoingCheckmarkStyle;
+    }
+
+    if (DWM_MATERIALS.includes(rawPatch.experimentalDwmMaterial)) {
+        patch.experimentalDwmMaterial = rawPatch.experimentalDwmMaterial;
     }
 
     const order = sanitizeDrawerOrder(rawPatch.drawerOrder);

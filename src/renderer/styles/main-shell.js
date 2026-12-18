@@ -294,18 +294,18 @@ body .sidebar .func-menu .func-menu__item_wrap {
     width: 100% !important;
 }
 
-/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；兼容 ThemeCore [data-ct-sidebar-entry] 与旧版 [data-clover-folder-item]) */
+/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；内缩圆角胶囊态 + 3px 左侧指示条；兼容 ThemeCore [data-ct-sidebar-entry] 与旧版 [data-clover-folder-item]) */
 body .sidebar .nav .nav-item:not(.nav-item-weather),
 body .sidebar .nav [data-ct-sidebar-entry="1"],
 body .sidebar .nav [data-clover-folder-item="1"] {
-    width: 100% !important;
-    height: 58px !important;
-    min-width: 100% !important;
-    max-width: 100% !important;
-    padding: 6px 4px 6px !important;
-    margin: 0 !important;
+    width: calc(100% - 12px) !important;
+    height: 54px !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 12px) !important;
+    padding: 6px 4px !important;
+    margin: 2px 6px !important;
     box-sizing: border-box !important;
-    border-radius: 0 !important;
+    border-radius: 10px !important;
     position: relative !important;
     background: transparent !important;
     background-color: transparent !important;
@@ -331,16 +331,34 @@ body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
     color: var(--tg-sidebar-icon-active) !important;
 }
 
+body .sidebar .nav .nav-item.nav-item-active::before,
+body .sidebar .nav .nav-item[aria-selected="true"]::before,
+body .sidebar .nav .nav-item[data-active="true"]::before,
+body .sidebar .nav .nav-item:has(.tab-item-mask.is-active)::before,
+body .sidebar .nav [data-ct-sidebar-entry="1"][data-ct-sidebar-active="true"]::before,
+body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"]::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 3px !important;
+    height: 22px !important;
+    border-radius: 0 3px 3px 0 !important;
+    background-color: var(--tg-sidebar-icon-active) !important;
+    pointer-events: none !important;
+}
+
 body .sidebar .func-menu .func-menu__item,
 body .sidebar-nav .func-menu__item {
-    width: 100% !important;
-    height: 46px !important;
-    min-width: 100% !important;
-    max-width: 100% !important;
+    width: calc(100% - 12px) !important;
+    height: 44px !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 12px) !important;
     padding: 0 !important;
-    margin: 0 !important;
+    margin: 2px 6px !important;
     box-sizing: border-box !important;
-    border-radius: 0 !important;
+    border-radius: 10px !important;
     position: relative !important;
     background: transparent !important;
     background-color: transparent !important;
@@ -537,7 +555,7 @@ body .two-col-layout .two-col-layout__aside {
     border-right: 1px solid var(--tg-border) !important;
 }
 
-/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐，空白区可拖动窗口 */
+/* 左侧搜索顶栏与右侧 .chat-header 严格等高 54px 对齐，空白区可拖动窗口，底部微弱分隔线为首条会话留出呼吸间距 */
 body .contact-top,
 body .contact-top-bar,
 body .recent-contact .contact-top {
@@ -548,9 +566,15 @@ body .recent-contact .contact-top {
     padding: 10px 12px !important;
     align-items: center !important;
     background-color: var(--tg-bg-list) !important;
-    border-bottom: none !important;
+    border-bottom: 1px solid var(--tg-divider) !important;
     box-shadow: none !important;
     -webkit-app-region: drag !important;
+}
+
+body .recent-contact .list-toggler,
+body .recent-contact .recent-contact-list {
+    padding-top: 4px !important;
+    box-sizing: border-box !important;
 }
 
 body .contact-top-bar .main-search,
@@ -633,7 +657,7 @@ body .rc-pin-collapse span {
     opacity: 1 !important;
 }
 
-/* Telegram 高信息密度会话行与贴边实心蓝选中态 */
+/* Telegram 高信息密度会话行与内缩圆角卡片选中态 */
 body .recent-contact .list-item,
 body .recent-contact .across-mode.list-item,
 body .recent-contact .recent-contact-item {
@@ -648,8 +672,15 @@ body .list-item .list-item__container .list-item__content:before,
 body .across-mode.list-item:before,
 body .recent-contact-item .item__content,
 body .recent-contact-item .item__content:before {
-    border-radius: var(--tg-list-item-radius) !important;
+    border-radius: 10px !important;
     transition: background-color var(--tg-transition-fast);
+}
+
+body .recent-contact-item .item__content,
+body .recent-contact .list-item .list-item__container .list-item__content {
+    width: calc(100% - 12px) !important;
+    margin: 2px 6px !important;
+    box-sizing: border-box !important;
 }
 
 /* 置顶未选中项采用极克制底色，避免灰块割裂 */
@@ -658,12 +689,12 @@ body .recent-contact-item.recent-contact-item--top:not(.recent-contact-item--sel
 }
 
 ${isCompact ? `
-/* 对齐 dialogs.style: dialogsRowHeight 62px, 46px 圆形头像 */
+/* 对齐 dialogs.style: 62px 视觉行高（58px 内缩圆角卡片 + 上下 2px 留白），46px 圆形头像 */
 body .recent-contact .list-item .list-item__container,
 body .recent-contact .recent-contact-item .item__content {
-    height: 62px !important;
+    height: 58px !important;
     box-sizing: border-box !important;
-    padding: 8px 12px !important;
+    padding: 6px 10px !important;
     align-items: center !important;
 }
 
@@ -675,9 +706,9 @@ body .recent-contact-item .item__avatar .avatar {
 ` : `
 body .recent-contact .list-item .list-item__container,
 body .recent-contact .recent-contact-item .item__content {
-    height: 68px !important;
+    height: 64px !important;
     box-sizing: border-box !important;
-    padding: 10px 12px !important;
+    padding: 8px 10px !important;
     align-items: center !important;
 }
 
@@ -800,5 +831,144 @@ body .recent-contact-item .summary-bubble .q-badge-text {
 `);
     }
 
-    return parts.join('\n');
+    return parts.join('\n') + (config.experimentalDwmEnabled === true ? buildMainShellDwmCss(config) : '');
+}
+
+function buildMainShellDwmCss(config) {
+    const zShell = config.dwmZoneShell !== false;
+    const zSearch = config.dwmZoneSearch !== false;
+    const zList = config.dwmZoneList !== false;
+
+    const chunks = [`
+/* ==================== 实验性 DWM 材质透传（根容器与主窗口壳层） ==================== */
+html,
+html body,
+html body #app,
+html body .global-container[class],
+html body.is-colorful-theme .global-container[class],
+html body.is-colorful-theme[q-theme="dark"] .global-container[class],
+html body[is-base-theme="true"] .global-container[class],
+html body[is-simple-theme="true"] .global-container[class],
+html body[q-theme="dark"][is-base-theme="true"] .global-container[class],
+html body .global-container .container-content,
+html body .two-col-layout {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+`];
+
+    if (zShell) {
+        chunks.push(`
+/* 红区（L 型外壳）：顶部标题栏 + 左侧导航栏全透传 DWM 基础层 */
+html body .global-container .container-topbar,
+html body .global-container .topbar,
+html body.is-colorful-theme .global-container .container-topbar,
+html body.is-colorful-theme .global-container .topbar,
+html body .container-content .container-sidebar,
+html body .sidebar,
+html body .sidebar-nav[class],
+html body.is-colorful-theme .sidebar-nav[class],
+html body[q-theme="dark"] .sidebar-nav[class],
+html body[is-base-theme="true"][q-theme="dark"] .sidebar-nav[class],
+html body[is-simple-theme="true"][q-theme="dark"] .sidebar-nav[class] {
+    background: var(--tg-dwm-shell-tint) !important;
+    background-color: var(--tg-dwm-shell-tint) !important;
+    background-image: none !important;
+    border-right-color: transparent !important;
+}
+
+body .sidebar .nav .nav-item:not(.nav-item-weather),
+body .sidebar .nav [data-ct-sidebar-entry="1"],
+body .sidebar .nav [data-clover-folder-item="1"],
+body .sidebar .func-menu .func-menu__item,
+body .sidebar-nav .func-menu__item,
+body .qq-tg-hamburger-btn {
+    color: var(--tg-dwm-shell-icon) !important;
+}
+
+body .sidebar .nav .nav-item:hover,
+body .sidebar .nav [data-ct-sidebar-entry="1"]:hover,
+body .sidebar .nav [data-clover-folder-item="1"]:hover,
+body .sidebar .func-menu .func-menu__item:hover,
+body .qq-tg-hamburger-btn:hover {
+    background-color: var(--tg-dwm-shell-hover) !important;
+    color: var(--tg-text-primary) !important;
+}
+
+body .sidebar .nav .nav-item.nav-item-active,
+body .sidebar .nav .nav-item[aria-selected="true"],
+body .sidebar .nav .nav-item[data-active="true"],
+body .sidebar .nav .nav-item:has(.tab-item-mask.is-active),
+body .sidebar .nav [data-ct-sidebar-entry="1"][data-ct-sidebar-active="true"],
+body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
+    background: var(--tg-dwm-shell-active) !important;
+    background-color: var(--tg-dwm-shell-active) !important;
+    color: var(--tg-dwm-shell-icon-active) !important;
+}
+
+/* WinUI 3 内圆角与 1px 细描边：将导航壳层与内容面板自然分层 */
+html body .two-col-layout .two-col-layout__aside {
+    border-top-left-radius: 8px !important;
+    border-top: 1px solid var(--tg-dwm-hairline) !important;
+    border-left: 1px solid var(--tg-dwm-hairline) !important;
+    overflow: hidden !important;
+}
+`);
+    }
+
+    if (zSearch || zList) {
+        chunks.push(`
+html body .two-col-layout .two-col-layout__aside {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-right: 1px solid var(--tg-dwm-hairline) !important;
+}
+`);
+    }
+
+    if (zSearch) {
+        chunks.push(`
+/* 橙区：聊天列表搜索栏透出 DWM Layer Fill */
+html body .contact-top,
+html body .contact-top-bar,
+html body .recent-contact .contact-top {
+    background: var(--tg-dwm-layer-fill) !important;
+    background-color: var(--tg-dwm-layer-fill) !important;
+    border-bottom: 1px solid var(--tg-dwm-hairline) !important;
+}
+`);
+    } else if (zList) {
+        chunks.push(`
+html body .contact-top,
+html body .contact-top-bar,
+html body .recent-contact .contact-top {
+    background: var(--tg-bg-list) !important;
+    background-color: var(--tg-bg-list) !important;
+}
+`);
+    }
+
+    if (zList) {
+        chunks.push(`
+/* 绿区：左侧会话列表区透出 DWM Layer Fill */
+html body .two-col-layout .two-col-layout__aside .recent-contact,
+html body .recent-contact .recent-contact-list,
+html body .recent-contact .list-toggler {
+    background: var(--tg-dwm-layer-fill) !important;
+    background-color: var(--tg-dwm-layer-fill) !important;
+}
+`);
+    } else if (zSearch) {
+        chunks.push(`
+html body .two-col-layout .two-col-layout__aside .recent-contact,
+html body .recent-contact .recent-contact-list,
+html body .recent-contact .list-toggler {
+    background: var(--tg-bg-list) !important;
+    background-color: var(--tg-bg-list) !important;
+}
+`);
+    }
+
+    return chunks.join('\n');
 }

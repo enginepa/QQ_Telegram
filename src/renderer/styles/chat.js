@@ -905,5 +905,73 @@ body .forward-ops .op-icon svg {
 body .forward-ops .op-icon:hover:not([aria-disabled="true"]):not(:disabled) {
     background-color: var(--tg-bg-hover) !important;
 }
+${config.experimentalDwmEnabled === true ? buildChatDwmCss(config) : ''}
 `;
+}
+
+function buildChatDwmCss(config) {
+    const zHeader = config.dwmZoneChatHeader === true;
+    const zCanvas = config.dwmZoneChatCanvas === true;
+    const zComposer = config.dwmZoneComposer === true;
+    if (!zHeader && !zCanvas && !zComposer) return '';
+
+    const chunks = [`
+/* ==================== 实验性 DWM 材质透传（右侧聊天区） ==================== */
+html body .global-container .container-content .container-content-view[class],
+html body.is-colorful-theme .global-container .container-content .container-content-view[class],
+html body[q-theme="dark"] .global-container .container-content .container-content-view[class],
+html body .aio,
+html body .aio-independent,
+html body .chat-content-frame,
+html body .chat-container,
+html body .chat-container .container-content {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+`];
+
+    if (zHeader) {
+        chunks.push(`
+/* 灰区：右侧聊天顶栏透出 DWM */
+html body .panel-header.chat-header-native,
+html body .chat-header {
+    background: var(--tg-dwm-elevated-fill) !important;
+    background-color: var(--tg-dwm-elevated-fill) !important;
+    border-bottom: 1px solid var(--tg-dwm-hairline) !important;
+}
+`);
+    }
+
+    if (zCanvas) {
+        chunks.push(`
+/* 黑区：右侧聊天消息画布透出 DWM（覆盖不透明壁纸，保留低不透明度可读底色） */
+html body .chat-msg-area {
+    background: var(--tg-dwm-canvas-fill) !important;
+    background-color: var(--tg-dwm-canvas-fill) !important;
+}
+
+html body .chat-msg-area::before {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html body .chat-msg-area::after {
+    background-color: transparent !important;
+}
+`);
+    }
+
+    if (zComposer) {
+        chunks.push(`
+/* 蓝区：右侧底部输入框区域透出 DWM */
+html body .chat-input-area,
+html body .chat-input-area.miracle-background {
+    background: var(--tg-dwm-elevated-fill) !important;
+    background-color: var(--tg-dwm-elevated-fill) !important;
+    border-top: 1px solid var(--tg-dwm-hairline) !important;
+}
+`);
+    }
+
+    return chunks.join('\n');
 }
