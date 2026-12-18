@@ -137,6 +137,17 @@ export function buildSettingsCss(config) {
     text-align: right;
     word-break: break-all;
 }
+
+.qq-tg-meta__link {
+    color: var(--tg-accent, #3390ec);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.qq-tg-meta__link:hover {
+    opacity: 0.82;
+}
 `;
 
     if (!config.enabled || !config.settingsStyle) {

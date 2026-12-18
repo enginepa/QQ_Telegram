@@ -16,6 +16,7 @@
   },
   "extraInfo": {
     "license": "MIT",
+    "repository": "https://github.com/enginepa/QQ_Telegram",
     "designOrigin": "Telegram Desktop (tdesktop)"
   }
 }

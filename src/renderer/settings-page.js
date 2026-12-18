@@ -15,7 +15,7 @@ function createTgButton(text, variant, onClick) {
     return btn;
 }
 
-function createMetaRow(label, valueText) {
+function createMetaRow(label, valueNodeOrText) {
     const item = document.createElement('div');
     item.className = 'qq-tg-meta__item';
 
@@ -25,7 +25,11 @@ function createMetaRow(label, valueText) {
 
     const valueEl = document.createElement('span');
     valueEl.className = 'qq-tg-meta__value';
-    valueEl.textContent = valueText;
+    if (typeof valueNodeOrText === 'string') {
+        valueEl.textContent = valueNodeOrText;
+    } else {
+        valueEl.append(valueNodeOrText);
+    }
 
     item.append(labelEl, valueEl);
     return item;
@@ -443,10 +447,26 @@ export function registerTelegramSettingsPage(configStore) {
                     }),
                 );
 
+                const repoLinkBtn = document.createElement('span');
+                repoLinkBtn.className = 'qq-tg-meta__link';
+                repoLinkBtn.title = '点击复制 GitHub 仓库地址';
+                repoLinkBtn.textContent = PLUGIN_META.repoUrl;
+                repoLinkBtn.addEventListener('click', () => {
+                    void navigator.clipboard
+                        .writeText(PLUGIN_META.repoUrl)
+                        .then(() => {
+                            ui.toast('已复制 GitHub 仓库地址', 'success');
+                        })
+                        .catch(() => {
+                            ui.toast('复制失败，请手动复制仓库链接', 'error');
+                        });
+                });
+
                 const metaBox = document.createElement('div');
                 metaBox.className = 'qq-tg-meta';
                 metaBox.append(
                     createMetaRow('插件作者', PLUGIN_META.pluginAuthor),
+                    createMetaRow('GitHub 仓库', repoLinkBtn),
                     createMetaRow('设计风格参考', PLUGIN_META.designOrigin),
                     createMetaRow('开源许可协议', PLUGIN_META.licenseName),
                     createMetaRow(

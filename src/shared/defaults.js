@@ -11,6 +11,7 @@ export const PLUGIN_META = Object.freeze({
     pluginAuthor: 'Engine',
     version: '0.2.1',
     licenseName: 'MIT License',
+    repoUrl: 'https://github.com/enginepa/QQ_Telegram',
     designOrigin: 'Telegram Desktop (tdesktop)',
 });
 
