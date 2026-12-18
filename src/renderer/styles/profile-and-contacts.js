@@ -18,8 +18,6 @@ body .mini-buddy,
 body .mini-group,
 body .buddy-profile,
 body .robot-profile,
-body .qrcode-card,
-body .group-qrcode-card,
 body .qrcode-viewer-dialog,
 body .finger-memo-dialog,
 body .group-menu-panel,
@@ -34,6 +32,25 @@ body .q-popover:has(.mini-group) {
     border: 1px solid var(--tg-border-strong) !important;
     box-shadow: var(--tg-shadow-dialog) !important;
     color: var(--tg-text-primary) !important;
+}
+
+body .qrcode-card,
+body .group-qrcode-card {
+    border-radius: 12px !important;
+    background-color: var(--tg-bg-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--tg-divider) !important;
+    box-shadow: var(--tg-bubble-shadow) !important;
+    color: var(--tg-text-primary) !important;
+}
+
+body .group-qrcode-card__name,
+body .group-qrcode-viewer__text {
+    color: var(--tg-text-primary) !important;
+}
+
+body .group-qrcode-card__code {
+    color: var(--tg-text-secondary) !important;
 }
 
 /* 对齐 Telegram 个人资料弹窗：隐藏 QQ 花哨封面渐变，使用圆形头像 + 深色操作按钮块 */
@@ -75,7 +92,18 @@ body .buddy-profile .q-button--primary {
     color: #FFFFFF !important;
 }
 
-body .group-qrcode-viewer__buttons .btn-item,
+body .group-qrcode-viewer__buttons .btn-item {
+    border-radius: var(--tg-card-radius) !important;
+    background-color: var(--tg-secondary-bg) !important;
+    border: 1px solid var(--tg-border) !important;
+    color: var(--tg-text-primary) !important;
+    box-shadow: none !important;
+}
+
+body .group-qrcode-viewer__buttons .btn-item .btn-text {
+    color: var(--tg-text-primary) !important;
+}
+
 body .circle-button {
     border-radius: 50% !important;
     background-color: var(--tg-secondary-bg) !important;

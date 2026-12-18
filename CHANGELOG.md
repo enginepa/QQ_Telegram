@@ -2,6 +2,19 @@
 
 All notable changes to `QQ_Telegram` will be documented in this file.
 
+## [0.2.1] - 2026-12-18
+
+### Added
+- **附件菜单「截图」原生子菜单**：在 `📎` 回形针浮层菜单的「截图」行增加右侧展开触发器，悬停或点击箭头可打开 `.qq-tg-attach-submenu` 实时映射原版 QQNT 截图菜单（截图 / 录屏 / 长截图 / 屏幕识图 / 翻译 / 截图时隐藏当前窗口 / 自动保存与「更改存储路径」齿轮按钮），保留主按钮一键直接截图、同步真实勾选状态并在关闭/热卸载时完整清理。
+
+### Fixed
+- **转发/分享选择器弹窗（`.selector-dialog`）显示异常**：清理内层 `.selector`、`.list-item`、`.selector-layout__left-area`、`.relation-list` 与折叠头部的双色硬编码底色，修复 `.with-msgs__text` 误引用 `--border_primary` 复合边框值导致的文字颜色异常，以及 `.friend-select-container .selector-dialog.q-dialog-main` 多余边框与重阴影。
+- **群/二维码分享弹窗（`.qrcode-viewer-dialog` / `.group-qrcode-card`）显示异常**：修正 `.group-qrcode-viewer__buttons .btn-item` 因被强制 `border-radius: 50%` 导致图标+文字竖排按钮变形为椭圆的问题（改为卡片圆角，仅保留 `.circle-button` 为圆形），区分弹窗外框与内层二维码卡片的层级底色及阴影，并补齐 `.share-dialog`、`.flash-transfer-file-set-share-dialog`、`.ai-assistant-share-dialog` 的统一面板样式。
+- **顶栏窗口控制按钮可点击区域**：将主壳层 `.topbar` 与 `.topbar-content` 全宽 `app-region` 设为 `none`，修复透明覆盖层遮挡右侧窗口控制区的问题。
+
+### Changed
+- 同步 `README.md` 与 `AGENTS.md`，补全 `ThemeCore` 前置依赖说明、当前精简目录结构与发布包安装方式。
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

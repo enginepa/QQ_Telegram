@@ -39,6 +39,9 @@ const ATTACH_MENU_ICONS = {
     media: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
     doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
     shot: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
+    chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    gear: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
 };
 
 const DRAWER_ICONS = {
@@ -390,22 +393,70 @@ function openNativeProfileCard() {
     return false;
 }
 
-function clickComposerBarIcon(ariaKeyword) {
+function findComposerBarIcon(ariaKeyword) {
     const inputArea = document.querySelector('.chat-input-area');
-    if (!inputArea) return false;
-    const icon =
+    if (!inputArea) return null;
+    return (
         inputArea.querySelector(`.chat-func-bar .bar-icon[aria-label*="${ariaKeyword}"]`) ||
-        inputArea.querySelector(`.chat-func-bar .bar-icon:has([aria-label*="${ariaKeyword}"])`);
+        inputArea.querySelector(`.chat-func-bar .bar-icon:has([aria-label*="${ariaKeyword}"])`) ||
+        null
+    );
+}
+
+function clickComposerBarIcon(ariaKeyword) {
+    const icon = findComposerBarIcon(ariaKeyword);
+    if (!icon) return false;
     const target =
-        icon?.querySelector(`.icon-item[aria-label*="${ariaKeyword}"]`) ||
-        icon?.querySelector('.icon-item[role="button"]') ||
-        icon?.querySelector('button, [role="button"], i, svg') ||
+        icon.querySelector(`.icon-item[aria-label*="${ariaKeyword}"]`) ||
+        icon.querySelector('.icon-item[role="button"]') ||
+        icon.querySelector('button, [role="button"], i, svg') ||
         icon;
     if (target instanceof HTMLElement) {
         target.click();
         return true;
     }
     return false;
+}
+
+function getNativeScreenshotMenuItems() {
+    const shotIcon = findComposerBarIcon('截图');
+    if (!shotIcon) return [];
+    const items = Array.from(shotIcon.querySelectorAll('.bar-more-menu .q-context-menu-item'));
+    return items
+        .filter((el) => el instanceof HTMLElement)
+        .map((el) => {
+            const labelEl =
+                el.querySelector('.sub-menu-label') ||
+                el.querySelector('.q-context-menu-item__text > span:first-child');
+            const descEl = el.querySelector('.sub-menu-desc');
+            const checkboxWrap = el.querySelector('.q-checkbox');
+            const checkboxInput = el.querySelector('input[type="checkbox"]');
+            const sideActionEl = el.querySelector('.sub-menu-side');
+            const label =
+                cleanSenderText(labelEl?.textContent || '') ||
+                cleanSenderText(el.getAttribute('aria-label') || '') ||
+                cleanSenderText(el.textContent || '');
+            const desc = cleanSenderText(descEl?.textContent || '');
+            const isCheckbox = Boolean(checkboxWrap || checkboxInput);
+            const checked = Boolean(
+                (checkboxInput instanceof HTMLInputElement && checkboxInput.checked) ||
+                checkboxWrap?.classList.contains('is-checked'),
+            );
+            const sideTip =
+                sideActionEl?.getAttribute('data-side-tips') ||
+                sideActionEl?.getAttribute('aria-label') ||
+                '设置';
+            return {
+                el,
+                label,
+                desc,
+                isCheckbox,
+                checked,
+                sideActionEl: sideActionEl instanceof HTMLElement ? sideActionEl : null,
+                sideTip,
+            };
+        })
+        .filter((item) => item.label);
 }
 
 function isCurrentNightMode(cfg) {
@@ -473,11 +524,15 @@ export function createTgEnhancementsController(configStore) {
     let panelToggleBtn = null;
     let cachedPanelToggleActive = null;
 
-    // 4. 输入栏左侧回形针代理、附件浮层菜单与顶置回复预览栏
+    // 4. 输入栏左侧回形针代理、附件浮层菜单（含原生截图二级菜单）与顶置回复预览栏
     let attachBtn = null;
     let attachMenu = null;
+    let attachSubmenu = null;
+    let attachShotRow = null;
     let attachHostEl = null;
     let attachMenuOpen = false;
+    let attachSubmenuOpen = false;
+    let attachSubmenuCloseTimer = 0;
     let outsideClickAttached = false;
 
     let replyBarEl = null;
@@ -1156,7 +1211,30 @@ export function createTgEnhancementsController(configStore) {
         }
     };
 
+    const cancelAttachSubmenuClose = () => {
+        if (attachSubmenuCloseTimer) {
+            clearTimeout(attachSubmenuCloseTimer);
+            attachSubmenuCloseTimer = 0;
+        }
+    };
+
+    const closeAttachSubmenu = () => {
+        cancelAttachSubmenuClose();
+        attachSubmenuOpen = false;
+        attachSubmenu?.classList.remove('is-open');
+        attachShotRow?.classList.remove('is-submenu-open');
+    };
+
+    const scheduleCloseAttachSubmenu = () => {
+        cancelAttachSubmenuClose();
+        attachSubmenuCloseTimer = setTimeout(() => {
+            attachSubmenuCloseTimer = 0;
+            closeAttachSubmenu();
+        }, 160);
+    };
+
     const closeAttachMenu = () => {
+        closeAttachSubmenu();
         attachMenuOpen = false;
         attachMenu?.classList.remove('is-open');
         attachBtn?.classList.remove('is-open');
@@ -1166,11 +1244,138 @@ export function createTgEnhancementsController(configStore) {
         if (!attachMenuOpen) return;
         const target = event.target;
         if (target instanceof Node) {
-            if (attachMenu?.contains(target) || attachBtn?.contains(target)) {
+            if (
+                attachMenu?.contains(target) ||
+                attachSubmenu?.contains(target) ||
+                attachBtn?.contains(target)
+            ) {
                 return;
             }
         }
         closeAttachMenu();
+    };
+
+    const renderScreenshotSubmenuItems = () => {
+        if (!attachSubmenu) return false;
+        const nativeItems = getNativeScreenshotMenuItems();
+        if (!nativeItems.length) return false;
+
+        const frag = document.createDocumentFragment();
+        let insertedDivider = false;
+
+        for (const item of nativeItems) {
+            if (item.isCheckbox && !insertedDivider && frag.childNodes.length > 0) {
+                const divider = document.createElement('div');
+                divider.className = 'qq-tg-attach-submenu__divider';
+                frag.append(divider);
+                insertedDivider = true;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'qq-tg-attach-submenu__row';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qq-tg-attach-submenu__item';
+            btn.setAttribute('role', item.isCheckbox ? 'menuitemcheckbox' : 'menuitem');
+            if (item.isCheckbox) {
+                btn.setAttribute('aria-checked', item.checked ? 'true' : 'false');
+                const checkBox = document.createElement('span');
+                checkBox.className = item.checked
+                    ? 'qq-tg-attach-submenu__check is-checked'
+                    : 'qq-tg-attach-submenu__check';
+                checkBox.innerHTML = item.checked ? ATTACH_MENU_ICONS.check : '';
+                btn.append(checkBox);
+            }
+
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'qq-tg-attach-submenu__label';
+            labelSpan.textContent = item.label;
+            btn.append(labelSpan);
+
+            if (item.desc) {
+                const descSpan = document.createElement('span');
+                descSpan.className = 'qq-tg-attach-submenu__desc';
+                descSpan.textContent = item.desc;
+                btn.append(descSpan);
+            }
+
+            btn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                if (item.isCheckbox) {
+                    item.el.click();
+                    requestAnimationFrame(() => {
+                        if (!disposed && attachSubmenuOpen) {
+                            renderScreenshotSubmenuItems();
+                        }
+                    });
+                } else {
+                    closeAttachMenu();
+                    item.el.click();
+                }
+            });
+
+            row.append(btn);
+
+            if (item.sideActionEl) {
+                const sideBtn = document.createElement('button');
+                sideBtn.type = 'button';
+                sideBtn.className = 'qq-tg-attach-submenu__side-btn';
+                sideBtn.title = item.sideTip;
+                sideBtn.setAttribute('aria-label', item.sideTip);
+                sideBtn.innerHTML = ATTACH_MENU_ICONS.gear;
+                sideBtn.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    closeAttachMenu();
+                    item.sideActionEl.click();
+                });
+                row.append(sideBtn);
+            }
+
+            frag.append(row);
+        }
+
+        attachSubmenu.replaceChildren(frag);
+        return true;
+    };
+
+    const ensureAttachSubmenuDom = () => {
+        if (attachSubmenu && attachSubmenu.isConnected) return;
+        attachSubmenu = document.createElement('div');
+        attachSubmenu.className = 'qq-tg-attach-submenu';
+        attachSubmenu.setAttribute('role', 'menu');
+        attachSubmenu.setAttribute('aria-label', '截图与录屏选项');
+        attachSubmenu.addEventListener('mouseenter', cancelAttachSubmenuClose);
+        attachSubmenu.addEventListener('mouseleave', scheduleCloseAttachSubmenu);
+        document.body.append(attachSubmenu);
+    };
+
+    const openAttachSubmenu = () => {
+        if (!attachMenu || !attachShotRow) return;
+        cancelAttachSubmenuClose();
+        ensureAttachSubmenuDom();
+        if (!renderScreenshotSubmenuItems() || !attachSubmenu) {
+            closeAttachSubmenu();
+            return;
+        }
+
+        attachSubmenu.classList.add('is-open');
+        attachShotRow.classList.add('is-submenu-open');
+        attachSubmenuOpen = true;
+
+        const menuRect = attachMenu.getBoundingClientRect();
+        const subRect = attachSubmenu.getBoundingClientRect();
+        const gap = 4;
+        let left = Math.round(menuRect.right + gap);
+        if (left + subRect.width > window.innerWidth - 8) {
+            left = Math.max(8, Math.round(menuRect.left - subRect.width - gap));
+        }
+        const preferredBottom = Math.round(window.innerHeight - menuRect.bottom);
+        const maxBottom = Math.max(8, window.innerHeight - subRect.height - 8);
+        const bottom = Math.min(Math.max(8, preferredBottom), maxBottom);
+
+        attachSubmenu.style.left = `${left}px`;
+        attachSubmenu.style.bottom = `${bottom}px`;
     };
 
     const ensureAttachMenuDom = () => {
@@ -1179,14 +1384,62 @@ export function createTgEnhancementsController(configStore) {
         attachMenu.className = 'qq-tg-attach-menu';
         attachMenu.setAttribute('role', 'menu');
         attachMenu.setAttribute('aria-label', '发送附件菜单');
+        attachShotRow = null;
 
         const items = [
             { icon: ATTACH_MENU_ICONS.media, label: '图片或视频', keyword: '图片' },
             { icon: ATTACH_MENU_ICONS.doc, label: '文档', keyword: '文件' },
-            { icon: ATTACH_MENU_ICONS.shot, label: '截图', keyword: '截图' },
+            { icon: ATTACH_MENU_ICONS.shot, label: '截图', keyword: '截图', hasSubmenu: true },
         ];
 
         for (const item of items) {
+            if (item.hasSubmenu) {
+                const row = document.createElement('div');
+                row.className = 'qq-tg-attach-menu__row qq-tg-attach-menu__row--submenu';
+
+                const mainBtn = document.createElement('button');
+                mainBtn.type = 'button';
+                mainBtn.className = 'qq-tg-attach-menu__item qq-tg-attach-menu__item--split-main';
+                mainBtn.setAttribute('role', 'menuitem');
+
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'qq-tg-attach-menu__icon';
+                iconSpan.innerHTML = item.icon;
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = item.label;
+
+                mainBtn.append(iconSpan, textSpan);
+                mainBtn.addEventListener('click', () => {
+                    closeAttachMenu();
+                    clickComposerBarIcon(item.keyword);
+                });
+
+                const arrowBtn = document.createElement('button');
+                arrowBtn.type = 'button';
+                arrowBtn.className = 'qq-tg-attach-menu__submenu-trigger';
+                arrowBtn.title = '展开截图原本菜单';
+                arrowBtn.setAttribute('aria-label', '展开截图菜单');
+                arrowBtn.setAttribute('aria-haspopup', 'menu');
+                arrowBtn.innerHTML = ATTACH_MENU_ICONS.chevron;
+                arrowBtn.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    if (attachSubmenuOpen) closeAttachSubmenu();
+                    else openAttachSubmenu();
+                });
+
+                row.addEventListener('mouseenter', () => {
+                    cancelAttachSubmenuClose();
+                    openAttachSubmenu();
+                });
+                row.addEventListener('mouseleave', scheduleCloseAttachSubmenu);
+
+                row.append(mainBtn, arrowBtn);
+                attachShotRow = row;
+                attachMenu.append(row);
+                continue;
+            }
+
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'qq-tg-attach-menu__item';
@@ -1200,6 +1453,7 @@ export function createTgEnhancementsController(configStore) {
             textSpan.textContent = item.label;
 
             btn.append(iconSpan, textSpan);
+            btn.addEventListener('mouseenter', closeAttachSubmenu);
             btn.addEventListener('click', () => {
                 closeAttachMenu();
                 clickComposerBarIcon(item.keyword);
@@ -1229,6 +1483,9 @@ export function createTgEnhancementsController(configStore) {
 
     const cleanupAttachProxy = () => {
         closeAttachMenu();
+        attachSubmenu?.remove();
+        attachSubmenu = null;
+        attachShotRow = null;
         attachMenu?.remove();
         attachMenu = null;
         if (outsideClickAttached) {

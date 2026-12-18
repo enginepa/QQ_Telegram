@@ -74,7 +74,37 @@ body .nav-manage-dialog.q-dialog-main .q-dialog-footer:has(button, .q-button) {
     border-top: 1px solid var(--tg-divider);
 }
 
-/* 转发选择器弹窗 (.selector-dialog) */
+/* 转发 / 分享选择器弹窗 (.selector-dialog) 与分享类弹层 */
+body .selector-dialog .selector,
+body .selector-dialog .selector .selector-layout__left-area,
+body .selector-dialog .selector .relation-list,
+body .selector-dialog .selector .relation-list__catalog,
+body .selector-dialog .selector .q-collapse-item__header,
+body .selector-dialog .selector .list-item {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+body .selector-dialog .selector > * + * {
+    border-left: 1px solid var(--tg-divider) !important;
+}
+
+body .selector-dialog .selector .list-item {
+    border-radius: 6px !important;
+    transition: background-color 0.12s ease;
+}
+
+body .selector-dialog .selector .list-item:hover,
+body .selector-dialog .selector .list-item--hover {
+    background-color: var(--tg-bg-hover) !important;
+}
+
+body .selector-dialog .selector .list-item:active {
+    background-color: var(--tg-bg-pressed) !important;
+}
+
 body .selector-dialog .selector .relation-list .q-collapse-item__header {
     border-radius: 6px !important;
     transition: background-color 0.12s ease;
@@ -82,6 +112,41 @@ body .selector-dialog .selector .relation-list .q-collapse-item__header {
 
 body .selector-dialog .selector .relation-list .q-collapse-item__header:hover {
     background-color: var(--tg-bg-hover) !important;
+}
+
+body .selector-dialog .selector .relation-list .q-collapse-item__header:active {
+    background-color: var(--tg-bg-pressed) !important;
+}
+
+body .selector-dialog .selector .selector-layout__right-area .forward-view .selector-editor,
+body .selector-dialog .selector .selector-layout__right-area .forward-view .selector-editor-focus,
+body .selector-dialog .selector .selector-layout__input .q-input .q-input__inner {
+    border-radius: var(--tg-control-radius) !important;
+    background-color: var(--tg-bg-input) !important;
+    color: var(--tg-text-primary) !important;
+}
+
+body .selector-dialog .selector .selector-layout__right-area .forward-view .selector-editor-focus {
+    border-color: var(--tg-accent) !important;
+}
+
+body .selector-dialog .selector .selector-layout__right-area .with-msgs .with-msgs__text {
+    color: var(--tg-text-secondary) !important;
+}
+
+body .friend-select-container .selector-dialog.q-dialog-main {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+body .share-dialog,
+body .flash-transfer-file-set-share-dialog,
+body .ai-assistant-share-dialog {
+    border-radius: 12px !important;
+    background-color: var(--tg-bg-panel) !important;
+    border: 1px solid var(--tg-border-strong) !important;
+    color: var(--tg-text-primary) !important;
 }
 
 body .selector-dialog .selector .selector-layout__friends_list::-webkit-scrollbar,

@@ -689,6 +689,154 @@ body .qq-tg-attach-menu__icon {
     color: var(--tg-icon-secondary);
 }
 
+body .qq-tg-attach-menu__row--submenu {
+    display: flex;
+    align-items: stretch;
+    transition: background-color 0.12s ease;
+}
+
+body .qq-tg-attach-menu__row--submenu:hover,
+body .qq-tg-attach-menu__row--submenu.is-submenu-open {
+    background-color: var(--tg-bg-hover);
+}
+
+body .qq-tg-attach-menu__item--split-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 8px;
+}
+
+body .qq-tg-attach-menu__item--split-main:hover {
+    background-color: transparent;
+}
+
+body .qq-tg-attach-menu__submenu-trigger {
+    width: 34px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--tg-icon-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+body .qq-tg-attach-menu__submenu-trigger:hover {
+    color: var(--tg-text-primary);
+    background-color: var(--tg-bg-pressed);
+}
+
+body .qq-tg-attach-submenu {
+    position: fixed;
+    z-index: 9996;
+    min-width: 224px;
+    padding: 6px 0;
+    border-radius: 10px;
+    background-color: var(--tg-bg-panel);
+    border: 1px solid var(--tg-border-strong);
+    box-shadow: var(--tg-shadow-menu);
+    display: none;
+    flex-direction: column;
+    user-select: none;
+}
+
+body .qq-tg-attach-submenu.is-open {
+    display: flex;
+}
+
+body .qq-tg-attach-submenu__divider {
+    height: 1px;
+    margin: 4px 12px;
+    background-color: var(--tg-divider);
+}
+
+body .qq-tg-attach-submenu__row {
+    display: flex;
+    align-items: center;
+    transition: background-color 0.12s ease;
+}
+
+body .qq-tg-attach-submenu__row:hover {
+    background-color: var(--tg-bg-hover);
+}
+
+body .qq-tg-attach-submenu__item {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    background: transparent;
+    color: var(--tg-text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+}
+
+body .qq-tg-attach-submenu__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body .qq-tg-attach-submenu__desc {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--tg-text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: 12px;
+}
+
+body .qq-tg-attach-submenu__check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--tg-icon-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #FFFFFF;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+body .qq-tg-attach-submenu__check.is-checked {
+    background-color: var(--tg-accent);
+    border-color: var(--tg-accent);
+}
+
+body .qq-tg-attach-submenu__side-btn {
+    width: 30px;
+    height: 30px;
+    margin-right: 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--tg-icon-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+body .qq-tg-attach-submenu__side-btn:hover {
+    background-color: var(--tg-bg-pressed);
+    color: var(--tg-text-primary);
+}
+
 html body .chat-input-area[data-qq-tg-attach-mounted="1"]:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input {
     grid-column: 2 / 3 !important;
     grid-row: 2 / 3 !important;

@@ -13,7 +13,7 @@
 ## 校验与部署
 - **语法与清单校验**：对 `src/**/*.js` 全量执行 `node --check`，并使用 Node UTF-8 解析 `clover.json`。
 - **CSS 合法性校验**：通过 QQNT CDP 调试端口（`http://127.0.0.1:9222`）执行 `CSSStyleSheet.replaceSync()` 验证全部模块 CSS 解析零异常、零空规则丢弃。
-- **本地部署**：同步纯净文件至 `D:\AppSuite\CloverLoader-Desktop-windows-x64\plugins\QQ_Telegram\`，禁止查杀或重启 `QQ.exe`。
+- **本地部署**：同步纯净文件至 `D:\AppSuite\CloverNT\Desktop\plugins\QQ_Telegram\`，禁止查杀或重启 `QQ.exe`。
 
 ## 前置依赖与双向联动（`ThemeCore`）
 - **直接依赖声明**：本插件在 `clover.json` 中显式声明 `"dependencies": { "ThemeCore": "1.0.0" }`，渲染进程通过 `globalThis.__cloverThemeCore` 消费 `registerTheme`、`createConfigStore`、`isExcludedRendererUrl`、`selectors.WINDOW_KIND_PRESETS` 及 `selectors.PLAIN_BUBBLE_EXCLUSIONS*`。
