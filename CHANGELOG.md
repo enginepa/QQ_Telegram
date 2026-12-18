@@ -2,6 +2,11 @@
 
 All notable changes to `QQ_Telegram` will be documented in this file.
 
+## [1.0.4] - 2026-12-19
+
+### Fixed
+- **恢复聊天顶栏全部功能图标**：移除去噪样式中对聊天顶栏 `.chat-header .bar-icon` 的隐藏规则，恢复群应用（含群文件、群相册、群精华）、文档、邀请加群、发起群聊、视频通话、屏幕共享与远程协助等原生顶栏功能入口。
+
 ## [1.0.3] - 2026-12-19
 
 ### Added
