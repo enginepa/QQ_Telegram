@@ -17,6 +17,11 @@ export function buildSettingsCss(config) {
     flex-direction: column;
     gap: 14px;
     padding-bottom: 16px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
 }
 
 .qq-tg-hero {

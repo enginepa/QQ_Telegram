@@ -4,7 +4,7 @@
   "format": "esm",
   "version": "0.2.1",
   "author": "Engine",
-  "description": "将桌面端 QQNT 改造为 Telegram Desktop (tdesktop) 极简高效风格，内置 Day / Night / Tinted 三套经典预设、高信息密度会话列表、柔和圆角气泡与可选 QQ 视觉去噪减法。",
+  "description": "适用于桌面端 QQNT 的 Telegram Desktop (tdesktop) 风格主题，内置 Day / Night / Tinted 预设、紧凑会话列表、圆角气泡与可选去噪项。",
   "entry": "src/main.js",
   "rendererEntry": "src/renderer.js",
   "dependencies": {

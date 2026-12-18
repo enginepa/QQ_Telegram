@@ -57,7 +57,7 @@ export function registerTelegramSettingsPage(configStore) {
         id: `${PLUGIN_ID}:settings`,
         plugin: PLUGIN_ID,
         title: 'Telegram 主题设置',
-        description: 'Telegram Desktop (tdesktop) 极简风格、Day / Night / Tinted 预设与 QQ 视觉去噪。',
+        description: 'Telegram Desktop (tdesktop) 风格主题，包含配色预设、界面布局与视觉去噪选项。',
         placement: 'panel',
         async render(container) {
             let disposed = false;
@@ -98,8 +98,8 @@ export function registerTelegramSettingsPage(configStore) {
                 const syncBanner = (stateCfg) => {
                     banner.className = `qq-tg-banner ${stateCfg.enabled ? 'qq-tg-banner--active' : 'qq-tg-banner--paused'}`;
                     banner.textContent = stateCfg.enabled
-                        ? 'Telegram 主题已激活：所有改动将实时同步到主窗口、独立聊天窗与频道，并支持无刷新热卸载。'
-                        : 'Telegram 主题已暂停：QQNT 已恢复原生外观，随时可一键重新启用。';
+                        ? '主题已启用，修改会实时同步到主窗口、独立聊天窗与频道。'
+                        : '主题已停用，当前显示原生 QQNT 外观。';
                 };
                 updateBannerFn = syncBanner;
                 syncBanner(cfg);
@@ -184,8 +184,8 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '顶栏瘦身（去存在感标题栏）',
-                            tip: '将 QQ 顶部通栏压缩至 28px 并隐藏多余品牌装饰（保留窗口拖拽与最小化/最大化/关闭按钮）',
+                            title: '紧凑顶栏',
+                            tip: '将窗口顶栏高度压缩至 28px 并隐藏多余装饰，保留拖拽与窗口控制按钮',
                             tail: toggle({
                                 checked: cfg.slimTopbar,
                                 onChange: (slimTopbar) =>
@@ -193,8 +193,8 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '单行 TG 紧凑输入栏',
-                            tip: '对齐 tdesktop historyComposeArea：将工具栏、输入框与发送按钮整合为同排单行（多行自适应展开至 224px）',
+                            title: '单行紧凑输入栏',
+                            tip: '将附件入口、输入框与发送按钮整合为单行，多行内容自动展开至 224px',
                             tail: toggle({
                                 checked: cfg.compactComposer,
                                 onChange: (compactComposer) =>
@@ -202,17 +202,17 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '宽屏消息阅读列居中 (920px)',
-                            tip: '宽屏窗口下将聊天消息列居中限制在 920px 内以提升阅读舒适度，窄屏自动铺满',
+                            title: '宽屏消息列居中 (920px)',
+                            tip: '宽屏下将消息区域居中并限制最大宽度为 920px，窄屏自动铺满',
                             tail: toggle({
                                 checked: cfg.centeredReadingColumn,
                                 onChange: (centeredReadingColumn) =>
-                                    void patchAndToast({ centeredReadingColumn }, '已更新消息阅读宽度'),
+                                    void patchAndToast({ centeredReadingColumn }, '已更新消息宽度'),
                             }),
                         }),
                         row({
-                            title: '隐藏己方消息右侧头像',
-                            tip: '贴近 Telegram 纯气泡对话流：隐藏右侧自己的头像并消除占位空隙，关闭可恢复显示',
+                            title: '隐藏己方右侧头像',
+                            tip: '隐藏自己发出消息右侧的头像并移除占位空隙',
                             tail: toggle({
                                 checked: cfg.hideSelfAvatar,
                                 onChange: (hideSelfAvatar) =>
@@ -220,8 +220,8 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '隐藏群聊右侧公告 / 成员栏',
-                            tip: '默认收起 QQ 右侧群公告与成员栏，让聊天画布像 Telegram 一样占满右侧空间',
+                            title: '默认隐藏群聊右侧面板',
+                            tip: '默认收起群公告与成员栏，可通过顶栏按钮随时展开',
                             tail: toggle({
                                 checked: cfg.hideGroupSidePanel,
                                 onChange: (hideGroupSidePanel) =>
@@ -229,8 +229,8 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '精简左侧文件夹导航轨',
-                            tip: '默认隐藏「空间 / 会员 / 编辑」仅保留核心入口（所有聊天 / 联系人 / 频道）；关闭可恢复全部，隐藏项仍可在 ☰ 抽屉打开',
+                            title: '精简左侧导航栏',
+                            tip: '隐藏空间、会员与编辑入口，仅保留聊天、联系人与频道（隐藏项仍可在 ☰ 抽屉打开）',
                             tail: toggle({
                                 checked: cfg.compactSidebarFolders,
                                 onChange: (compactSidebarFolders) =>
@@ -238,8 +238,8 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
-                            title: '强制覆盖 QQ 个性装扮气泡',
-                            tip: '默认开启以将 QQ 个性装扮纯文本气泡统一为 Telegram 风格；关闭可恢复原生装扮气泡',
+                            title: '覆盖 QQ 个性装扮气泡',
+                            tip: '将 QQ 个性装扮纯文本气泡统一为 Telegram 样式（默认关闭，保留原生装扮）',
                             tail: toggle({
                                 checked: cfg.overridePersonalizationBubble,
                                 onChange: (overridePersonalizationBubble) =>
@@ -252,11 +252,11 @@ export function registerTelegramSettingsPage(configStore) {
                 // 2. Telegram 交互增强
                 pageRoot.append(
                     group(
-                        'Telegram 交互增强',
+                        '交互增强',
                         [
                             row({
-                                title: '气泡内发送者昵称与右下角时间戳',
-                                tip: '通过 chat.onMessage 在气泡顶部内联彩色昵称、右下角显示 HH:MM 时间，复用与热卸载自动清理',
+                                title: '气泡内联昵称与时间戳',
+                                tip: '在纯文本气泡顶部显示彩色发送者昵称、右下角显示 HH:MM 时间',
                                 tail: toggle({
                                     checked: cfg.tgInlineBubbleMeta,
                                     onChange: (tgInlineBubbleMeta) =>
@@ -264,8 +264,8 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                             row({
-                                title: 'Telegram 左侧滑出主菜单抽屉',
-                                tip: '在左侧栏顶部挂载 ☰ 汉堡按钮，滑出带夜间模式即时开关的 TG 风格主菜单抽屉',
+                                title: '左侧滑出主菜单抽屉',
+                                tip: '在左侧栏顶部添加 ☰ 按钮，展开个人资料、常用功能入口与夜间模式开关',
                                 tail: toggle({
                                     checked: cfg.tgSideDrawer,
                                     onChange: (tgSideDrawer) =>
@@ -273,8 +273,8 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                             row({
-                                title: '双行聊天顶栏与右侧群栏一键切换',
-                                tip: '将群名与成员数拆为 TG 上下双行排版，并在顶栏右侧添加一键展开/收起群侧栏按钮',
+                                title: '双行群聊顶栏与群侧栏切换',
+                                tip: '将群名与成员数拆为双行显示，并在顶栏右侧添加群侧栏展开/收起按钮',
                                 tail: toggle({
                                     checked: cfg.tgHeaderEnhance,
                                     onChange: (tgHeaderEnhance) =>
@@ -282,8 +282,8 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                             row({
-                                title: '输入栏左置回形针与 TG 快捷键',
-                                tip: '将附件回形针代理至输入框最左侧，并支持 Ctrl+K 快速搜索、Esc 退出抽屉/搜索、Alt+] 切换群侧栏',
+                                title: '左置附件菜单与快捷键',
+                                tip: '在输入框左侧提供附件菜单（含原版截图子菜单），支持 Ctrl+K 搜索、Esc 关闭与 Alt+] 切换群侧栏',
                                 tail: toggle({
                                     checked: cfg.tgComposerAndShortcuts,
                                     onChange: (tgComposerAndShortcuts) =>
@@ -291,24 +291,24 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                         ],
-                        { note: '全部交互增强均采用非侵入挂载，禁用或热卸载时自动完整回收。' },
+                        { note: '关闭开关或热卸载插件时会自动清理全部挂载节点。' },
                     ),
                 );
 
-                // 2.5 纯装饰
+                // 2.5 装饰选项
                 pageRoot.append(
                     group(
-                        '纯装饰',
+                        '装饰选项',
                         [
                             row({
-                                title: '己方气泡勾号样式',
-                                tip: '纯视觉装饰（QQNT 普通私聊无对方已读回执），默认关闭以保留 QQ 感',
+                                title: '己方气泡勾号',
+                                tip: '仅作样式装饰，不代表对方已读状态（默认关闭）',
                                 tail: select({
                                     value: cfg.outgoingCheckmarkStyle || 'off',
                                     options: [
                                         { value: 'off', label: '关闭（仅显示时间）' },
-                                        { value: 'single', label: '单勾 ✓（已发送）' },
-                                        { value: 'double', label: '双勾 ✓✓（TG 视觉）' },
+                                        { value: 'single', label: '单勾 ✓' },
+                                        { value: 'double', label: '双勾 ✓✓' },
                                     ],
                                     onChange: (outgoingCheckmarkStyle) =>
                                         void patchAndToast({ outgoingCheckmarkStyle }, '已更新气泡勾号样式'),
@@ -318,14 +318,14 @@ export function registerTelegramSettingsPage(configStore) {
                     ),
                 );
 
-                // 3. QQ 视觉去噪减法
+                // 3. QQ 视觉去噪
                 pageRoot.append(
                     group(
-                        'QQ 视觉去噪减法',
+                        '界面去噪',
                         [
                             row({
                                 title: '隐藏头像挂件与群头衔 / 等级铭牌',
-                                tip: '移除聊天区与资料页中多余的头像挂件装饰、群头衔标签与等级图标',
+                                tip: '隐藏聊天区与资料页中的头像挂件、群头衔和等级图标',
                                 tail: toggle({
                                     checked: cfg.denoisePendantsAndTitles,
                                     onChange: (denoisePendantsAndTitles) =>
@@ -333,16 +333,16 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                             row({
-                                title: '弱化 / 隐藏 VIP 与超级会员彩色标识',
-                                tip: '隐藏昵称旁的 VIP / SVIP / 靓号 / 大会员徽章与彩色名干扰，回归克制阅读体验',
+                                title: '隐藏 VIP 与会员标识',
+                                tip: '隐藏昵称旁的 VIP / SVIP / 靓号 / 大会员图标与彩色昵称样式',
                                 tail: toggle({
                                     checked: cfg.denoiseVipBadges,
                                     onChange: (denoiseVipBadges) => void patchAndToast({ denoiseVipBadges }),
                                 }),
                             }),
                             row({
-                                title: '压平冗余卡片边框、阴影与推广入口',
-                                tip: '弱化过重卡片装饰、气泡特效干扰以及侧栏/顶栏无关推广角标与小组件',
+                                title: '精简卡片阴影与推广角标',
+                                tip: '减弱卡片重阴影，隐藏侧栏和顶栏的推广角标及无关小组件',
                                 tail: toggle({
                                     checked: cfg.denoiseCardsAndPromos,
                                     onChange: (denoiseCardsAndPromos) =>
@@ -350,7 +350,7 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                         ],
-                        { note: '三项去噪默认开启，可按需单独还原某类 QQ 原生视觉元素。' },
+                        { note: '以上选项默认开启，可按需单独关闭以恢复原生元素。' },
                     ),
                 );
 
