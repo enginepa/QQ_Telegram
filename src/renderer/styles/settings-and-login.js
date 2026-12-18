@@ -153,6 +153,303 @@ export function buildSettingsCss(config) {
 .qq-tg-meta__link:hover {
     opacity: 0.82;
 }
+
+/* ==================== 实时聊天预览画布 ==================== */
+.qq-tg-preview {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--tg-divider, rgba(128, 128, 128, 0.22));
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 196px;
+    box-sizing: border-box;
+    isolation: isolate;
+}
+
+.qq-tg-preview__bg {
+    position: absolute;
+    inset: -20px;
+    z-index: 0;
+    pointer-events: none;
+    background-position: center center;
+}
+
+.qq-tg-preview__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.qq-tg-preview__date,
+.qq-tg-preview__row {
+    position: relative;
+    z-index: 1;
+}
+
+.qq-tg-preview__date {
+    align-self: center;
+    padding: 2px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.qq-tg-preview__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.qq-tg-preview__row--self {
+    justify-content: flex-end;
+}
+
+.qq-tg-preview__avatar {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.qq-tg-preview__bubble {
+    max-width: 78%;
+    padding: 7px 11px;
+    line-height: 1.42;
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(16, 35, 47, 0.12);
+}
+
+.qq-tg-preview__sender {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.qq-tg-preview__reply {
+    border-left: 2px solid currentColor;
+    padding: 2px 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.qq-tg-preview__reply-author {
+    font-weight: 600;
+}
+
+.qq-tg-preview__body {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.qq-tg-preview__meta {
+    font-size: 11px;
+    line-height: 14px;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+/* ==================== 强调色板与滑块控件 ==================== */
+.qq-tg-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.qq-tg-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.qq-tg-swatch:hover {
+    transform: scale(1.08);
+}
+
+.qq-tg-swatch.is-active {
+    border-color: var(--tg-text-primary, #FFFFFF);
+    box-shadow: 0 0 0 2px var(--tg-accent, #3390EC);
+}
+
+.qq-tg-color-input {
+    width: 30px;
+    height: 26px;
+    padding: 1px;
+    border-radius: 6px;
+    border: 1px solid var(--tg-border, rgba(128, 128, 128, 0.3));
+    background: transparent;
+    cursor: pointer;
+}
+
+.qq-tg-slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+}
+
+.qq-tg-slider {
+    width: 124px;
+    accent-color: var(--tg-accent, #3390EC);
+    cursor: pointer;
+}
+
+.qq-tg-slider-val {
+    min-width: 38px;
+    text-align: right;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.82;
+}
+
+.qq-tg-path-tip {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    opacity: 0.72;
+}
+
+/* ==================== 抽屉排序编辑器 ==================== */
+.qq-tg-drawer-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.qq-tg-drawer-editor__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--tg-bg-recess, rgba(128, 128, 128, 0.08));
+}
+
+.qq-tg-drawer-editor__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.qq-tg-drawer-editor__title {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.qq-tg-drawer-editor__note {
+    font-size: 11px;
+    opacity: 0.65;
+}
+
+.qq-tg-drawer-editor__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.qq-tg-icon-btn {
+    height: 26px;
+    min-width: 28px;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 1px solid var(--tg-border, rgba(128, 128, 128, 0.25));
+    background: var(--tg-bg-card, transparent);
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.qq-tg-icon-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* ==================== 原生设置快捷入口与 JSON 导入框 ==================== */
+.qq-tg-native-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+}
+
+.qq-tg-native-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--tg-divider, rgba(128, 128, 128, 0.2));
+    background: var(--tg-bg-recess, rgba(128, 128, 128, 0.08));
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.qq-tg-native-card:hover {
+    background: var(--tg-accent-soft, rgba(51, 144, 236, 0.12));
+    border-color: var(--tg-accent, #3390EC);
+}
+
+.qq-tg-native-card__title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.qq-tg-native-card__desc {
+    font-size: 11px;
+    opacity: 0.72;
+    line-height: 1.35;
+}
+
+.qq-tg-json-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.qq-tg-json-textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--tg-border, rgba(128, 128, 128, 0.25));
+    background: var(--tg-bg-input, rgba(128, 128, 128, 0.08));
+    color: inherit;
+    font-family: Consolas, 'Cascadia Mono', monospace;
+    font-size: 12px;
+    box-sizing: border-box;
+    resize: vertical;
+}
 `;
 
     if (!config.enabled || !config.settingsStyle) {

@@ -410,6 +410,33 @@ body .qq-tg-drawer__avatar img {
     display: block;
 }
 
+body .qq-tg-drawer__name-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+body .qq-tg-drawer__status-btn {
+    border: 1px solid var(--tg-divider);
+    background: var(--tg-bg-recess);
+    color: var(--tg-text-secondary);
+    font-size: 11px;
+    line-height: 18px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+body .qq-tg-drawer__status-btn:hover {
+    background: var(--tg-accent-soft);
+    color: var(--tg-accent);
+    border-color: var(--tg-accent);
+}
+
 body .qq-tg-drawer__name {
     font-size: 15px;
     font-weight: 600;

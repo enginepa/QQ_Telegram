@@ -25,6 +25,15 @@ import { buildTokensCss } from './renderer/styles/tokens.js';
 
 const logger = log(PLUGIN_ID);
 
+const WALLPAPER_STYLE_ID = 'qq-telegram-wallpaper-image';
+const NATIVE_CONFLICTING_SETTINGS = Object.freeze([
+    'super-palette',
+    'appearance',
+    'topbar-tools',
+    'personalized',
+    'transparency',
+]);
+
 function mountWithThemeCore(core) {
     if (core.isExcludedRendererUrl(globalThis.location?.href)) {
         return () => {};
@@ -36,14 +45,113 @@ function mountWithThemeCore(core) {
         defaults: DEFAULT_CONFIG,
         normalizeConfig,
     });
+
+    const wallpaperState = {
+        loadedPath: '',
+        dataUrl: '',
+        requestSeq: 0,
+        listeners: new Set(),
+    };
+
+    const removeWallpaperStyle = () => {
+        document.getElementById(WALLPAPER_STYLE_ID)?.remove();
+    };
+
+    const applyWallpaperDataStyle = (cfg) => {
+        if (!cfg.enabled || cfg.wallpaperMode !== 'image' || !wallpaperState.dataUrl) {
+            removeWallpaperStyle();
+            return;
+        }
+        const safeUrl = wallpaperState.dataUrl.replace(/"/g, '%22');
+        const isTile = cfg.wallpaperTile === true;
+        const blurPx = Number.isFinite(Number(cfg.wallpaperBlur))
+            ? Math.max(0, Math.min(20, Number(cfg.wallpaperBlur)))
+            : 0;
+        const darkenPct = Number.isFinite(Number(cfg.wallpaperNightDarken))
+            ? Math.max(0, Math.min(80, Number(cfg.wallpaperNightDarken)))
+            : 35;
+        const darkenAlpha = (darkenPct / 100).toFixed(2);
+        const isAlwaysDark = cfg.themePreset === 'night' || cfg.themePreset === 'tinted';
+        const isAlwaysLight = cfg.themePreset === 'day';
+
+        const css = `
+html body,
+html body[q-theme],
+html body.q-theme-tokens-light,
+html body.q-theme-tokens-dark {
+    --tg-wallpaper-image: url("${safeUrl}");
+    --tg-wallpaper-size: ${isTile ? 'auto' : 'cover'};
+    --tg-wallpaper-repeat: ${isTile ? 'repeat' : 'no-repeat'};
+    --tg-wallpaper-position: center center;
+    --tg-wallpaper-blur: ${blurPx}px;
+    --tg-wallpaper-darken: ${isAlwaysDark ? darkenAlpha : '0'};
+}
+${!isAlwaysDark && !isAlwaysLight ? `
+html body[q-theme="dark"],
+html body.q-theme-tokens-dark {
+    --tg-wallpaper-darken: ${darkenAlpha};
+}
+` : ''}`;
+
+        let styleEl = document.getElementById(WALLPAPER_STYLE_ID);
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = WALLPAPER_STYLE_ID;
+            document.head.append(styleEl);
+        }
+        if (styleEl.textContent !== css) {
+            styleEl.textContent = css;
+        }
+    };
+
+    const syncWallpaperImage = async (cfg) => {
+        const nextPath = cfg.wallpaperMode === 'image' ? String(cfg.wallpaperImagePath || '').trim() : '';
+        if (!nextPath) {
+            wallpaperState.loadedPath = '';
+            wallpaperState.dataUrl = '';
+            applyWallpaperDataStyle(cfg);
+            wallpaperState.listeners.forEach((fn) => fn(''));
+            return;
+        }
+        if (nextPath === wallpaperState.loadedPath && wallpaperState.dataUrl) {
+            applyWallpaperDataStyle(cfg);
+            return;
+        }
+        if (typeof core.readLocalImage !== 'function') {
+            return;
+        }
+        const seq = ++wallpaperState.requestSeq;
+        try {
+            const res = await core.readLocalImage(nextPath);
+            if (seq !== wallpaperState.requestSeq) return;
+            if (res?.ok && res.dataUrl) {
+                wallpaperState.loadedPath = nextPath;
+                wallpaperState.dataUrl = res.dataUrl;
+                applyWallpaperDataStyle(configStore.get());
+                wallpaperState.listeners.forEach((fn) => fn(res.dataUrl));
+            } else {
+                wallpaperState.loadedPath = '';
+                wallpaperState.dataUrl = '';
+                removeWallpaperStyle();
+                wallpaperState.listeners.forEach((fn) => fn(''));
+            }
+        } catch (err) {
+            logger.warn('Failed to load local wallpaper image', err);
+        }
+    };
+
     const tgEnhancements = createTgEnhancementsController(configStore);
-    const unregisterSettings = registerTelegramSettingsPage(configStore);
+    const unregisterSettings = registerTelegramSettingsPage(configStore, core, wallpaperState);
     const { WINDOW_KIND_PRESETS } = core.selectors;
 
     const unregisterTheme = core.registerTheme(PLUGIN_ID, {
         configStore,
+        hideNativeSettings: (cfg) =>
+            cfg.enabled && cfg.hideNativeConflictingSettings !== false
+                ? [...NATIVE_CONFLICTING_SETTINGS]
+                : [],
         styles: [
-            { id: 'qq-telegram-tokens', kinds: WINDOW_KIND_PRESETS.ALL, build: buildTokensCss },
+            { id: 'qq-telegram-tokens', kinds: WINDOW_KIND_PRESETS.ALL, build: (cfg) => buildTokensCss(cfg, wallpaperState) },
             { id: 'qq-telegram-controls', kinds: WINDOW_KIND_PRESETS.ALL, build: buildControlsCss },
             { id: 'qq-telegram-main-shell', kinds: WINDOW_KIND_PRESETS.MAIN_SHELL, build: buildMainShellCss },
             { id: 'qq-telegram-chat', kinds: WINDOW_KIND_PRESETS.CHAT, build: buildChatCss },
@@ -56,6 +164,8 @@ function mountWithThemeCore(core) {
         ],
         guildCss: (cfg) => buildGuildCss(cfg),
         onApply: (cfg, runtimeCtx) => {
+            void syncWallpaperImage(cfg);
+            applyWallpaperDataStyle(cfg);
             tgEnhancements.update(cfg, runtimeCtx.windowKind);
         },
         onRouteChange: (_nextInfo, { windowKind, config }) => {
@@ -63,6 +173,9 @@ function mountWithThemeCore(core) {
             tgEnhancements.onRouteChange();
         },
         onDispose: () => {
+            wallpaperState.requestSeq += 1;
+            wallpaperState.listeners.clear();
+            removeWallpaperStyle();
             tgEnhancements.dispose();
         },
     });
@@ -70,6 +183,7 @@ function mountWithThemeCore(core) {
     return () => {
         unregisterSettings();
         unregisterTheme();
+        removeWallpaperStyle();
         configStore.dispose();
         logger.info('QQ_Telegram renderer unloaded cleanly');
     };

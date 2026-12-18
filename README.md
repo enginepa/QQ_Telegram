@@ -1,59 +1,33 @@
 # QQ_Telegram
 
-适用于桌面端 QQNT 的 **Telegram Desktop (tdesktop)** 风格 CloverNT 主题插件，基于前置底座 **[ThemeCore](https://github.com/enginepa/ThemeCore)** 运行，采用原生 ESM 架构，支持多窗口配置同步、频道 `<webview>` 样式注入与无刷新热卸载。
+适用于桌面端 QQNT 的 **Telegram Desktop (tdesktop)** 风格 CloverNT 主题插件，基于前置底座 **[ThemeCore](https://github.com/enginepa/ThemeCore)** 运行，采用原生 ESM 架构，支持独立设置页、多窗口配置同步、频道 `<webview>` 样式注入与无刷新热卸载。
 
-> **前置依赖**：请先安装并启用 [`ThemeCore`](https://github.com/enginepa/ThemeCore)（`>= 1.0.0`）。
+> **前置依赖**：请先安装并启用 [`ThemeCore`](https://github.com/enginepa/ThemeCore)（`>= 1.1.0`）。
 
 ## 主要特性
 
-- **三套官方配色预设**：
-  - `Day`：纯白列表 + `#E6EBEF` 聊天背景 + `#EFFDDE` 己方气泡 + `#419FD9` 选中高亮。
-  - `Night`：`#17212B` 面板 + `#0E1621` 聊天背景 + `#2B5278` 己方气泡 + `#182533` 对方气泡。
-  - `Tinted`：深蓝灰面板（`#1C2733` / `#141D26` / `#2E5880`）。
-  - 默认 `Auto` 模式跟随 QQ 亮暗主题自动切换 `Day` / `Night`。
-- **界面布局与样式**：
-  - 28px 紧凑顶栏（保留拖拽与窗口控制按钮）、72px 左侧导航栏与 54px 等高左右顶栏；
-  - 紧凑 / 舒适两档会话列表密度、单行自适应输入栏（多选模式下自动隐藏）、连续消息分组圆角与气泡尾角；
-  - 转发/分享选择器、群二维码弹窗与文件/AI 分享弹窗统一适配 Telegram 面板样式；
-  - 支持外部群分组插件通过 `data-clover-folders-active="1"`、`[data-clover-folder-item="1"]` 与 `clover:folders:*` 事件联动。
-- **交互增强（支持独立开关）**：
-  - **气泡内联昵称与时间**（`tgInlineBubbleMeta`）：在对方纯文本气泡内联彩色昵称并在右下角显示 `HH:MM` 时间；
-  - **左侧滑出主菜单抽屉**（`tgSideDrawer`）：展示头像、昵称与可编辑签名，提供常用功能入口与夜间模式开关；
-  - **双行群聊顶栏与群侧栏切换**（`tgHeaderEnhance`）：群名与成员数双行排布，顶栏右侧提供群侧栏展开/收起按钮；
-  - **左置附件菜单与快捷键**（`tgComposerAndShortcuts`）：输入框左侧提供附件菜单（图片或视频 / 文档 / 截图），其中「截图」支持主按钮直接截图及右侧展开原版 QQNT 截图子菜单（截图、录屏、长截图、屏幕识图、翻译、隐藏当前窗口、自动保存与更改存储路径）；支持 `Ctrl+K` 搜索、`Esc` 关闭与 `Alt+]` 切换群侧栏。
-- **可选界面去噪**：支持分别隐藏头像挂件/群头衔/等级图标、VIP 标识以及冗余卡片阴影与推广角标。
-
-## 目录结构
-
-```text
-QQ_Telegram/
-├─ clover.json                    # 插件清单（依赖 ThemeCore）
-├─ src/
-│  ├─ main.js                     # 主进程入口：配置持久化与 Bridge RPC
-│  ├─ renderer.js                 # 渲染进程入口：向 ThemeCore 注册主题与热卸载
-│  ├─ shared/
-│  │  └─ defaults.js              # 默认配置、枚举与参数校验
-│  └─ renderer/
-│     ├─ tg-enhancements.js       # 交互增强（气泡元信息/抽屉/顶栏/附件与截图子菜单/快捷键）
-│     ├─ settings-page.js         # CloverNT 设置页
-│     └─ styles/
-│        ├─ tokens.js             # Day / Night / Tinted 语义变量
-│        ├─ controls.js           # 通用控件与滚动条
-│        ├─ main-shell.js         # 窗口壳层、导航栏与会话列表
-│        ├─ chat.js               # 聊天顶栏、气泡、输入栏与抽屉
-│        ├─ profile-and-contacts.js # 资料卡、群管理、群二维码弹窗与联系人页
-│        ├─ media-and-dialogs.js  # 转发/分享选择器、聊天记录、媒体查看器与弹窗
-│        ├─ settings-and-login.js # 设置页、CloverNT 面板与登录页
-│        ├─ tg-enhancements-css.js # 交互增强配套样式
-│        ├─ guild.js              # 腾讯频道 webview 样式
-│        └─ denoise.js            # 界面去噪模块
-├─ CHANGELOG.md
-├─ LICENSE
-└─ README.md
-```
+- **独立设置页与实时聊天预览**：
+  - 通过 CloverNT `placement: 'sidebar'` 在 QQ 设置左侧一级导航注册独立「Telegram 主题」页面；
+  - 顶部内置实时预览画布，即时反馈预设、强调色、壁纸模糊/压暗、圆角、字号与单层时间胶囊效果；
+  - 支持配置 JSON 导出与导入。
+- **完整 tdesktop 聊天外观定制**：
+  - **配色预设**：`Auto`（跟随 QQ 亮暗）、`Day`、`Night` 与 `Tinted`；
+  - **强调色**：8 套预设色板 + 自定义 HEX 取色器；
+  - **聊天壁纸**：纯色（支持自定义底色）、5 套柔和渐变、Telegram 几何淡纹、本地图片壁纸（支持平铺、0–20px 背景模糊与 0–80% 夜间压暗）；
+  - **排版与气泡**：气泡圆角（0–18px）、消息字号（12–20px）、头像形状与己方气泡勾号装饰。
+- **界面布局与经典模式适配**：
+  - 28px 紧凑顶栏，经典模式自动消除双倍额头并保留可拖拽顶栏与窗口控制按钮；
+  - 72px 左侧导航栏（兼容 `data-ct-sidebar-entry="1"` 与 `data-clover-folder-item="1"`）、54px 等高左右顶栏与单行自适应输入栏；
+  - 单层时间轴胶囊、连续消息分组圆角与气泡尾角，转发/分享选择器与群二维码弹窗统一适配。
+- **侧滑主菜单 (`☰`) 与交互增强**：
+  - 支持在设置页自定义 `☰` 抽屉菜单项排序与显隐；抽屉顶部支持打开个人资料卡、切换在线状态与行内编辑签名；
+  - 气泡内联昵称与时间戳、双行群聊顶栏、群侧栏切换、左置附件菜单（含原版截图子菜单）与快捷键（`Ctrl+K`、`Esc`、`Alt+]`）。
+- **原生设置整合与冲突屏蔽**：
+  - 默认通过 `ThemeCore` 声明式隐藏冲突原生设置项（超级调色盘、外观设置、顶栏工具、个性化、透明效果），停用或卸载时自动恢复；
+  - 内置实用原生设置直达入口（界面模式、聊天行为、字体大小、文件、截图和录屏、主面板、快捷键、消息通知、存储管理）。
 
 ## 安装方式
 
-1. 安装并启用前置插件 **[ThemeCore](https://github.com/enginepa/ThemeCore)**。
+1. 安装并启用前置插件 **[ThemeCore](https://github.com/enginepa/ThemeCore)**（`>= 1.1.0`）。
 2. 从 GitHub Releases 下载最新 `QQ_Telegram-v*.zip`，解压得到 `QQ_Telegram` 文件夹并放入 `<CloverNT 安装目录>\plugins\QQ_Telegram\`。
 3. 在 QQ 设置 → **CloverNT** → **插件管理** 中扫描或热重载即可生效。

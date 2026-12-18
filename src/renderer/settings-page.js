@@ -4,7 +4,29 @@
  */
 
 import { ui } from 'clover:renderer';
-import { PLUGIN_ID, PLUGIN_META } from '../shared/defaults.js';
+import {
+    ACCENT_PRESETS,
+    DEFAULT_DRAWER_ORDER,
+    DRAWER_ITEM_DEFS,
+    PLUGIN_ID,
+    PLUGIN_META,
+    WALLPAPER_GRADIENTS,
+    sanitizeConfigPatch,
+} from '../shared/defaults.js';
+
+const DRAWER_DEF_MAP = new Map(DRAWER_ITEM_DEFS.map((item) => [item.id, item]));
+
+const NATIVE_SETTING_SHORTCUTS = Object.freeze([
+    { nav: '通用', section: '界面模式', title: '界面模式', desc: '切换效率模式（双栏）与经典模式（单栏）' },
+    { nav: '通用', section: '聊天', title: '聊天行为', desc: '发送快捷键、双击打开独立窗口、表情推荐与“/”指令' },
+    { nav: '通用', section: '字体大小', title: '系统字体大小', desc: '调整 QQ 全局界面缩放（小 / 标准 / 大）' },
+    { nav: '通用', section: '文件', title: '文件与查看器', desc: '闪传悬浮窗、内置本地/在线文档查看器' },
+    { nav: '通用', section: '截图和录屏', title: '截图和录屏', desc: '自动保存截图/录屏与更改本地存储路径' },
+    { nav: '通用', section: '主面板', title: '主面板与托盘', desc: '贴边自动隐藏、任务栏图标与关闭窗口行为' },
+    { nav: '快捷键', section: '', title: '全局快捷键', desc: '提取消息、截图、录屏与快速搜索热键' },
+    { nav: '消息通知', section: '', title: '消息通知', desc: '新消息提醒、提示音与托盘闪动' },
+    { nav: '存储管理', section: '', title: '存储管理', desc: '聊天记录存储目录与缓存清理' },
+]);
 
 function createTgButton(text, variant, onClick) {
     const btn = document.createElement('button');
@@ -46,23 +68,270 @@ function createPaperPlaneBadge() {
     return badge;
 }
 
+function createSliderControl({ min, max, step = 1, value, unit = '', onInput, onCommit }) {
+    const wrap = document.createElement('div');
+    wrap.className = 'qq-tg-slider-wrap';
+
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.className = 'qq-tg-slider';
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    input.value = String(value);
+
+    const valLabel = document.createElement('span');
+    valLabel.className = 'qq-tg-slider-val';
+    valLabel.textContent = `${value}${unit}`;
+
+    input.addEventListener('input', () => {
+        const num = Number(input.value);
+        valLabel.textContent = `${num}${unit}`;
+        onInput?.(num);
+    });
+    input.addEventListener('change', () => {
+        onCommit?.(Number(input.value));
+    });
+
+    wrap.append(input, valLabel);
+    return { wrap, input, valLabel };
+}
+
+function jumpToNativeSetting(navText, sectionTitle) {
+    const navItems = Array.from(document.querySelectorAll('.setting-tab .nav-bar .nav-item'));
+    const targetNav = navItems.find((el) => {
+        const name = (el.querySelector('.name')?.textContent || el.textContent || '').trim();
+        return name === navText;
+    });
+    if (!(targetNav instanceof HTMLElement)) {
+        ui.toast(`未找到原生设置项「${navText}」`, 'error');
+        return;
+    }
+    targetNav.click();
+    if (!sectionTitle) return;
+
+    let tries = 0;
+    const scrollToSection = () => {
+        const titles = Array.from(document.querySelectorAll('.setting-main .setting-item-title'));
+        const hit = titles.find((el) => (el.textContent || '').trim() === sectionTitle);
+        if (hit instanceof HTMLElement) {
+            hit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        tries += 1;
+        if (tries < 20) {
+            requestAnimationFrame(scrollToSection);
+        }
+    };
+    requestAnimationFrame(scrollToSection);
+}
+
+function resolvePreviewPalette(cfg, wallpaperDataUrl) {
+    const isDark =
+        cfg.themePreset === 'night' ||
+        cfg.themePreset === 'tinted' ||
+        (cfg.themePreset === 'auto' &&
+            (document.documentElement?.getAttribute('data-ct-theme') === 'dark' ||
+                document.body?.getAttribute('q-theme') === 'dark'));
+    const isTinted = cfg.themePreset === 'tinted';
+    const accent = cfg.accentColor && cfg.accentColor !== 'default' ? cfg.accentColor : isDark ? '#5EB5F7' : '#3390EC';
+    const mode = cfg.wallpaperMode || (cfg.chatBackground === 'pattern' ? 'pattern' : 'solid');
+
+    let bgColor = isTinted ? '#141D26' : isDark ? '#0E1621' : '#E6EBEF';
+    if (cfg.wallpaperColor && (mode === 'solid' || mode === 'pattern')) {
+        bgColor = cfg.wallpaperColor;
+    }
+
+    let bgImage = 'none';
+    let bgSize = 'auto';
+    let bgRepeat = 'repeat';
+    let blurPx = 0;
+    let darkenAlpha = 0;
+
+    if (mode === 'image' && wallpaperDataUrl) {
+        bgImage = `url("${wallpaperDataUrl.replace(/"/g, '%22')}")`;
+        bgSize = cfg.wallpaperTile ? 'auto' : 'cover';
+        bgRepeat = cfg.wallpaperTile ? 'repeat' : 'no-repeat';
+        blurPx = Number(cfg.wallpaperBlur) || 0;
+        darkenAlpha = isDark ? (Number(cfg.wallpaperNightDarken) || 0) / 100 : 0;
+    } else if (mode === 'gradient') {
+        const grad = WALLPAPER_GRADIENTS[cfg.wallpaperGradient] || WALLPAPER_GRADIENTS.ocean;
+        bgImage = isDark ? grad.night : grad.day;
+        bgSize = 'cover';
+        bgRepeat = 'no-repeat';
+    } else if (mode === 'pattern') {
+        bgImage = isDark
+            ? 'radial-gradient(rgba(138,164,189,0.16) 1.5px, transparent 1.5px)'
+            : 'radial-gradient(rgba(112,133,153,0.18) 1.5px, transparent 1.5px)';
+        bgSize = '18px 18px';
+        bgRepeat = 'repeat';
+    }
+
+    return {
+        isDark,
+        accent,
+        bgColor,
+        bgImage,
+        bgSize,
+        bgRepeat,
+        blurPx,
+        darkenAlpha,
+        otherBg: isTinted ? '#1E2C3A' : isDark ? '#182533' : '#FFFFFF',
+        otherText: isDark ? '#F5F5F5' : '#141B22',
+        otherMeta: isDark ? '#708499' : '#999999',
+        selfBg:
+            cfg.accentColor && cfg.accentColor !== 'default'
+                ? isDark
+                    ? `color-mix(in srgb, ${accent} 44%, #0E1621)`
+                    : `color-mix(in srgb, ${accent} 16%, #FFFFFF)`
+                : isTinted
+                  ? '#2E567B'
+                  : isDark
+                    ? '#2B5278'
+                    : '#EFFDDE',
+        selfText: isDark ? '#F5F5F5' : '#141B22',
+        selfMeta: isDark ? '#98B7D4' : '#5FAE5B',
+        pillBg: isDark ? 'rgba(28, 41, 56, 0.78)' : 'rgba(114, 134, 152, 0.42)',
+        radius: Number.isFinite(Number(cfg.bubbleCornerRadius)) ? Number(cfg.bubbleCornerRadius) : 13,
+        fontSize: Number.isFinite(Number(cfg.messageFontSize)) ? Number(cfg.messageFontSize) : 14,
+        avatarRadius: cfg.avatarShape === 'rounded' ? '8px' : '50%',
+    };
+}
+
+function createPreviewCanvas(initialCfg, wallpaperState) {
+    const root = document.createElement('div');
+    root.className = 'qq-tg-preview';
+
+    const bgEl = document.createElement('div');
+    bgEl.className = 'qq-tg-preview__bg';
+
+    const scrimEl = document.createElement('div');
+    scrimEl.className = 'qq-tg-preview__scrim';
+
+    const dateEl = document.createElement('div');
+    dateEl.className = 'qq-tg-preview__date';
+    dateEl.textContent = '今天';
+
+    const incomingRow = document.createElement('div');
+    incomingRow.className = 'qq-tg-preview__row';
+
+    const avatarEl = document.createElement('div');
+    avatarEl.className = 'qq-tg-preview__avatar';
+    avatarEl.textContent = 'T';
+
+    const incomingBubble = document.createElement('div');
+    incomingBubble.className = 'qq-tg-preview__bubble';
+
+    const senderEl = document.createElement('div');
+    senderEl.className = 'qq-tg-preview__sender';
+    senderEl.textContent = 'Telegram Desktop';
+
+    const incomingBody = document.createElement('div');
+    incomingBody.className = 'qq-tg-preview__body';
+    const incomingText = document.createElement('span');
+    incomingText.textContent = '单层时间胶囊、壁纸模糊与圆角字号均支持实时预览。';
+    const incomingMeta = document.createElement('span');
+    incomingMeta.className = 'qq-tg-preview__meta';
+    incomingMeta.textContent = '09:41';
+    incomingBody.append(incomingText, incomingMeta);
+    incomingBubble.append(senderEl, incomingBody);
+    incomingRow.append(avatarEl, incomingBubble);
+
+    const outgoingRow = document.createElement('div');
+    outgoingRow.className = 'qq-tg-preview__row qq-tg-preview__row--self';
+
+    const outgoingBubble = document.createElement('div');
+    outgoingBubble.className = 'qq-tg-preview__bubble';
+
+    const replyBox = document.createElement('div');
+    replyBox.className = 'qq-tg-preview__reply';
+    const replyAuthor = document.createElement('div');
+    replyAuthor.className = 'qq-tg-preview__reply-author';
+    replyAuthor.textContent = 'Telegram Desktop';
+    const replySnippet = document.createElement('div');
+    replySnippet.textContent = '单层时间胶囊、壁纸模糊与圆角字号均支持实时预览。';
+    replyBox.append(replyAuthor, replySnippet);
+
+    const outgoingBody = document.createElement('div');
+    outgoingBody.className = 'qq-tg-preview__body';
+    const outgoingText = document.createElement('span');
+    outgoingText.textContent = '收到，强调色与主题配置已同步生效。';
+    const outgoingMeta = document.createElement('span');
+    outgoingMeta.className = 'qq-tg-preview__meta';
+    outgoingBody.append(outgoingText, outgoingMeta);
+    outgoingBubble.append(replyBox, outgoingBody);
+    outgoingRow.append(outgoingBubble);
+
+    root.append(bgEl, scrimEl, dateEl, incomingRow, outgoingRow);
+
+    const sync = (cfg) => {
+        const p = resolvePreviewPalette(cfg, wallpaperState?.dataUrl || '');
+        const tail = Math.min(4, p.radius);
+
+        root.style.backgroundColor = p.bgColor;
+        bgEl.style.backgroundColor = p.bgColor;
+        bgEl.style.backgroundImage = p.bgImage;
+        bgEl.style.backgroundSize = p.bgSize;
+        bgEl.style.backgroundRepeat = p.bgRepeat;
+        bgEl.style.filter = p.blurPx > 0 ? `blur(${p.blurPx}px)` : 'none';
+        scrimEl.style.backgroundColor = p.darkenAlpha > 0 ? `rgba(8, 13, 20, ${p.darkenAlpha})` : 'transparent';
+
+        dateEl.style.backgroundColor = p.pillBg;
+        dateEl.style.color = '#FFFFFF';
+
+        avatarEl.style.backgroundColor = p.accent;
+        avatarEl.style.borderRadius = p.avatarRadius;
+
+        incomingBubble.style.backgroundColor = p.otherBg;
+        incomingBubble.style.color = p.otherText;
+        incomingBubble.style.fontSize = `${p.fontSize}px`;
+        incomingBubble.style.borderRadius = `${p.radius}px ${p.radius}px ${p.radius}px ${tail}px`;
+        senderEl.style.color = p.accent;
+        incomingMeta.style.color = p.otherMeta;
+
+        outgoingBubble.style.backgroundColor = p.selfBg;
+        outgoingBubble.style.color = p.selfText;
+        outgoingBubble.style.fontSize = `${p.fontSize}px`;
+        outgoingBubble.style.borderRadius = `${p.radius}px ${p.radius}px ${tail}px ${p.radius}px`;
+        replyBox.style.color = p.accent;
+        replyBox.style.backgroundColor = p.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+        replySnippet.style.color = p.selfText;
+        replySnippet.style.opacity = '0.82';
+
+        outgoingMeta.style.color = p.selfMeta;
+        const checkMark =
+            cfg.outgoingCheckmarkStyle === 'double'
+                ? ' ✓✓'
+                : cfg.outgoingCheckmarkStyle === 'single'
+                  ? ' ✓'
+                  : '';
+        outgoingMeta.textContent = `09:42${checkMark}`;
+    };
+
+    sync(initialCfg);
+    return { root, sync };
+}
+
 /**
- * 向 CloverNT 设置面板注册 QQ_Telegram 设置页。
+ * 向 QQ 设置左侧一级导航注册 QQ_Telegram 独立设置页。
  * @returns {() => void} 注销清理函数
  */
-export function registerTelegramSettingsPage(configStore) {
+export function registerTelegramSettingsPage(configStore, core, wallpaperState) {
     const { group, row, select, tag, toggle } = ui.components;
 
     return ui.registerSettingsPage({
         id: `${PLUGIN_ID}:settings`,
         plugin: PLUGIN_ID,
-        title: 'Telegram 主题设置',
-        description: 'Telegram Desktop (tdesktop) 风格主题，包含配色预设、界面布局与视觉去噪选项。',
-        placement: 'panel',
+        title: 'Telegram 主题',
+        description: 'Telegram Desktop (tdesktop) 风格主题、聊天壁纸、主菜单定制与原生设置入口。',
+        placement: 'sidebar',
+        order: 50,
         async render(container) {
             let disposed = false;
             let isLocalPatch = false;
             let updateBannerFn = null;
+            let updatePreviewFn = null;
+            let currentRenderCfg = null;
 
             const [initialCfg, meta] = await Promise.all([
                 configStore.load(),
@@ -71,12 +340,21 @@ export function registerTelegramSettingsPage(configStore) {
 
             if (disposed) return;
 
+            const onWallpaperLoaded = () => {
+                if (!disposed && currentRenderCfg) {
+                    updatePreviewFn?.(currentRenderCfg);
+                }
+            };
+            wallpaperState?.listeners?.add(onWallpaperLoaded);
+
             const buildUI = (cfg) => {
+                currentRenderCfg = cfg;
                 container.replaceChildren();
 
                 const pageRoot = document.createElement('div');
                 pageRoot.className = 'qq-tg-page';
 
+                // 顶部横幅
                 const hero = document.createElement('div');
                 hero.className = 'qq-tg-hero';
                 hero.append(createPaperPlaneBadge());
@@ -88,7 +366,7 @@ export function registerTelegramSettingsPage(configStore) {
 
                 const subEl = document.createElement('p');
                 subEl.className = 'qq-tg-hero__sub';
-                subEl.textContent = 'Telegram Desktop (tdesktop) Minimalist Theme for QQNT';
+                subEl.textContent = 'Telegram Desktop (tdesktop) 风格主题与聊天外观配置';
 
                 heroText.append(titleEl, subEl);
                 hero.append(heroText);
@@ -105,11 +383,22 @@ export function registerTelegramSettingsPage(configStore) {
                 syncBanner(cfg);
                 pageRoot.append(banner);
 
-                const patchAndToast = async (patch, tipText) => {
+                // 实时聊天预览画布
+                const preview = createPreviewCanvas(cfg, wallpaperState);
+                updatePreviewFn = preview.sync;
+                pageRoot.append(preview.root);
+
+                const patchAndToast = async (patch, tipText, { rebuild = false } = {}) => {
                     isLocalPatch = true;
                     try {
                         const next = await configStore.patch(patch);
-                        syncBanner(next);
+                        currentRenderCfg = next;
+                        if (rebuild) {
+                            buildUI(next);
+                        } else {
+                            syncBanner(next);
+                            preview.sync(next);
+                        }
                         if (tipText) ui.toast(tipText, 'success');
                     } catch (err) {
                         ui.toast(`保存设置失败: ${err?.message ?? String(err)}`, 'error');
@@ -118,24 +407,77 @@ export function registerTelegramSettingsPage(configStore) {
                     }
                 };
 
-                // 1. 核心配色与视觉风格
+                // 1. 聊天主题与配色（复刻 tdesktop Chat Settings）
+                const swatchesWrap = document.createElement('div');
+                swatchesWrap.className = 'qq-tg-swatches';
+                for (const preset of ACCENT_PRESETS) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'qq-tg-swatch';
+                    if (cfg.accentColor === preset.id) btn.classList.add('is-active');
+                    btn.style.backgroundColor = preset.hex;
+                    btn.title = preset.label;
+                    btn.addEventListener('click', () =>
+                        void patchAndToast({ accentColor: preset.id }, `已切换强调色：${preset.label}`, {
+                            rebuild: true,
+                        }),
+                    );
+                    swatchesWrap.append(btn);
+                }
+
+                const customAccentInput = document.createElement('input');
+                customAccentInput.type = 'color';
+                customAccentInput.className = 'qq-tg-color-input';
+                customAccentInput.title = '自定义强调色 (HEX)';
+                customAccentInput.value =
+                    cfg.accentColor && cfg.accentColor !== 'default' ? cfg.accentColor : '#3390EC';
+                customAccentInput.addEventListener('input', () => {
+                    preview.sync({ ...currentRenderCfg, accentColor: customAccentInput.value.toUpperCase() });
+                });
+                customAccentInput.addEventListener('change', () =>
+                    void patchAndToast(
+                        { accentColor: customAccentInput.value.toUpperCase() },
+                        '已应用自定义强调色',
+                        { rebuild: true },
+                    ),
+                );
+                swatchesWrap.append(customAccentInput);
+
+                const radiusSlider = createSliderControl({
+                    min: 0,
+                    max: 18,
+                    value: cfg.bubbleCornerRadius ?? 13,
+                    unit: 'px',
+                    onInput: (val) => preview.sync({ ...currentRenderCfg, bubbleCornerRadius: val }),
+                    onCommit: (val) => void patchAndToast({ bubbleCornerRadius: val }),
+                });
+
+                const fontSlider = createSliderControl({
+                    min: 12,
+                    max: 20,
+                    value: cfg.messageFontSize ?? 14,
+                    unit: 'px',
+                    onInput: (val) => preview.sync({ ...currentRenderCfg, messageFontSize: val }),
+                    onCommit: (val) => void patchAndToast({ messageFontSize: val }),
+                });
+
                 pageRoot.append(
-                    group('配色预设与基础风格', [
+                    group('聊天主题与配色', [
                         row({
                             title: ['启用 Telegram 主题 ', tag('实时生效', 'ok')],
-                            tip: '关闭后立即撤销全部注入样式，恢复 QQ 原生界面',
+                            tip: '关闭后立即撤销全部注入样式并恢复原生 QQ 设置项',
                             tail: toggle({
                                 checked: cfg.enabled,
                                 onChange: (enabled) =>
                                     void patchAndToast(
                                         { enabled },
-                                        enabled ? '已启用 Telegram 主题' : '已暂停 Telegram 主题',
+                                        enabled ? '已启用 Telegram 主题' : '已停用 Telegram 主题',
                                     ),
                             }),
                         }),
                         row({
                             title: 'tdesktop 配色预设',
-                            tip: '默认跟随 QQ 亮暗模式自动切换 Day / Night，也可手动锁定 Day、Night 或 Tinted',
+                            tip: '跟随 QQ 亮暗模式自动切换，或手动锁定 Day / Night / Tinted',
                             tail: select({
                                 value: cfg.themePreset,
                                 options: [
@@ -148,124 +490,280 @@ export function registerTelegramSettingsPage(configStore) {
                             }),
                         }),
                         row({
+                            title: '强调色',
+                            tip: '同时作用于按钮、选中会话、链接与己方气泡色调',
+                            tail: swatchesWrap,
+                        }),
+                        row({
+                            title: '气泡圆角',
+                            tip: '调节纯文本消息气泡圆角半径（0px 直角至 18px 大圆角）',
+                            tail: radiusSlider.wrap,
+                        }),
+                        row({
+                            title: '消息字号',
+                            tip: '独立调整聊天消息正文显示字号（12px–20px）',
+                            tail: fontSlider.wrap,
+                        }),
+                        row({
                             title: '头像形状',
-                            tip: 'Telegram Desktop 默认采用经典圆形头像，也可切换为微圆角方形',
+                            tip: '默认经典圆形头像，也可切换为 8px 圆角方形',
                             tail: select({
                                 value: cfg.avatarShape,
                                 options: [
                                     { value: 'circle', label: '经典圆形 (50%)' },
-                                    { value: 'rounded', label: '微圆角方形 (8px)' },
+                                    { value: 'rounded', label: '圆角方形 (8px)' },
                                 ],
-                                onChange: (avatarShape) => void patchAndToast({ avatarShape }, '已更新头像形状'),
+                                onChange: (avatarShape) => void patchAndToast({ avatarShape }),
                             }),
                         }),
                         row({
-                            title: '聊天背景样式',
-                            tip: '默认纯色极简背景，也可叠加低对比度 Telegram 几何淡纹',
+                            title: '己方气泡勾号',
+                            tip: '样式装饰，不代表对方已读状态（默认关闭）',
                             tail: select({
-                                value: cfg.chatBackground,
+                                value: cfg.outgoingCheckmarkStyle || 'off',
                                 options: [
-                                    { value: 'solid', label: '极简纯色' },
-                                    { value: 'pattern', label: 'Telegram 柔和淡纹' },
+                                    { value: 'off', label: '关闭（仅显示时间）' },
+                                    { value: 'single', label: '单勾 ✓' },
+                                    { value: 'double', label: '双勾 ✓✓' },
                                 ],
-                                onChange: (chatBackground) => void patchAndToast({ chatBackground }, '已更新聊天背景'),
-                            }),
-                        }),
-                        row({
-                            title: '会话列表信息密度',
-                            tip: '紧凑模式对齐 tdesktop 高信息密度排布，舒适模式保留更宽松行距',
-                            tail: select({
-                                value: cfg.listDensity,
-                                options: [
-                                    { value: 'compact', label: '紧凑高密度 (tdesktop)' },
-                                    { value: 'comfortable', label: '标准舒适' },
-                                ],
-                                onChange: (listDensity) => void patchAndToast({ listDensity }, '已更新列表密度'),
-                            }),
-                        }),
-                        row({
-                            title: '紧凑顶栏',
-                            tip: '将窗口顶栏高度压缩至 28px 并隐藏多余装饰，保留拖拽与窗口控制按钮',
-                            tail: toggle({
-                                checked: cfg.slimTopbar,
-                                onChange: (slimTopbar) =>
-                                    void patchAndToast({ slimTopbar }, '已更新顶栏布局'),
-                            }),
-                        }),
-                        row({
-                            title: '单行紧凑输入栏',
-                            tip: '将附件入口、输入框与发送按钮整合为单行，多行内容自动展开至 224px',
-                            tail: toggle({
-                                checked: cfg.compactComposer,
-                                onChange: (compactComposer) =>
-                                    void patchAndToast({ compactComposer }, '已更新输入栏布局'),
-                            }),
-                        }),
-                        row({
-                            title: '宽屏消息列居中 (920px)',
-                            tip: '宽屏下将消息区域居中并限制最大宽度为 920px，窄屏自动铺满',
-                            tail: toggle({
-                                checked: cfg.centeredReadingColumn,
-                                onChange: (centeredReadingColumn) =>
-                                    void patchAndToast({ centeredReadingColumn }, '已更新消息宽度'),
-                            }),
-                        }),
-                        row({
-                            title: '隐藏己方右侧头像',
-                            tip: '隐藏自己发出消息右侧的头像并移除占位空隙',
-                            tail: toggle({
-                                checked: cfg.hideSelfAvatar,
-                                onChange: (hideSelfAvatar) =>
-                                    void patchAndToast({ hideSelfAvatar }, '已更新己方头像显示'),
-                            }),
-                        }),
-                        row({
-                            title: '默认隐藏群聊右侧面板',
-                            tip: '默认收起群公告与成员栏，可通过顶栏按钮随时展开',
-                            tail: toggle({
-                                checked: cfg.hideGroupSidePanel,
-                                onChange: (hideGroupSidePanel) =>
-                                    void patchAndToast({ hideGroupSidePanel }, '已更新右侧群面板显示'),
-                            }),
-                        }),
-                        row({
-                            title: '精简左侧导航栏',
-                            tip: '隐藏空间、会员与编辑入口，仅保留聊天、联系人与频道（隐藏项仍可在 ☰ 抽屉打开）',
-                            tail: toggle({
-                                checked: cfg.compactSidebarFolders,
-                                onChange: (compactSidebarFolders) =>
-                                    void patchAndToast({ compactSidebarFolders }, '已更新左侧导航精简模式'),
-                            }),
-                        }),
-                        row({
-                            title: '覆盖 QQ 个性装扮气泡',
-                            tip: '将 QQ 个性装扮纯文本气泡统一为 Telegram 样式（默认关闭，保留原生装扮）',
-                            tail: toggle({
-                                checked: cfg.overridePersonalizationBubble,
-                                onChange: (overridePersonalizationBubble) =>
-                                    void patchAndToast({ overridePersonalizationBubble }, '已更新个性气泡策略'),
+                                onChange: (outgoingCheckmarkStyle) =>
+                                    void patchAndToast({ outgoingCheckmarkStyle }),
                             }),
                         }),
                     ]),
                 );
 
-                // 2. Telegram 交互增强
+                // 2. 聊天壁纸（纯色 / 渐变 / 淡纹 / 本地图片）
+                const wallpaperRows = [
+                    row({
+                        title: '壁纸类型',
+                        tip: '支持纯色、预设渐变、Telegram 几何淡纹或本地图片',
+                        tail: select({
+                            value: cfg.wallpaperMode || 'solid',
+                            options: [
+                                { value: 'solid', label: '纯色背景' },
+                                { value: 'gradient', label: '柔和渐变' },
+                                { value: 'pattern', label: 'Telegram 几何淡纹' },
+                                { value: 'image', label: '本地图片壁纸' },
+                            ],
+                            onChange: (wallpaperMode) =>
+                                void patchAndToast(
+                                    {
+                                        wallpaperMode,
+                                        chatBackground: wallpaperMode === 'pattern' ? 'pattern' : 'solid',
+                                    },
+                                    '已切换壁纸类型',
+                                    { rebuild: true },
+                                ),
+                        }),
+                    }),
+                ];
+
+                if (cfg.wallpaperMode === 'solid' || cfg.wallpaperMode === 'pattern') {
+                    const colorRowWrap = document.createElement('div');
+                    colorRowWrap.className = 'qq-tg-btn-row';
+                    const wpColorInput = document.createElement('input');
+                    wpColorInput.type = 'color';
+                    wpColorInput.className = 'qq-tg-color-input';
+                    wpColorInput.value = cfg.wallpaperColor || '#E6EBEF';
+                    wpColorInput.addEventListener('input', () => {
+                        preview.sync({ ...currentRenderCfg, wallpaperColor: wpColorInput.value.toUpperCase() });
+                    });
+                    wpColorInput.addEventListener('change', () =>
+                        void patchAndToast({ wallpaperColor: wpColorInput.value.toUpperCase() }),
+                    );
+                    colorRowWrap.append(
+                        wpColorInput,
+                        createTgButton('跟随预设', 'secondary', () =>
+                            void patchAndToast({ wallpaperColor: '' }, '已恢复预设背景色', { rebuild: true }),
+                        ),
+                    );
+                    wallpaperRows.push(
+                        row({
+                            title: '自定义背景底色',
+                            tip: '留空时自动跟随当前 Day / Night / Tinted 预设底色',
+                            tail: colorRowWrap,
+                        }),
+                    );
+                }
+
+                if (cfg.wallpaperMode === 'gradient') {
+                    wallpaperRows.push(
+                        row({
+                            title: '渐变配色方案',
+                            tip: '亮暗模式下自动匹配对应对比度渐变',
+                            tail: select({
+                                value: cfg.wallpaperGradient || 'ocean',
+                                options: Object.entries(WALLPAPER_GRADIENTS).map(([value, def]) => ({
+                                    value,
+                                    label: def.label,
+                                })),
+                                onChange: (wallpaperGradient) => void patchAndToast({ wallpaperGradient }),
+                            }),
+                        }),
+                    );
+                }
+
+                if (cfg.wallpaperMode === 'image') {
+                    const imgControls = document.createElement('div');
+                    imgControls.className = 'qq-tg-btn-row';
+                    if (cfg.wallpaperImagePath) {
+                        const pathTip = document.createElement('span');
+                        pathTip.className = 'qq-tg-path-tip';
+                        pathTip.title = cfg.wallpaperImagePath;
+                        pathTip.textContent = cfg.wallpaperImagePath.split(/[\\/]/).pop() || cfg.wallpaperImagePath;
+                        imgControls.append(pathTip);
+                    }
+                    imgControls.append(
+                        createTgButton('选择图片', 'secondary', async () => {
+                            if (typeof core?.pickLocalImage !== 'function') {
+                                ui.toast('当前 ThemeCore 版本不支持本地图片选择，请先重载 ThemeCore', 'error');
+                                return;
+                            }
+                            const res = await core.pickLocalImage();
+                            if (res?.canceled) return;
+                            if (!res?.ok || !res.filePath) {
+                                ui.toast(res?.error || '读取图片失败', 'error');
+                                return;
+                            }
+                            if (wallpaperState && res.dataUrl) {
+                                wallpaperState.loadedPath = res.filePath;
+                                wallpaperState.dataUrl = res.dataUrl;
+                            }
+                            await patchAndToast(
+                                { wallpaperMode: 'image', wallpaperImagePath: res.filePath },
+                                '已应用本地壁纸',
+                                { rebuild: true },
+                            );
+                        }),
+                    );
+                    if (cfg.wallpaperImagePath) {
+                        imgControls.append(
+                            createTgButton('清除', 'secondary', () =>
+                                void patchAndToast({ wallpaperImagePath: '' }, '已清除壁纸图片', { rebuild: true }),
+                            ),
+                        );
+                    }
+                    wallpaperRows.push(
+                        row({
+                            title: '本地壁纸图片',
+                            tip: '支持 PNG / JPG / WebP / GIF（单张不超过 12MB）',
+                            tail: imgControls,
+                        }),
+                        row({
+                            title: '平铺模式',
+                            tip: '开启后按原图尺寸平铺，关闭时自适应铺满聊天区',
+                            tail: toggle({
+                                checked: cfg.wallpaperTile === true,
+                                onChange: (wallpaperTile) => void patchAndToast({ wallpaperTile }),
+                            }),
+                        }),
+                        row({
+                            title: '背景模糊强度',
+                            tip: '仅模糊壁纸背景层，保持消息气泡与文字清晰',
+                            tail: createSliderControl({
+                                min: 0,
+                                max: 20,
+                                value: cfg.wallpaperBlur ?? 0,
+                                unit: 'px',
+                                onInput: (val) => preview.sync({ ...currentRenderCfg, wallpaperBlur: val }),
+                                onCommit: (val) => void patchAndToast({ wallpaperBlur: val }),
+                            }).wrap,
+                        }),
+                        row({
+                            title: '夜间模式壁纸压暗',
+                            tip: '在 Night / Tinted 或系统深色模式下叠加暗色遮罩，避免壁纸刺眼',
+                            tail: createSliderControl({
+                                min: 0,
+                                max: 80,
+                                value: cfg.wallpaperNightDarken ?? 35,
+                                unit: '%',
+                                onInput: (val) => preview.sync({ ...currentRenderCfg, wallpaperNightDarken: val }),
+                                onCommit: (val) => void patchAndToast({ wallpaperNightDarken: val }),
+                            }).wrap,
+                        }),
+                    );
+                }
+
+                pageRoot.append(group('聊天壁纸', wallpaperRows));
+
+                // 3. 侧滑主菜单 (☰) 排序与显隐
+                const order = Array.isArray(cfg.drawerOrder) && cfg.drawerOrder.length
+                    ? [...cfg.drawerOrder]
+                    : [...DEFAULT_DRAWER_ORDER];
+                const hiddenSet = new Set(Array.isArray(cfg.drawerHidden) ? cfg.drawerHidden : []);
+
+                const drawerEditor = document.createElement('div');
+                drawerEditor.className = 'qq-tg-drawer-editor';
+
+                order.forEach((id, idx) => {
+                    const def = DRAWER_DEF_MAP.get(id);
+                    if (!def) return;
+                    const itemRow = document.createElement('div');
+                    itemRow.className = 'qq-tg-drawer-editor__row';
+
+                    const info = document.createElement('div');
+                    info.className = 'qq-tg-drawer-editor__info';
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'qq-tg-drawer-editor__title';
+                    titleSpan.textContent = def.label;
+                    info.append(titleSpan);
+                    if (def.note) {
+                        const noteSpan = document.createElement('span');
+                        noteSpan.className = 'qq-tg-drawer-editor__note';
+                        noteSpan.textContent = def.note;
+                        info.append(noteSpan);
+                    }
+
+                    const actions = document.createElement('div');
+                    actions.className = 'qq-tg-drawer-editor__actions';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'qq-tg-icon-btn';
+                    upBtn.textContent = '↑';
+                    upBtn.title = '上移';
+                    upBtn.disabled = idx === 0;
+                    upBtn.addEventListener('click', () => {
+                        const nextOrder = [...order];
+                        [nextOrder[idx - 1], nextOrder[idx]] = [nextOrder[idx], nextOrder[idx - 1]];
+                        void patchAndToast({ drawerOrder: nextOrder }, '', { rebuild: true });
+                    });
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.className = 'qq-tg-icon-btn';
+                    downBtn.textContent = '↓';
+                    downBtn.title = '下移';
+                    downBtn.disabled = idx === order.length - 1;
+                    downBtn.addEventListener('click', () => {
+                        const nextOrder = [...order];
+                        [nextOrder[idx], nextOrder[idx + 1]] = [nextOrder[idx + 1], nextOrder[idx]];
+                        void patchAndToast({ drawerOrder: nextOrder }, '', { rebuild: true });
+                    });
+
+                    const visToggle = toggle({
+                        checked: !hiddenSet.has(id),
+                        onChange: (visible) => {
+                            const nextHidden = new Set(hiddenSet);
+                            if (visible) nextHidden.delete(id);
+                            else nextHidden.add(id);
+                            void patchAndToast({ drawerHidden: Array.from(nextHidden) }, '', { rebuild: true });
+                        },
+                    });
+
+                    actions.append(upBtn, downBtn, visToggle);
+                    itemRow.append(info, actions);
+                    drawerEditor.append(itemRow);
+                });
+
                 pageRoot.append(
                     group(
-                        '交互增强',
+                        '侧滑主菜单 (☰) 排序与显隐',
                         [
                             row({
-                                title: '气泡内联昵称与时间戳',
-                                tip: '在纯文本气泡顶部显示彩色发送者昵称、右下角显示 HH:MM 时间',
-                                tail: toggle({
-                                    checked: cfg.tgInlineBubbleMeta,
-                                    onChange: (tgInlineBubbleMeta) =>
-                                        void patchAndToast({ tgInlineBubbleMeta }, '已更新气泡内联元信息'),
-                                }),
-                            }),
-                            row({
-                                title: '左侧滑出主菜单抽屉',
-                                tip: '在左侧栏顶部添加 ☰ 按钮，展开个人资料、常用功能入口与夜间模式开关',
+                                title: '启用左侧滑出主菜单抽屉',
+                                tip: '在左侧栏顶部添加 ☰ 按钮，支持查看资料、切换在线状态、编辑签名与快捷功能入口',
                                 tail: toggle({
                                     checked: cfg.tgSideDrawer,
                                     onChange: (tgSideDrawer) =>
@@ -273,93 +771,198 @@ export function registerTelegramSettingsPage(configStore) {
                                 }),
                             }),
                             row({
-                                title: '双行群聊顶栏与群侧栏切换',
-                                tip: '将群名与成员数拆为双行显示，并在顶栏右侧添加群侧栏展开/收起按钮',
-                                tail: toggle({
-                                    checked: cfg.tgHeaderEnhance,
-                                    onChange: (tgHeaderEnhance) =>
-                                        void patchAndToast({ tgHeaderEnhance }, '已更新顶栏增强'),
-                                }),
+                                title: '恢复抽屉默认顺序',
+                                tip: '重置所有菜单项排列顺序并取消隐藏',
+                                tail: createTgButton('恢复默认', 'secondary', () =>
+                                    void patchAndToast(
+                                        { drawerOrder: [...DEFAULT_DRAWER_ORDER], drawerHidden: [] },
+                                        '已恢复抽屉默认顺序',
+                                        { rebuild: true },
+                                    ),
+                                ),
                             }),
-                            row({
-                                title: '左置附件菜单与快捷键',
-                                tip: '在输入框左侧提供附件菜单（含原版截图子菜单），支持 Ctrl+K 搜索、Esc 关闭与 Alt+] 切换群侧栏',
-                                tail: toggle({
-                                    checked: cfg.tgComposerAndShortcuts,
-                                    onChange: (tgComposerAndShortcuts) =>
-                                        void patchAndToast({ tgComposerAndShortcuts }, '已更新输入栏与快捷键'),
-                                }),
-                            }),
+                            drawerEditor,
                         ],
-                        { note: '关闭开关或热卸载插件时会自动清理全部挂载节点。' },
                     ),
                 );
 
-                // 2.5 装饰选项
+                // 4. 原生设置（整合可用原生 QQ 设置 + 屏蔽冲突项）
+                const nativeGrid = document.createElement('div');
+                nativeGrid.className = 'qq-tg-native-grid';
+                for (const item of NATIVE_SETTING_SHORTCUTS) {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'qq-tg-native-card';
+                    const t = document.createElement('span');
+                    t.className = 'qq-tg-native-card__title';
+                    t.textContent = item.title;
+                    const d = document.createElement('span');
+                    d.className = 'qq-tg-native-card__desc';
+                    d.textContent = item.desc;
+                    card.append(t, d);
+                    card.addEventListener('click', () => jumpToNativeSetting(item.nav, item.section));
+                    nativeGrid.append(card);
+                }
+
                 pageRoot.append(
                     group(
-                        '装饰选项',
+                        '原生设置',
                         [
                             row({
-                                title: '己方气泡勾号',
-                                tip: '仅作样式装饰，不代表对方已读状态（默认关闭）',
-                                tail: select({
-                                    value: cfg.outgoingCheckmarkStyle || 'off',
-                                    options: [
-                                        { value: 'off', label: '关闭（仅显示时间）' },
-                                        { value: 'single', label: '单勾 ✓' },
-                                        { value: 'double', label: '双勾 ✓✓' },
-                                    ],
-                                    onChange: (outgoingCheckmarkStyle) =>
-                                        void patchAndToast({ outgoingCheckmarkStyle }, '已更新气泡勾号样式'),
+                                title: '屏蔽冲突的 QQ 原生外观设置',
+                                tip: '在主题启用时隐藏「超级调色盘」「外观设置」「顶栏工具」「个性化」与「透明效果」，停用或卸载时自动恢复',
+                                tail: toggle({
+                                    checked: cfg.hideNativeConflictingSettings !== false,
+                                    onChange: (hideNativeConflictingSettings) =>
+                                        void patchAndToast(
+                                            { hideNativeConflictingSettings },
+                                            hideNativeConflictingSettings
+                                                ? '已隐藏冲突原生设置项'
+                                                : '已恢复显示原生设置项',
+                                        ),
                                 }),
                             }),
+                            nativeGrid,
                         ],
+                        { note: '点击上方卡片可直接跳转至对应 QQ 原生设置分区。' },
                     ),
                 );
 
-                // 3. QQ 视觉去噪
+                // 5. 布局与交互增强
                 pageRoot.append(
-                    group(
-                        '界面去噪',
-                        [
-                            row({
-                                title: '隐藏头像挂件与群头衔 / 等级铭牌',
-                                tip: '隐藏聊天区与资料页中的头像挂件、群头衔和等级图标',
-                                tail: toggle({
-                                    checked: cfg.denoisePendantsAndTitles,
-                                    onChange: (denoisePendantsAndTitles) =>
-                                        void patchAndToast({ denoisePendantsAndTitles }),
-                                }),
+                    group('布局与交互增强', [
+                        row({
+                            title: '会话列表信息密度',
+                            tip: '紧凑模式对齐 tdesktop 排布，舒适模式保留更宽松行距',
+                            tail: select({
+                                value: cfg.listDensity,
+                                options: [
+                                    { value: 'compact', label: '紧凑高密度 (tdesktop)' },
+                                    { value: 'comfortable', label: '标准舒适' },
+                                ],
+                                onChange: (listDensity) => void patchAndToast({ listDensity }),
                             }),
-                            row({
-                                title: '隐藏 VIP 与会员标识',
-                                tip: '隐藏昵称旁的 VIP / SVIP / 靓号 / 大会员图标与彩色昵称样式',
-                                tail: toggle({
-                                    checked: cfg.denoiseVipBadges,
-                                    onChange: (denoiseVipBadges) => void patchAndToast({ denoiseVipBadges }),
-                                }),
+                        }),
+                        row({
+                            title: '紧凑顶栏',
+                            tip: '将窗口顶栏压缩至 28px，经典模式下自动消除重复额头并保留拖拽区',
+                            tail: toggle({
+                                checked: cfg.slimTopbar,
+                                onChange: (slimTopbar) => void patchAndToast({ slimTopbar }),
                             }),
-                            row({
-                                title: '精简卡片阴影与推广角标',
-                                tip: '减弱卡片重阴影，隐藏侧栏和顶栏的推广角标及无关小组件',
-                                tail: toggle({
-                                    checked: cfg.denoiseCardsAndPromos,
-                                    onChange: (denoiseCardsAndPromos) =>
-                                        void patchAndToast({ denoiseCardsAndPromos }),
-                                }),
+                        }),
+                        row({
+                            title: '单行紧凑输入栏',
+                            tip: '整合附件入口、输入框与发送按钮为单行，多行内容自动展开至 224px',
+                            tail: toggle({
+                                checked: cfg.compactComposer,
+                                onChange: (compactComposer) => void patchAndToast({ compactComposer }),
                             }),
-                        ],
-                        { note: '以上选项默认开启，可按需单独关闭以恢复原生元素。' },
-                    ),
+                        }),
+                        row({
+                            title: '宽屏消息列居中 (920px)',
+                            tip: '宽屏下将消息区域居中并限制最大宽度为 920px，窄屏自动铺满',
+                            tail: toggle({
+                                checked: cfg.centeredReadingColumn,
+                                onChange: (centeredReadingColumn) => void patchAndToast({ centeredReadingColumn }),
+                            }),
+                        }),
+                        row({
+                            title: '隐藏己方右侧头像',
+                            tip: '隐藏自己发出消息右侧的头像并移除占位空隙',
+                            tail: toggle({
+                                checked: cfg.hideSelfAvatar,
+                                onChange: (hideSelfAvatar) => void patchAndToast({ hideSelfAvatar }),
+                            }),
+                        }),
+                        row({
+                            title: '默认隐藏群聊右侧面板',
+                            tip: '默认收起群公告与成员栏，可通过顶栏按钮或 Alt+] 随时展开',
+                            tail: toggle({
+                                checked: cfg.hideGroupSidePanel,
+                                onChange: (hideGroupSidePanel) => void patchAndToast({ hideGroupSidePanel }),
+                            }),
+                        }),
+                        row({
+                            title: '精简左侧导航栏',
+                            tip: '隐藏空间、会员与编辑入口，仅保留聊天、联系人与频道',
+                            tail: toggle({
+                                checked: cfg.compactSidebarFolders,
+                                onChange: (compactSidebarFolders) => void patchAndToast({ compactSidebarFolders }),
+                            }),
+                        }),
+                        row({
+                            title: '覆盖 QQ 个性装扮气泡',
+                            tip: '将 QQ 个性装扮纯文本气泡统一为 Telegram 样式（默认关闭）',
+                            tail: toggle({
+                                checked: cfg.overridePersonalizationBubble,
+                                onChange: (overridePersonalizationBubble) =>
+                                    void patchAndToast({ overridePersonalizationBubble }),
+                            }),
+                        }),
+                        row({
+                            title: '气泡内联昵称与时间戳',
+                            tip: '在纯文本气泡顶部显示彩色发送者昵称、右下角显示 HH:MM 时间',
+                            tail: toggle({
+                                checked: cfg.tgInlineBubbleMeta,
+                                onChange: (tgInlineBubbleMeta) => void patchAndToast({ tgInlineBubbleMeta }),
+                            }),
+                        }),
+                        row({
+                            title: '双行群聊顶栏与群侧栏切换',
+                            tip: '将群名与成员数拆为双行显示，并在顶栏右侧添加群侧栏切换按钮',
+                            tail: toggle({
+                                checked: cfg.tgHeaderEnhance,
+                                onChange: (tgHeaderEnhance) => void patchAndToast({ tgHeaderEnhance }),
+                            }),
+                        }),
+                        row({
+                            title: '左置附件菜单与快捷键',
+                            tip: '在输入框左侧提供附件菜单（含原版截图子菜单），支持 Ctrl+K 搜索与 Esc 关闭',
+                            tail: toggle({
+                                checked: cfg.tgComposerAndShortcuts,
+                                onChange: (tgComposerAndShortcuts) => void patchAndToast({ tgComposerAndShortcuts }),
+                            }),
+                        }),
+                    ]),
                 );
 
-                // 3. 分模块渲染开关
+                // 6. 界面去噪与分模块开关
+                pageRoot.append(
+                    group('界面去噪', [
+                        row({
+                            title: '隐藏头像挂件与群头衔 / 等级铭牌',
+                            tip: '隐藏聊天区与资料页中的头像挂件、群头衔和等级图标',
+                            tail: toggle({
+                                checked: cfg.denoisePendantsAndTitles,
+                                onChange: (denoisePendantsAndTitles) =>
+                                    void patchAndToast({ denoisePendantsAndTitles }),
+                            }),
+                        }),
+                        row({
+                            title: '隐藏 VIP 与会员标识',
+                            tip: '隐藏昵称旁的 VIP / SVIP / 靓号 / 大会员图标与彩色昵称样式',
+                            tail: toggle({
+                                checked: cfg.denoiseVipBadges,
+                                onChange: (denoiseVipBadges) => void patchAndToast({ denoiseVipBadges }),
+                            }),
+                        }),
+                        row({
+                            title: '精简卡片阴影与推广角标',
+                            tip: '减弱卡片重阴影，隐藏侧栏和顶栏的推广角标及无关小组件',
+                            tail: toggle({
+                                checked: cfg.denoiseCardsAndPromos,
+                                onChange: (denoiseCardsAndPromos) => void patchAndToast({ denoiseCardsAndPromos }),
+                            }),
+                        }),
+                    ]),
+                );
+
                 pageRoot.append(
                     group('界面模块适配', [
                         row({
                             title: '通用控件与极细滚动条',
-                            tip: '扁平克制的按钮、开关、输入框、右键菜单、弹窗与 6px 圆角半透明滚动条',
+                            tip: '扁平按钮、开关、输入框、右键菜单、弹窗与 6px 圆角滚动条',
                             tail: toggle({
                                 checked: cfg.controlsStyle,
                                 onChange: (controlsStyle) => void patchAndToast({ controlsStyle }),
@@ -367,7 +970,7 @@ export function registerTelegramSettingsPage(configStore) {
                         }),
                         row({
                             title: '主窗口与左侧导航栏',
-                            tip: '干净扁平的标题栏、极简左侧功能栏与规范化角标热区',
+                            tip: '扁平标题栏、极简左侧功能栏与规范化角标热区',
                             tail: toggle({
                                 checked: cfg.sidebarStyle,
                                 onChange: (sidebarStyle) => void patchAndToast({ sidebarStyle }),
@@ -375,15 +978,15 @@ export function registerTelegramSettingsPage(configStore) {
                         }),
                         row({
                             title: '会话列表与搜索栏',
-                            tip: 'Telegram 风格胶囊搜索框、紧凑会话项与经典选中蓝高亮',
+                            tip: '胶囊搜索框、紧凑会话项与选中态高亮',
                             tail: toggle({
                                 checked: cfg.recentListStyle,
                                 onChange: (recentListStyle) => void patchAndToast({ recentListStyle }),
                             }),
                         }),
                         row({
-                            title: '聊天消息区与大圆角气泡',
-                            tip: '12px–14px 柔和圆角消息气泡、扁平顶栏与底栏、居中胶囊时间轴与抽屉',
+                            title: '聊天消息区与气泡',
+                            tip: '圆角气泡、单层时间轴胶囊、独立壁纸层与扁平顶栏',
                             tail: toggle({
                                 checked: cfg.chatBubbleStyle,
                                 onChange: (chatBubbleStyle) => void patchAndToast({ chatBubbleStyle }),
@@ -391,7 +994,7 @@ export function registerTelegramSettingsPage(configStore) {
                         }),
                         row({
                             title: '资料卡、群管理与联系人页',
-                            tip: '统一好友/群资料卡、群公告、群文件、好友管理器与新朋友通知页',
+                            tip: '好友/群资料卡、群公告、群文件与好友管理器',
                             tail: toggle({
                                 checked: cfg.profileAndContactsStyle,
                                 onChange: (profileAndContactsStyle) =>
@@ -400,16 +1003,15 @@ export function registerTelegramSettingsPage(configStore) {
                         }),
                         row({
                             title: '聊天记录、媒体查看器与弹窗',
-                            tip: '覆盖合并转发记录窗口、图片/视频查看器及各类业务 q-dialog 弹窗',
+                            tip: '合并转发记录窗口、图片/视频查看器与业务弹窗',
                             tail: toggle({
                                 checked: cfg.mediaAndDialogsStyle,
-                                onChange: (mediaAndDialogsStyle) =>
-                                    void patchAndToast({ mediaAndDialogsStyle }),
+                                onChange: (mediaAndDialogsStyle) => void patchAndToast({ mediaAndDialogsStyle }),
                             }),
                         }),
                         row({
                             title: 'QQ 设置与 CloverNT 面板',
-                            tip: '使 QQ 设置窗口与 CloverNT 插件设置面板保持一致的 Telegram 扁平卡片风格',
+                            tip: '保持 QQ 设置窗口与 CloverNT 面板视觉一致',
                             tail: toggle({
                                 checked: cfg.settingsStyle,
                                 onChange: (settingsStyle) => void patchAndToast({ settingsStyle }),
@@ -417,7 +1019,7 @@ export function registerTelegramSettingsPage(configStore) {
                         }),
                         row({
                             title: '登录窗口适配',
-                            tip: '为桌面端登录界面应用 Telegram 极简背景、圆形头像与主按钮样式',
+                            tip: '桌面端登录界面极简背景、圆形头像与主按钮样式',
                             tail: toggle({
                                 checked: cfg.loginWindowStyle,
                                 onChange: (loginWindowStyle) => void patchAndToast({ loginWindowStyle }),
@@ -426,11 +1028,58 @@ export function registerTelegramSettingsPage(configStore) {
                     ]),
                 );
 
-                // 4. 快捷重置与关于
-                const resetBtnRow = document.createElement('div');
-                resetBtnRow.className = 'qq-tg-btn-row';
-                resetBtnRow.append(
-                    createTgButton('恢复默认设置', 'secondary', async () => {
+                // 7. 配置导入 / 导出、重置与关于
+                const jsonBox = document.createElement('div');
+                jsonBox.className = 'qq-tg-json-box';
+                jsonBox.style.display = 'none';
+                const jsonTextarea = document.createElement('textarea');
+                jsonTextarea.className = 'qq-tg-json-textarea';
+                jsonTextarea.placeholder = '粘贴导出的 QQ_Telegram 配置 JSON...';
+                const jsonActions = document.createElement('div');
+                jsonActions.className = 'qq-tg-btn-row';
+                jsonActions.append(
+                    createTgButton('应用导入配置', 'secondary', async () => {
+                        try {
+                            const parsed = JSON.parse(jsonTextarea.value);
+                            const sanitized = sanitizeConfigPatch(parsed);
+                            if (Object.keys(sanitized).length === 0) {
+                                ui.toast('未识别到有效的配置字段', 'error');
+                                return;
+                            }
+                            jsonBox.style.display = 'none';
+                            await patchAndToast(sanitized, '已导入主题配置', { rebuild: true });
+                        } catch (err) {
+                            ui.toast(`JSON 解析失败: ${err?.message ?? String(err)}`, 'error');
+                        }
+                    }),
+                    createTgButton('取消', 'secondary', () => {
+                        jsonBox.style.display = 'none';
+                    }),
+                );
+                jsonBox.append(jsonTextarea, jsonActions);
+
+                const ioBtnRow = document.createElement('div');
+                ioBtnRow.className = 'qq-tg-btn-row';
+                ioBtnRow.append(
+                    createTgButton('导出 JSON', 'secondary', () => {
+                        const text = JSON.stringify(currentRenderCfg, null, 2);
+                        void navigator.clipboard
+                            .writeText(text)
+                            .then(() => ui.toast('已复制配置 JSON 到剪贴板', 'success'))
+                            .catch(() => {
+                                jsonTextarea.value = text;
+                                jsonBox.style.display = 'flex';
+                                ui.toast('剪贴板写入失败，已在下方展示配置 JSON', 'info');
+                            });
+                    }),
+                    createTgButton('导入 JSON', 'secondary', () => {
+                        jsonBox.style.display = jsonBox.style.display === 'none' ? 'flex' : 'none';
+                        if (jsonBox.style.display === 'flex') {
+                            jsonTextarea.value = '';
+                            jsonTextarea.focus();
+                        }
+                    }),
+                    createTgButton('恢复默认', 'secondary', async () => {
                         isLocalPatch = true;
                         try {
                             const nextCfg = await configStore.reset();
@@ -454,12 +1103,8 @@ export function registerTelegramSettingsPage(configStore) {
                 repoLinkBtn.addEventListener('click', () => {
                     void navigator.clipboard
                         .writeText(PLUGIN_META.repoUrl)
-                        .then(() => {
-                            ui.toast('已复制 GitHub 仓库地址', 'success');
-                        })
-                        .catch(() => {
-                            ui.toast('复制失败，请手动复制仓库链接', 'error');
-                        });
+                        .then(() => ui.toast('已复制 GitHub 仓库地址', 'success'))
+                        .catch(() => ui.toast('复制失败，请手动复制仓库链接', 'error'));
                 });
 
                 const metaBox = document.createElement('div');
@@ -476,12 +1121,13 @@ export function registerTelegramSettingsPage(configStore) {
                 );
 
                 pageRoot.append(
-                    group('快捷操作与关于', [
+                    group('配置管理与关于', [
                         row({
-                            title: '重置所有主题配置',
-                            tip: '将配色预设、头像形状、背景与去噪开关恢复为推荐默认值',
-                            tail: resetBtnRow,
+                            title: '备份、恢复与重置',
+                            tip: '支持通过 JSON 分享或备份当前配色、壁纸与抽屉布局',
+                            tail: ioBtnRow,
                         }),
+                        jsonBox,
                         metaBox,
                     ]),
                 );
@@ -493,8 +1139,10 @@ export function registerTelegramSettingsPage(configStore) {
 
             const unsub = configStore.subscribe((nextCfg) => {
                 if (disposed) return;
+                currentRenderCfg = nextCfg;
                 if (isLocalPatch) {
                     updateBannerFn?.(nextCfg);
+                    updatePreviewFn?.(nextCfg);
                     return;
                 }
                 buildUI(nextCfg);
@@ -502,6 +1150,7 @@ export function registerTelegramSettingsPage(configStore) {
 
             return () => {
                 disposed = true;
+                wallpaperState?.listeners?.delete(onWallpaperLoaded);
                 unsub();
             };
         },

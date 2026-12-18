@@ -3,11 +3,134 @@
  * MIT License
  */
 
+import { WALLPAPER_GRADIENTS } from '../../shared/defaults.js';
+
 const CHAT_PATTERN_LIGHT_SVG =
     'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'96\' height=\'96\' viewBox=\'0 0 96 96\'%3E%3Cg fill=\'none\' stroke=\'%23708599\' stroke-opacity=\'0.11\' stroke-width=\'1.2\'%3E%3Cpath d=\'M16 20l14-5-4 14-4-5-6-4z\'/%3E%3Ccircle cx=\'70\' cy=\'22\' r=\'5\'/%3E%3Cpath d=\'M58 64c0-5 4-9 9-9s9 4 9 9-4 9-9 9h-9v-9z\'/%3E%3Cpath d=\'M18 72l6-10 6 10h-12z\'/%3E%3Ccircle cx=\'44\' cy=\'44\' r=\'2.5\'/%3E%3Cpath d=\'M78 44l4 4-4 4-4-4z\'/%3E%3C/g%3E%3C/svg%3E")';
 
 const CHAT_PATTERN_DARK_SVG =
     'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'96\' height=\'96\' viewBox=\'0 0 96 96\'%3E%3Cg fill=\'none\' stroke=\'%238AA4BD\' stroke-opacity=\'0.07\' stroke-width=\'1.2\'%3E%3Cpath d=\'M16 20l14-5-4 14-4-5-6-4z\'/%3E%3Ccircle cx=\'70\' cy=\'22\' r=\'5\'/%3E%3Cpath d=\'M58 64c0-5 4-9 9-9s9 4 9 9-4 9-9 9h-9v-9z\'/%3E%3Cpath d=\'M18 72l6-10 6 10h-12z\'/%3E%3Ccircle cx=\'44\' cy=\'44\' r=\'2.5\'/%3E%3Cpath d=\'M78 44l4 4-4 4-4-4z\'/%3E%3C/g%3E%3C/svg%3E")';
+
+function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '');
+    if (clean.length !== 6) return null;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if ([r, g, b].some(Number.isNaN)) return null;
+    return { r, g, b };
+}
+
+function mixRgb(a, b, ratio) {
+    const t = Math.min(1, Math.max(0, ratio));
+    const r = Math.round(a.r * (1 - t) + b.r * t);
+    const g = Math.round(a.g * (1 - t) + b.g * t);
+    const bl = Math.round(a.b * (1 - t) + b.b * t);
+    return `rgb(${r}, ${g}, ${bl})`;
+}
+
+function buildAccentOverrideVars(accentHex, isDark) {
+    const rgb = hexToRgb(accentHex);
+    if (!rgb) return '';
+    const white = { r: 255, g: 255, b: 255 };
+    const black = { r: 0, g: 0, b: 0 };
+    const hover = isDark ? mixRgb(rgb, white, 0.14) : mixRgb(rgb, black, 0.12);
+    const pressed = isDark ? mixRgb(rgb, black, 0.14) : mixRgb(rgb, black, 0.22);
+    const soft = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isDark ? 0.18 : 0.12})`;
+    const focusRing = `0 0 0 2px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.28)`;
+    const activeRow = isDark ? mixRgb(rgb, { r: 18, g: 28, b: 40 }, 0.52) : accentHex;
+    const activeRowHover = isDark ? mixRgb(rgb, { r: 18, g: 28, b: 40 }, 0.42) : hover;
+    const selfBubble = isDark ? mixRgb(rgb, { r: 14, g: 22, b: 33 }, 0.56) : mixRgb(rgb, white, 0.84);
+    const selfBorder = isDark
+        ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.32)`
+        : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)`;
+    const selfMeta = isDark ? mixRgb(rgb, white, 0.52) : mixRgb(rgb, black, 0.24);
+    const linkColor = isDark ? mixRgb(rgb, white, 0.32) : mixRgb(rgb, black, 0.16);
+
+    return `
+    --tg-accent: ${accentHex};
+    --tg-accent-hover: ${hover};
+    --tg-accent-pressed: ${pressed};
+    --tg-accent-soft: ${soft};
+    --tg-focus-ring: ${focusRing};
+    --tg-icon-active: ${accentHex};
+    --tg-sidebar-icon-active: ${isDark ? mixRgb(rgb, white, 0.28) : mixRgb(rgb, white, 0.36)};
+    --tg-link-text: ${linkColor};
+    --tg-badge-bg: ${accentHex};
+    --tg-bg-active-row: ${activeRow};
+    --tg-bg-active-row-hover: ${activeRowHover};
+    --tg-bubble-self-bg: ${selfBubble};
+    --tg-bubble-self-border: ${selfBorder};
+    --tg-bubble-self-meta: ${selfMeta};
+    --brand_standard: ${accentHex};
+    --brand_light: ${soft};
+    --brand_text: ${linkColor};
+    --text_link: ${linkColor};
+    --text-link: ${linkColor};
+    --overlay_active: ${soft};
+    --overlay_hover_brand: ${hover};
+    --overlay_pressed_brand: ${pressed};
+    --overlay_active_brand: ${accentHex};
+    --bubble_host: ${selfBubble};
+    --bubble_host_1: ${selfBubble};
+    --bubble_host_2: ${selfBubble};
+    --host_bubble_bg_css_value: ${selfBubble};`;
+}
+
+function buildWallpaperOverrideVars(config, isDark, wallpaperDataUrl) {
+    const mode = config.wallpaperMode || (config.chatBackground === 'pattern' ? 'pattern' : 'solid');
+    const customColor = config.wallpaperColor || '';
+    const blurPx = Number.isFinite(Number(config.wallpaperBlur)) ? Math.max(0, Math.min(20, Number(config.wallpaperBlur))) : 0;
+    const darkenPct = Number.isFinite(Number(config.wallpaperNightDarken)) ? Math.max(0, Math.min(80, Number(config.wallpaperNightDarken))) : 35;
+    const darkenAlpha = isDark && (mode === 'image' || mode === 'gradient') ? (darkenPct / 100).toFixed(2) : '0';
+
+    let bgColorLine = '';
+    if (customColor && (mode === 'solid' || mode === 'pattern')) {
+        bgColorLine = `\n    --tg-bg-chat: ${customColor};`;
+    }
+
+    if (mode === 'image' && wallpaperDataUrl) {
+        const safeUrl = wallpaperDataUrl.replace(/"/g, '%22');
+        const isTile = config.wallpaperTile === true;
+        return `${bgColorLine}
+    --tg-wallpaper-image: url("${safeUrl}");
+    --tg-wallpaper-size: ${isTile ? 'auto' : 'cover'};
+    --tg-wallpaper-repeat: ${isTile ? 'repeat' : 'no-repeat'};
+    --tg-wallpaper-position: center center;
+    --tg-wallpaper-blur: ${blurPx}px;
+    --tg-wallpaper-darken: ${darkenAlpha};`;
+    }
+
+    if (mode === 'gradient') {
+        const gradDef = WALLPAPER_GRADIENTS[config.wallpaperGradient] || WALLPAPER_GRADIENTS.ocean;
+        const gradCss = isDark ? gradDef.night : gradDef.day;
+        return `${bgColorLine}
+    --tg-wallpaper-image: ${gradCss};
+    --tg-wallpaper-size: cover;
+    --tg-wallpaper-repeat: no-repeat;
+    --tg-wallpaper-position: center center;
+    --tg-wallpaper-blur: 0px;
+    --tg-wallpaper-darken: 0;`;
+    }
+
+    if (mode === 'pattern') {
+        return `${bgColorLine}
+    --tg-wallpaper-image: ${isDark ? CHAT_PATTERN_DARK_SVG : CHAT_PATTERN_LIGHT_SVG};
+    --tg-wallpaper-size: 96px 96px;
+    --tg-wallpaper-repeat: repeat;
+    --tg-wallpaper-position: top left;
+    --tg-wallpaper-blur: 0px;
+    --tg-wallpaper-darken: 0;`;
+    }
+
+    return `${bgColorLine}
+    --tg-wallpaper-image: none;
+    --tg-wallpaper-size: auto;
+    --tg-wallpaper-repeat: repeat;
+    --tg-wallpaper-position: top left;
+    --tg-wallpaper-blur: 0px;
+    --tg-wallpaper-darken: 0;`;
+}
 
 /**
  * 构建单个 Telegram Desktop 官方预设（day / night / tinted）的语义 CSS 变量块。
@@ -621,13 +744,24 @@ function buildPresetVarBlock(preset, usePattern) {
 /**
  * 生成 Telegram Desktop 全局语义 Token、圆角与排版基础 CSS。
  * @param {import('../../shared/defaults.js').DEFAULT_CONFIG} config
+ * @param {{ wallpaperDataUrl?: string }} [runtimeCtx]
  * @returns {string}
  */
-export function buildTokensCss(config) {
+export function buildTokensCss(config, runtimeCtx = {}) {
     if (!config.enabled) return '';
 
     const avatarRadius = config.avatarShape === 'rounded' ? '8px' : '50%';
-    const usePattern = config.chatBackground === 'pattern';
+    const bubbleRadius = Number.isFinite(Number(config.bubbleCornerRadius))
+        ? Math.max(0, Math.min(18, Math.round(Number(config.bubbleCornerRadius))))
+        : 13;
+    const tailRadius = Math.min(4, bubbleRadius);
+    const msgFontSize = Number.isFinite(Number(config.messageFontSize))
+        ? Math.max(12, Math.min(20, Math.round(Number(config.messageFontSize))))
+        : 14;
+    const wallpaperMode = config.wallpaperMode || (config.chatBackground === 'pattern' ? 'pattern' : 'solid');
+    const usePattern = wallpaperMode === 'pattern';
+    const customAccent = config.accentColor && config.accentColor !== 'default' ? config.accentColor : '';
+    const wallpaperDataUrl = runtimeCtx?.wallpaperDataUrl || '';
     const fontUi =
         "'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif";
 
@@ -637,8 +771,9 @@ html body.q-theme-tokens-light,
 html body.q-theme-tokens-dark {
     --tg-font-ui: ${fontUi};
     --tg-avatar-radius: ${avatarRadius};
-    --tg-bubble-radius: 13px;
-    --tg-bubble-tail-radius: 4px;
+    --tg-bubble-radius: ${bubbleRadius}px;
+    --tg-bubble-tail-radius: ${tailRadius}px;
+    --tg-msg-font-size: ${msgFontSize}px;
     --tg-card-radius: 10px;
     --tg-control-radius: 8px;
     --tg-pill-radius: 999px;
@@ -651,6 +786,15 @@ html body.q-theme-tokens-dark {
     --tg-transition-normal: 140ms ease;
 }`;
 
+    const buildFullPresetBlock = (preset) => {
+        const isDark = preset !== 'day';
+        return (
+            buildPresetVarBlock(preset, usePattern) +
+            (customAccent ? buildAccentOverrideVars(customAccent, isDark) : '') +
+            buildWallpaperOverrideVars(config, isDark, wallpaperDataUrl)
+        );
+    };
+
     let themeRules = '';
     if (config.themePreset === 'day') {
         themeRules = `
@@ -658,7 +802,7 @@ html body,
 html body[q-theme],
 html body.q-theme-tokens-light,
 html body.q-theme-tokens-dark {
-${buildPresetVarBlock('day', usePattern)}
+${buildFullPresetBlock('day')}
 }`;
     } else if (config.themePreset === 'night') {
         themeRules = `
@@ -666,7 +810,7 @@ html body,
 html body[q-theme],
 html body.q-theme-tokens-light,
 html body.q-theme-tokens-dark {
-${buildPresetVarBlock('night', usePattern)}
+${buildFullPresetBlock('night')}
 }`;
     } else if (config.themePreset === 'tinted') {
         themeRules = `
@@ -674,18 +818,18 @@ html body,
 html body[q-theme],
 html body.q-theme-tokens-light,
 html body.q-theme-tokens-dark {
-${buildPresetVarBlock('tinted', usePattern)}
+${buildFullPresetBlock('tinted')}
 }`;
     } else {
         themeRules = `
 html body:not([q-theme="dark"]):not(.q-theme-tokens-dark),
 html body[q-theme="light"],
 html body.q-theme-tokens-light {
-${buildPresetVarBlock('day', usePattern)}
+${buildFullPresetBlock('day')}
 }
 html body[q-theme="dark"],
 html body.q-theme-tokens-dark {
-${buildPresetVarBlock('night', usePattern)}
+${buildFullPresetBlock('night')}
 }`;
     }
 

@@ -50,8 +50,44 @@ html body[window-name="ForwardMsgWindow"],
 html body[window-name="ForwardMsgWindow"] #app,
 html body[window-name="ForwardMsgWindow"] .list {
     background-color: var(--tg-bg-chat) !important;
-    background-image: var(--tg-chat-pattern) !important;
-    background-repeat: repeat !important;
+    background-image: none !important;
+}
+
+/* 独立壁纸层（挂于 .chat-msg-area 伪元素，支持渐变/淡纹/本地图片、平铺、独立模糊与夜间压暗，不影响消息清晰度） */
+body .chat-msg-area {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    background-color: var(--tg-bg-chat) !important;
+}
+
+body .chat-msg-area::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -24px !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: var(--tg-bg-chat);
+    background-image: var(--tg-wallpaper-image, none);
+    background-size: var(--tg-wallpaper-size, auto);
+    background-repeat: var(--tg-wallpaper-repeat, repeat);
+    background-position: var(--tg-wallpaper-position, center center);
+    filter: blur(var(--tg-wallpaper-blur, 0px));
+    transform: translateZ(0);
+}
+
+body .chat-msg-area::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: rgba(8, 13, 20, var(--tg-wallpaper-darken, 0));
+}
+
+body .chat-msg-area > * {
+    position: relative;
+    z-index: 1;
 }
 
 body .panel-header.chat-header-native,
@@ -167,13 +203,17 @@ body .message-container .user-name {
     margin-bottom: 2px !important;
 }
 
+/* 修复时间轴双层气泡：外层 .message__timestamp 仅负责居中排版，胶囊背景仅由内层 .babble 承载 */
 body .chat-msg-area__vlist .message__timestamp {
     width: fit-content !important;
     min-width: 0 !important;
     margin: 10px auto !important;
-    padding: 3px 11px !important;
-    border-radius: var(--tg-pill-radius) !important;
-    background-color: var(--tg-service-pill-bg) !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     color: var(--tg-service-pill-text) !important;
     font-size: 12px !important;
     font-weight: 500 !important;
@@ -181,16 +221,25 @@ body .chat-msg-area__vlist .message__timestamp {
     font-variant-numeric: tabular-nums;
 }
 
+body .chat-msg-area__vlist .message__timestamp:not(:has(.babble)) {
+    padding: 3px 11px !important;
+    border-radius: var(--tg-pill-radius) !important;
+    background-color: var(--tg-service-pill-bg) !important;
+}
+
 body .chat-msg-area__vlist .babble,
 body .message__timestamp .babble,
 body .gray-tip-message .babble,
 body .gray-tip-message__inner.babble {
+    display: inline-block;
     border-radius: var(--tg-pill-radius) !important;
     background-color: var(--tg-service-pill-bg) !important;
     border: none !important;
     color: var(--tg-service-pill-text) !important;
     box-shadow: none !important;
     padding: 3px 12px !important;
+    font-size: 12px !important;
+    line-height: 18px !important;
     font-variant-numeric: tabular-nums;
     font-weight: 500;
 }
@@ -207,11 +256,16 @@ body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS},
 body .message-container .message-content__wrapper .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} {
     padding: 6px 10px 6px 11px !important;
     max-width: min(460px, 72vw);
-    font-size: 14px;
+    font-size: var(--tg-msg-font-size, 14px) !important;
     line-height: 1.42;
     overflow: visible !important;
     box-shadow: var(--tg-bubble-shadow) !important;
     transition: background-color var(--tg-transition-fast);
+}
+
+body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} .text-element,
+body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} .text-normal {
+    font-size: var(--tg-msg-font-size, 14px) !important;
 }
 
 body[is-base-theme="true"] .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},

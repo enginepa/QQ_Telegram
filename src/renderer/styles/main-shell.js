@@ -71,10 +71,27 @@ html body .global-container .topbar .window-control-area * {
 }
 
 ${slimTopbar ? '' : `
+/* 非紧凑顶栏模式：允许顶栏空白与资料容器拖拽，同时保留内部交互控件与窗口按钮可点击 */
+html body .global-container .topbar .qq-logo,
+html body .global-container .topbar .topbar-logo,
+html body .global-container .topbar .topbar-profile,
+html body .global-container .topbar .user-profile-card {
+    -webkit-app-region: drag !important;
+    app-region: drag !important;
+}
+
+html body .global-container .topbar .no-drag-region,
+html body .global-container .topbar .user-avatar,
+html body .global-container .topbar .avatar__status,
+html body .global-container .topbar .profile-nickname__text,
+html body .global-container .topbar .profile_signature,
+html body .global-container .topbar .profile_signature_input,
+html body .global-container .topbar input,
 html body .global-container .topbar button,
 html body .global-container .topbar [role="button"] {
     -webkit-app-region: no-drag !important;
     app-region: no-drag !important;
+    pointer-events: auto !important;
 }
 `}
 
@@ -89,7 +106,7 @@ html body:not([is-narrow="true"]) .global-container .topbar .topbar-content {
     box-sizing: border-box !important;
 }
 
-/* 窄屏/精简模式 (body[is-narrow="true"])：顶栏下方承载搜索条，禁止强压 28px 导致 + 按钮溢出遮挡首行会话 */
+/* 经典/窄屏模式 (body[is-narrow="true"])：折叠重复 Logo 与资料条消除大额头，顶部仅保留 28px 拖拽条（避开右侧 140px 窗口控制区） */
 html body[is-narrow="true"] .global-container .container-topbar,
 html body[is-narrow="true"] .global-container .topbar,
 html body[is-narrow="true"] .global-container .topbar .topbar-content {
@@ -100,18 +117,33 @@ html body[is-narrow="true"] .global-container .topbar .topbar-content {
 }
 
 html body[is-narrow="true"] .global-container .topbar .topbar-content {
+    position: relative !important;
     padding-top: var(--tg-topbar-height) !important;
 }
 
+html body[is-narrow="true"] .global-container .topbar .topbar-content::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 140px !important;
+    height: var(--tg-topbar-height) !important;
+    z-index: 2 !important;
+    -webkit-app-region: drag !important;
+    app-region: drag !important;
+    pointer-events: auto !important;
+}
+
+html body[is-narrow="true"] .global-container .topbar .qq-logo,
+html body[is-narrow="true"] .global-container .topbar .topbar-logo,
 html body[is-narrow="true"] .global-container .topbar .topbar-profile,
 html body[is-narrow="true"] .global-container .topbar .user-profile-card {
+    display: none !important;
     height: 0 !important;
     min-height: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
 }
 
 html body[is-narrow="true"] .global-container .topbar .main-search,
@@ -123,10 +155,10 @@ html body[is-narrow="true"] .global-container .topbar button {
     app-region: no-drag !important;
 }
 
-html body .global-container .topbar .qq-logo,
-html body .global-container .topbar .topbar-logo,
-html body .global-container .topbar .user-profile-card__content,
-html body .global-container .topbar .user-profile-card__tools {
+html body:not([is-narrow="true"]) .global-container .topbar .qq-logo,
+html body:not([is-narrow="true"]) .global-container .topbar .topbar-logo,
+html body:not([is-narrow="true"]) .global-container .topbar .user-profile-card__content,
+html body:not([is-narrow="true"]) .global-container .topbar .user-profile-card__tools {
     opacity: 0 !important;
     pointer-events: none !important;
     height: var(--tg-topbar-height) !important;
@@ -134,17 +166,17 @@ html body .global-container .topbar .user-profile-card__tools {
 }
 
 /* Electron 命中区规则：即使子元素已透明且禁用指针，只要仍带 no-drag/app-region:no-drag 就会阻止窗口拖动；仅对已隐藏的 Logo 与资料区（不覆盖右侧 .window-control-area）强制覆盖为 drag */
-html body .global-container .topbar .qq-logo,
-html body .global-container .topbar .qq-logo .no-drag-region,
-html body .global-container .topbar .topbar-logo,
-html body .global-container .topbar .topbar-logo .no-drag-region,
-html body .global-container .topbar .topbar-profile,
-html body .global-container .topbar .topbar-profile .no-drag-region,
-html body .global-container .topbar .user-profile-card,
-html body .global-container .topbar .user-profile-card *,
-html body .global-container .topbar .user-profile-card__content *,
-html body .global-container .topbar .profile_longnick.no-drag-region,
-html body .global-container .topbar .user-profile-card__long-nick.no-drag-region {
+html body:not([is-narrow="true"]) .global-container .topbar .qq-logo,
+html body:not([is-narrow="true"]) .global-container .topbar .qq-logo .no-drag-region,
+html body:not([is-narrow="true"]) .global-container .topbar .topbar-logo,
+html body:not([is-narrow="true"]) .global-container .topbar .topbar-logo .no-drag-region,
+html body:not([is-narrow="true"]) .global-container .topbar .topbar-profile,
+html body:not([is-narrow="true"]) .global-container .topbar .topbar-profile .no-drag-region,
+html body:not([is-narrow="true"]) .global-container .topbar .user-profile-card,
+html body:not([is-narrow="true"]) .global-container .topbar .user-profile-card *,
+html body:not([is-narrow="true"]) .global-container .topbar .user-profile-card__content *,
+html body:not([is-narrow="true"]) .global-container .topbar .profile_longnick.no-drag-region,
+html body:not([is-narrow="true"]) .global-container .topbar .user-profile-card__long-nick.no-drag-region {
     -webkit-app-region: drag !important;
     app-region: drag !important;
 }
@@ -242,8 +274,9 @@ body .sidebar .func-menu .func-menu__item_wrap {
     width: 100% !important;
 }
 
-/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；兼容外部松耦合分组插件 [data-clover-folder-item]) */
+/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；兼容 ThemeCore [data-ct-sidebar-entry] 与旧版 [data-clover-folder-item]) */
 body .sidebar .nav .nav-item:not(.nav-item-weather),
+body .sidebar .nav [data-ct-sidebar-entry="1"],
 body .sidebar .nav [data-clover-folder-item="1"] {
     width: 100% !important;
     height: 58px !important;
@@ -266,11 +299,13 @@ body .sidebar .nav [data-clover-folder-item="1"] {
     transition: background-color var(--tg-transition-fast), color var(--tg-transition-fast);
 }
 
+body .sidebar .nav [data-ct-sidebar-entry="1"]:hover,
 body .sidebar .nav [data-clover-folder-item="1"]:hover {
     background-color: var(--tg-sidebar-hover) !important;
     color: #FFFFFF !important;
 }
 
+body .sidebar .nav [data-ct-sidebar-entry="1"][data-ct-sidebar-active="true"],
 body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
     background-color: var(--tg-sidebar-active) !important;
     color: var(--tg-sidebar-icon-active) !important;

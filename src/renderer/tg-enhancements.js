@@ -4,7 +4,7 @@
  */
 
 import { chat, dom, log } from 'clover:renderer';
-import { PLUGIN_ID, PLUGIN_META } from '../shared/defaults.js';
+import { DEFAULT_DRAWER_ORDER, PLUGIN_ID, PLUGIN_META } from '../shared/defaults.js';
 
 const logger = log(PLUGIN_ID);
 
@@ -393,6 +393,15 @@ function openNativeProfileCard() {
     return false;
 }
 
+function openNativeOnlineStatus() {
+    const statusIcon = document.querySelector('.topbar .avatar__status, .topbar .user-avatar .avatar__status');
+    if (statusIcon instanceof HTMLElement) {
+        statusIcon.click();
+        return true;
+    }
+    return openNativeProfileCard();
+}
+
 function findComposerBarIcon(ariaKeyword) {
     const inputArea = document.querySelector('.chat-input-area');
     if (!inputArea) return null;
@@ -501,13 +510,15 @@ export function createTgEnhancementsController(configStore) {
     // 2. 侧滑主菜单抽屉状态与增量缓存
     let drawerBackdrop = null;
     let drawerEl = null;
+    let drawerListEl = null;
     let drawerSwitchEl = null;
     let drawerAvatarEl = null;
     let drawerNameEl = null;
     let drawerSubEl = null;
     let drawerFoldersBtn = null;
-    /** @type {Array<{ btn: HTMLElement, kw: string }>} */
-    let drawerNavItems = [];
+    /** @type {Map<string, { btn: HTMLElement, kw: string, isFolders: boolean }>} */
+    let drawerItemMap = new Map();
+    let cachedDrawerLayoutSig = '';
     let drawerOpen = false;
     let hamburgerBtn = null;
 
@@ -516,8 +527,6 @@ export function createTgEnhancementsController(configStore) {
     let cachedDrawerAvatarSrc = null;
     let cachedDrawerName = null;
     let cachedDrawerSub = null;
-    let cachedDrawerFoldersVisible = null;
-    let cachedDrawerNavVisible = new WeakMap();
 
     // 3. 顶栏双行 + 历史搜索 + 右栏一键切换状态
     let searchMsgBtn = null;
@@ -575,8 +584,7 @@ export function createTgEnhancementsController(configStore) {
         cachedDrawerAvatarSrc = null;
         cachedDrawerName = null;
         cachedDrawerSub = null;
-        cachedDrawerFoldersVisible = null;
-        cachedDrawerNavVisible = new WeakMap();
+        cachedDrawerLayoutSig = '';
     };
 
     const clearPendingTransientActions = () => {
@@ -793,25 +801,34 @@ export function createTgEnhancementsController(configStore) {
             }
         }
 
-        // 动态去重：仅在抽屉打开瞬间评估侧栏可见性，且仅当状态变化时写入 style.display
-        for (const { btn, kw } of drawerNavItems) {
-            const visibleOnRail = isNativeSidebarItemVisible(kw);
-            if (cachedDrawerNavVisible.get(btn) !== visibleOnRail) {
-                cachedDrawerNavVisible.set(btn, visibleOnRail);
-                const nextDisplay = visibleOnRail ? 'none' : '';
-                if (btn.style.display !== nextDisplay) {
-                    btn.style.display = nextDisplay;
+        // 按配置重排抽屉条目顺序，并同步用户隐藏项、侧栏动态去重与分组插件可见性
+        if (drawerListEl && drawerItemMap.size > 0) {
+            const order = Array.isArray(currentCfg.drawerOrder) && currentCfg.drawerOrder.length
+                ? currentCfg.drawerOrder
+                : DEFAULT_DRAWER_ORDER;
+            const hiddenSet = new Set(Array.isArray(currentCfg.drawerHidden) ? currentCfg.drawerHidden : []);
+            const hasFoldersPlugin = document.documentElement?.dataset?.cloverFoldersActive === '1';
+
+            const orderSig = order.join(',');
+            if (cachedDrawerLayoutSig !== orderSig) {
+                cachedDrawerLayoutSig = orderSig;
+                for (const id of order) {
+                    const entry = drawerItemMap.get(id);
+                    if (entry) drawerListEl.append(entry.btn);
                 }
             }
-        }
 
-        if (drawerFoldersBtn) {
-            const hasFoldersPlugin = document.documentElement?.dataset?.cloverFoldersActive === '1';
-            if (cachedDrawerFoldersVisible !== hasFoldersPlugin) {
-                cachedDrawerFoldersVisible = hasFoldersPlugin;
-                const nextDisplay = hasFoldersPlugin ? '' : 'none';
-                if (drawerFoldersBtn.style.display !== nextDisplay) {
-                    drawerFoldersBtn.style.display = nextDisplay;
+            for (const [id, entry] of drawerItemMap.entries()) {
+                let hide = hiddenSet.has(id);
+                if (!hide && entry.kw) {
+                    hide = isNativeSidebarItemVisible(entry.kw);
+                }
+                if (!hide && entry.isFolders) {
+                    hide = !hasFoldersPlugin;
+                }
+                const nextDisplay = hide ? 'none' : '';
+                if (entry.btn.style.display !== nextDisplay) {
+                    entry.btn.style.display = nextDisplay;
                 }
             }
         }
@@ -867,7 +884,24 @@ export function createTgEnhancementsController(configStore) {
         drawerNameEl.className = 'qq-tg-drawer__name';
         drawerNameEl.textContent = 'QQ Desktop';
 
-        profileBtn.append(drawerAvatarEl, drawerNameEl);
+        const statusBtn = document.createElement('button');
+        statusBtn.type = 'button';
+        statusBtn.className = 'qq-tg-drawer__status-btn';
+        statusBtn.title = '切换 QQ 在线状态';
+        statusBtn.textContent = '在线状态';
+        statusBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeDrawer();
+            setTimeout(() => {
+                if (!disposed) openNativeOnlineStatus();
+            }, 0);
+        });
+
+        const nameRow = document.createElement('div');
+        nameRow.className = 'qq-tg-drawer__name-row';
+        nameRow.append(drawerNameEl, statusBtn);
+
+        profileBtn.append(drawerAvatarEl, nameRow);
 
         drawerSubEl = document.createElement('button');
         drawerSubEl.type = 'button';
@@ -923,16 +957,23 @@ export function createTgEnhancementsController(configStore) {
 
         const list = document.createElement('div');
         list.className = 'qq-tg-drawer__list';
-        drawerNavItems = [];
+        drawerListEl = list;
+        drawerItemMap = new Map();
         drawerFoldersBtn = null;
 
-        const addItem = (iconSvg, label, onClick, { extraRight = null, nativeKeyword = '', extraAttrs = null } = {}) => {
+        const addItem = (
+            id,
+            iconSvg,
+            label,
+            onClick,
+            { extraRight = null, nativeKeyword = '', isFolders = false, extraAttrs = null } = {},
+        ) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'qq-tg-drawer__item';
+            btn.dataset.drawerId = id;
             if (nativeKeyword) {
                 btn.setAttribute('data-native-keyword', nativeKeyword);
-                drawerNavItems.push({ btn, kw: nativeKeyword });
             }
             if (extraAttrs) {
                 for (const [k, v] of Object.entries(extraAttrs)) btn.setAttribute(k, v);
@@ -949,56 +990,57 @@ export function createTgEnhancementsController(configStore) {
             btn.append(iconSpan, labelSpan);
             if (extraRight) btn.append(extraRight);
             btn.addEventListener('click', onClick);
+            drawerItemMap.set(id, { btn, kw: nativeKeyword, isFolders });
             list.append(btn);
             return btn;
         };
 
-        addItem(DRAWER_ICONS.chat, '所有消息', () => {
+        addItem('chat', DRAWER_ICONS.chat, '所有消息', () => {
             closeDrawer();
             clickNativeNav('消息');
         }, { nativeKeyword: '消息' });
-        addItem(DRAWER_ICONS.contacts, '联系人', () => {
+        addItem('contacts', DRAWER_ICONS.contacts, '联系人', () => {
             closeDrawer();
             clickNativeNav('联系人');
         }, { nativeKeyword: '联系人' });
-        addItem(DRAWER_ICONS.guild, '腾讯频道', () => {
+        addItem('guild', DRAWER_ICONS.guild, '腾讯频道', () => {
             closeDrawer();
             clickNativeNav('频道');
         }, { nativeKeyword: '频道' });
-        addItem(DRAWER_ICONS.qzone, 'QQ 空间', () => {
+        addItem('qzone', DRAWER_ICONS.qzone, 'QQ 空间', () => {
             closeDrawer();
             clickNativeNav('空间');
         }, { nativeKeyword: '空间' });
-        drawerFoldersBtn = addItem(DRAWER_ICONS.folders, '管理聊天分组', () => {
+        drawerFoldersBtn = addItem('folders', DRAWER_ICONS.folders, '管理聊天分组', () => {
             closeDrawer();
             window.dispatchEvent(new CustomEvent('clover:folders:open-manager'));
-        }, { extraAttrs: { 'data-clover-folders-entry': '1' } });
+        }, { isFolders: true, extraAttrs: { 'data-clover-folders-entry': '1' } });
         drawerFoldersBtn.style.display = 'none';
-        addItem(DRAWER_ICONS.saved, '收藏', () => {
+        addItem('saved', DRAWER_ICONS.saved, '收藏', () => {
             closeDrawer();
             setTimeout(() => {
                 if (!disposed) triggerNativeMoreMenuItem({ selector: '.item-collection' });
             }, 0);
         });
-        addItem(DRAWER_ICONS.files, '文件', () => {
+        addItem('files', DRAWER_ICONS.files, '文件', () => {
             closeDrawer();
             setTimeout(() => {
                 if (!disposed) triggerNativeMoreMenuItem({ selector: '.item-folder' });
             }, 0);
         });
-        addItem(DRAWER_ICONS.history, '聊天记录管理', () => {
+        addItem('history', DRAWER_ICONS.history, '聊天记录管理', () => {
             closeDrawer();
             setTimeout(() => {
                 if (!disposed) triggerNativeMoreMenuItem({ text: '聊天记录管理' });
             }, 0);
         });
-        addItem(DRAWER_ICONS.settings, '设置', () => {
+        addItem('settings', DRAWER_ICONS.settings, '设置', () => {
             closeDrawer();
             setTimeout(() => {
                 if (!disposed) triggerNativeMoreMenuItem({ text: '设置' });
             }, 0);
         });
-        addItem(DRAWER_ICONS.lock, '锁定', () => {
+        addItem('lock', DRAWER_ICONS.lock, '锁定', () => {
             closeDrawer();
             setTimeout(() => {
                 if (!disposed) triggerNativeMoreMenuItem({ text: '锁定' });
@@ -1008,6 +1050,7 @@ export function createTgEnhancementsController(configStore) {
         drawerSwitchEl = document.createElement('span');
         drawerSwitchEl.className = 'qq-tg-drawer__switch';
         addItem(
+            'night',
             DRAWER_ICONS.moon,
             '夜间模式',
             () => {
@@ -1044,12 +1087,13 @@ export function createTgEnhancementsController(configStore) {
         drawerBackdrop = null;
         drawerEl?.remove();
         drawerEl = null;
+        drawerListEl = null;
         drawerSwitchEl = null;
         drawerAvatarEl = null;
         drawerNameEl = null;
         drawerSubEl = null;
         drawerFoldersBtn = null;
-        drawerNavItems = [];
+        drawerItemMap = new Map();
         resetDrawerCaches();
     };
 
