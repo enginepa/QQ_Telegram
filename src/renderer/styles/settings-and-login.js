@@ -490,21 +490,6 @@ export function buildSettingsCss(config) {
     border-top: 1px solid var(--tg-divider, rgba(128, 128, 128, 0.16));
 }
 
-.qq-tg-dwm-zone-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.qq-tg-dwm-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 3px;
-    display: inline-block;
-    flex-shrink: 0;
-    border: 1px solid rgba(128, 128, 128, 0.35);
-}
-
 .qq-tg-dwm-zones {
     display: flex;
     flex-direction: column;

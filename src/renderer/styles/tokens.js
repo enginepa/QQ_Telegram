@@ -157,6 +157,9 @@ function buildPresetVarBlock(preset, usePattern) {
     --tg-dwm-elevated-fill: rgba(255, 255, 255, 0.68);
     --tg-dwm-canvas-fill: rgba(240, 244, 248, 0.34);
     --tg-dwm-hairline: rgba(0, 0, 0, 0.08);
+    --tg-glass-fill: rgba(255, 255, 255, 0.56);
+    --tg-glass-fill-strong: rgba(255, 255, 255, 0.68);
+    --tg-glass-border: rgba(255, 255, 255, 0.45);
     --tg-sender-color-0: #1D74C6;
     --tg-sender-color-1: #2E8B3D;
     --tg-sender-color-2: #C93D47;
@@ -367,6 +370,9 @@ function buildPresetVarBlock(preset, usePattern) {
     --tg-dwm-elevated-fill: rgba(28, 39, 51, 0.64);
     --tg-dwm-canvas-fill: rgba(20, 29, 38, 0.32);
     --tg-dwm-hairline: rgba(255, 255, 255, 0.08);
+    --tg-glass-fill: rgba(28, 39, 51, 0.54);
+    --tg-glass-fill-strong: rgba(28, 39, 51, 0.66);
+    --tg-glass-border: rgba(255, 255, 255, 0.09);
     --tg-sender-color-0: #6AB2F2;
     --tg-sender-color-1: #7BC862;
     --tg-sender-color-2: #E17076;
@@ -576,6 +582,9 @@ function buildPresetVarBlock(preset, usePattern) {
     --tg-dwm-elevated-fill: rgba(23, 33, 43, 0.64);
     --tg-dwm-canvas-fill: rgba(14, 22, 33, 0.30);
     --tg-dwm-hairline: rgba(255, 255, 255, 0.08);
+    --tg-glass-fill: rgba(23, 33, 43, 0.54);
+    --tg-glass-fill-strong: rgba(23, 33, 43, 0.66);
+    --tg-glass-border: rgba(255, 255, 255, 0.08);
     --tg-sender-color-0: #6AB2F2;
     --tg-sender-color-1: #7BC862;
     --tg-sender-color-2: #E17076;
@@ -785,6 +794,9 @@ export function buildTokensCss(config, runtimeCtx = {}) {
     const msgFontSize = Number.isFinite(Number(config.messageFontSize))
         ? Math.max(12, Math.min(20, Math.round(Number(config.messageFontSize))))
         : 14;
+    const glassBlur = Number.isFinite(Number(config.wallpaperGlassBlur))
+        ? Math.max(6, Math.min(32, Math.round(Number(config.wallpaperGlassBlur))))
+        : 18;
     const wallpaperMode = config.wallpaperMode || (config.chatBackground === 'pattern' ? 'pattern' : 'solid');
     const usePattern = wallpaperMode === 'pattern';
     const customAccent = config.accentColor && config.accentColor !== 'default' ? config.accentColor : '';
@@ -801,16 +813,23 @@ html body.q-theme-tokens-dark {
     --tg-bubble-radius: ${bubbleRadius}px;
     --tg-bubble-tail-radius: ${tailRadius}px;
     --tg-msg-font-size: ${msgFontSize}px;
+    --tg-glass-blur: ${glassBlur}px;
     --tg-card-radius: 10px;
     --tg-control-radius: 8px;
     --tg-pill-radius: 999px;
-    --tg-list-item-radius: 0px;
+    --tg-list-item-radius: 10px;
     --tg-topbar-height: 28px;
     --tg-header-height: 54px;
     --tg-sidebar-width: 72px;
     --tg-reading-max-width: 920px;
     --tg-transition-fast: 120ms ease;
     --tg-transition-normal: 140ms ease;
+    /* 桥接 ChatFolders 公开覆写变量，统一侧栏分组轨与筛选列表圆角、边距与透明底壳 */
+    --clover-cf-rail-bg: transparent;
+    --clover-cf-row-radius: 10px;
+    --clover-cf-row-margin: 2px 6px;
+    --clover-cf-control-radius: 8px;
+    --clover-cf-modal-radius: 12px;
 }`;
 
     const buildFullPresetBlock = (preset) => {

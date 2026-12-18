@@ -905,21 +905,24 @@ body .forward-ops .op-icon svg {
 body .forward-ops .op-icon:hover:not([aria-disabled="true"]):not(:disabled) {
     background-color: var(--tg-bg-hover) !important;
 }
-${config.experimentalDwmEnabled === true ? buildChatDwmCss(config) : ''}
+${config.experimentalBackdropEnabled === true ? buildChatSurfaceCss(config) : ''}
 `;
 }
 
-function buildChatDwmCss(config) {
-    const zHeader = config.dwmZoneChatHeader === true;
-    const zCanvas = config.dwmZoneChatCanvas === true;
-    const zComposer = config.dwmZoneComposer === true;
-    if (!zHeader && !zCanvas && !zComposer) return '';
+function buildChatSurfaceCss(config) {
+    const sSearch = config.surfaceSearch || 'dwm';
+    const sList = config.surfaceList || 'dwm';
+    const sHeader = config.surfaceChatHeader || 'solid';
+    const sCanvas = config.surfaceChatCanvas || 'solid';
+    const sComposer = config.surfaceComposer || 'solid';
+
+    const leftGlass = sSearch === 'glass' || sList === 'glass';
+    const rightGlass = sHeader === 'glass' || sComposer === 'glass';
+    const rightDwm = sHeader === 'dwm' || sCanvas === 'dwm' || sComposer === 'dwm';
+    if (!leftGlass && !rightGlass && !rightDwm) return '';
 
     const chunks = [`
-/* ==================== 实验性 DWM 材质透传（右侧聊天区） ==================== */
-html body .global-container .container-content .container-content-view[class],
-html body.is-colorful-theme .global-container .container-content .container-content-view[class],
-html body[q-theme="dark"] .global-container .container-content .container-content-view[class],
+/* ==================== 实验性界面材质与聊天背景毛玻璃（右侧聊天区） ==================== */
 html body .aio,
 html body .aio-independent,
 html body .chat-content-frame,
@@ -930,9 +933,79 @@ html body .chat-container .container-content {
 }
 `];
 
-    if (zHeader) {
+    if (rightDwm && !leftGlass) {
         chunks.push(`
-/* 灰区：右侧聊天顶栏透出 DWM */
+html body .global-container .container-content .container-content-view[class],
+html body.is-colorful-theme .global-container .container-content .container-content-view[class],
+html body[q-theme="dark"] .global-container .container-content .container-content-view[class] {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+`);
+    }
+
+    if (rightGlass && !leftGlass && sCanvas !== 'dwm') {
+        chunks.push(`
+/* 仅右侧启用聊天背景毛玻璃时，将连续壁纸层挂在右侧主区与独立聊天窗上，避免遮挡左侧 DWM */
+html body .two-col-layout .two-col-layout__main,
+html body .aio-independent {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    background-color: var(--tg-bg-chat) !important;
+}
+
+html body .two-col-layout .two-col-layout__main::before,
+html body .aio-independent::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -24px !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: var(--tg-bg-chat);
+    background-image: var(--tg-wallpaper-image, none);
+    background-size: var(--tg-wallpaper-size, auto);
+    background-repeat: var(--tg-wallpaper-repeat, repeat);
+    background-position: var(--tg-wallpaper-position, center center);
+    filter: blur(var(--tg-wallpaper-blur, 0px));
+    transform: translateZ(0);
+}
+
+html body .two-col-layout .two-col-layout__main::after,
+html body .aio-independent::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: rgba(8, 13, 20, var(--tg-wallpaper-darken, 0));
+}
+
+html body .two-col-layout .two-col-layout__main > *,
+html body .aio-independent > * {
+    position: relative;
+    z-index: 1;
+}
+`);
+    }
+
+    if ((leftGlass || rightGlass) && sCanvas !== 'dwm') {
+        chunks.push(`
+/* 聊天背景已由外层连续画布承载，透明化 .chat-msg-area 避免接缝与双重压暗 */
+html body .chat-msg-area {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+html body .chat-msg-area::before,
+html body .chat-msg-area::after {
+    display: none !important;
+}
+`);
+    }
+
+    if (sHeader === 'dwm') {
+        chunks.push(`
 html body .panel-header.chat-header-native,
 html body .chat-header {
     background: var(--tg-dwm-elevated-fill) !important;
@@ -940,11 +1013,21 @@ html body .chat-header {
     border-bottom: 1px solid var(--tg-dwm-hairline) !important;
 }
 `);
+    } else if (sHeader === 'glass') {
+        chunks.push(`
+html body .panel-header.chat-header-native,
+html body .chat-header {
+    background: var(--tg-glass-fill-strong) !important;
+    background-color: var(--tg-glass-fill-strong) !important;
+    backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.4) !important;
+    -webkit-backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.4) !important;
+    border-bottom: 1px solid var(--tg-glass-border) !important;
+}
+`);
     }
 
-    if (zCanvas) {
+    if (sCanvas === 'dwm') {
         chunks.push(`
-/* 黑区：右侧聊天消息画布透出 DWM（覆盖不透明壁纸，保留低不透明度可读底色） */
 html body .chat-msg-area {
     background: var(--tg-dwm-canvas-fill) !important;
     background-color: var(--tg-dwm-canvas-fill) !important;
@@ -961,14 +1044,24 @@ html body .chat-msg-area::after {
 `);
     }
 
-    if (zComposer) {
+    if (sComposer === 'dwm') {
         chunks.push(`
-/* 蓝区：右侧底部输入框区域透出 DWM */
 html body .chat-input-area,
 html body .chat-input-area.miracle-background {
     background: var(--tg-dwm-elevated-fill) !important;
     background-color: var(--tg-dwm-elevated-fill) !important;
     border-top: 1px solid var(--tg-dwm-hairline) !important;
+}
+`);
+    } else if (sComposer === 'glass') {
+        chunks.push(`
+html body .chat-input-area,
+html body .chat-input-area.miracle-background {
+    background: var(--tg-glass-fill-strong) !important;
+    background-color: var(--tg-glass-fill-strong) !important;
+    backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.4) !important;
+    -webkit-backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.4) !important;
+    border-top: 1px solid var(--tg-glass-border) !important;
 }
 `);
     }

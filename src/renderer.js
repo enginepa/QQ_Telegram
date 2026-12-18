@@ -174,6 +174,14 @@ html body.q-theme-tokens-dark {
     const unregisterSettings = registerTelegramSettingsPage(configStore, core, wallpaperState);
     const { WINDOW_KIND_PRESETS } = core.selectors;
 
+    const hasAnyDwmSurface = (cfg) =>
+        cfg.surfaceShell === 'dwm' ||
+        cfg.surfaceSearch === 'dwm' ||
+        cfg.surfaceList === 'dwm' ||
+        cfg.surfaceChatHeader === 'dwm' ||
+        cfg.surfaceChatCanvas === 'dwm' ||
+        cfg.surfaceComposer === 'dwm';
+
     const unregisterTheme = core.registerTheme(PLUGIN_ID, {
         configStore,
         materialPolicy: (cfg) => {
@@ -183,7 +191,7 @@ html body.q-theme-tokens-dark {
                     : cfg.themePreset === 'night' || cfg.themePreset === 'tinted'
                       ? 'dark'
                       : 'auto';
-            if (!cfg.enabled || !cfg.experimentalDwmEnabled) {
+            if (!cfg.enabled || !cfg.experimentalBackdropEnabled || !hasAnyDwmSurface(cfg)) {
                 return { material: 'none', themeMode };
             }
             return {

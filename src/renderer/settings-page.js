@@ -1038,111 +1038,168 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                     ]),
                 );
 
-                // 7. 实验性功能（默认折叠，提供 ThemeCore DWM 材质与 WinUI 3 六区透传）
+                // 7. 实验性功能（合并 DWM 系统材质与聊天背景毛玻璃，按界面区域独立配置）
                 const expDetails = document.createElement('details');
                 expDetails.className = 'qq-tg-details';
-                if (cfg.experimentalDwmEnabled) {
+                if (cfg.experimentalBackdropEnabled) {
                     expDetails.open = true;
                 }
                 const expSummary = document.createElement('summary');
                 expSummary.className = 'qq-tg-details__summary';
-                expSummary.textContent = '实验性功能（Windows DWM 材质透传）';
+                expSummary.textContent = '实验性功能（界面材质与毛玻璃）';
                 const expBody = document.createElement('div');
                 expBody.className = 'qq-tg-details__body';
 
                 const expNote = document.createElement('div');
                 expNote.className = 'qq-tg-exp-note';
                 expNote.textContent =
-                    '由 ThemeCore 托管 Windows 11 DWM 系统材质。总开关默认关闭；下方六个区域已按 WinUI 3 分层规范预设，开启总开关后立即生效。';
+                    '统一控制各界面区域的表面效果：可按区域分别选择「实色」、「聊天背景毛玻璃」或「系统 DWM 材质」。仅当至少一个区域选择 DWM 时才会向 ThemeCore 申请系统透明材质。';
 
-                const makeZoneTitle = (colorHex, label) => {
-                    const wrap = document.createElement('span');
-                    wrap.className = 'qq-tg-dwm-zone-title';
-                    const dot = document.createElement('span');
-                    dot.className = 'qq-tg-dwm-dot';
-                    dot.style.backgroundColor = colorHex;
-                    const text = document.createElement('span');
-                    text.textContent = label;
-                    wrap.append(dot, text);
-                    return wrap;
-                };
+                const allModeOptions = [
+                    { value: 'solid', label: '实色' },
+                    { value: 'glass', label: '聊天背景毛玻璃' },
+                    { value: 'dwm', label: '系统 DWM 材质' },
+                ];
+                const shellModeOptions = [
+                    { value: 'solid', label: '实色' },
+                    { value: 'dwm', label: '系统 DWM 材质' },
+                ];
+                const canvasModeOptions = [
+                    { value: 'solid', label: '主题壁纸' },
+                    { value: 'dwm', label: '系统 DWM 材质' },
+                ];
 
-                const dwmZoneDefs = [
+                const surfaceDefs = [
                     {
-                        key: 'dwmZoneShell',
-                        color: '#EF4444',
-                        title: '顶栏与左侧导航栏（红区）',
-                        tip: 'WinUI 3 基础层（默认开启）：全透明透出 DWM 材质，并启用内圆角分层',
+                        key: 'surfaceShell',
+                        title: '顶栏与左侧导航栏',
+                        tip: '包含窗口顶部条、左侧导航按钮与聊天分组轨',
+                        options: shellModeOptions,
                     },
                     {
-                        key: 'dwmZoneSearch',
-                        color: '#F59E0B',
-                        title: '会话列表搜索栏（橙区）',
-                        tip: 'WinUI 3 悬浮层（默认开启）：半透明透出 DWM，与下方会话列表衔接',
+                        key: 'surfaceSearch',
+                        title: '搜索栏',
+                        tip: '会话列表顶部的搜索框区域',
+                        options: allModeOptions,
                     },
                     {
-                        key: 'dwmZoneList',
-                        color: '#84CC16',
-                        title: '左侧会话列表区（绿区）',
-                        tip: 'WinUI 3 悬浮层（默认开启）：半透明透出 DWM，保留头像与未读角标对比度',
+                        key: 'surfaceList',
+                        title: '左侧会话列表',
+                        tip: '近期会话列表及 ChatFolders 分组筛选列表',
+                        options: allModeOptions,
                     },
                     {
-                        key: 'dwmZoneChatHeader',
-                        color: '#9CA3AF',
-                        title: '右侧聊天顶栏（灰区）',
-                        tip: 'WinUI 3 内容顶栏（默认关闭）：开启后顶栏转为半透明透出 DWM',
+                        key: 'surfaceChatHeader',
+                        title: '聊天顶栏',
+                        tip: '右侧对话窗口顶部标题栏与操作按钮区',
+                        options: allModeOptions,
                     },
                     {
-                        key: 'dwmZoneChatCanvas',
-                        color: '#1F2937',
-                        title: '右侧聊天消息画布（黑区）',
-                        tip: 'WinUI 3 内容画布（默认关闭）：开启后将覆盖不透明壁纸，使消息背景透出 DWM',
+                        key: 'surfaceChatCanvas',
+                        title: '聊天消息背景',
+                        tip: '选择系统 DWM 材质时将覆盖不透明壁纸以透出系统背景',
+                        options: canvasModeOptions,
                     },
                     {
-                        key: 'dwmZoneComposer',
-                        color: '#0EA5E9',
-                        title: '右侧底部输入栏（蓝区）',
-                        tip: 'WinUI 3 输入区域（默认关闭）：开启后输入栏转为半透明透出 DWM',
+                        key: 'surfaceComposer',
+                        title: '底部输入栏',
+                        tip: '右侧聊天窗口底部的消息输入与发送区域',
+                        options: allModeOptions,
                     },
                 ];
 
                 const zoneWrap = document.createElement('div');
-                zoneWrap.className = `qq-tg-dwm-zones${cfg.experimentalDwmEnabled ? '' : ' qq-tg-dwm-zones--inactive'}`;
+                zoneWrap.className = `qq-tg-dwm-zones${cfg.experimentalBackdropEnabled ? '' : ' qq-tg-dwm-zones--inactive'}`;
 
-                for (const z of dwmZoneDefs) {
-                    const zoneRow = row({
-                        title: z.title,
-                        tip: z.tip,
-                        tail: toggle({
-                            checked: Boolean(cfg[z.key]),
-                            onChange: (val) => void patchAndToast({ [z.key]: val }),
+                for (const item of surfaceDefs) {
+                    zoneWrap.append(
+                        row({
+                            title: item.title,
+                            tip: item.tip,
+                            tail: select({
+                                value: cfg[item.key] || 'solid',
+                                options: item.options,
+                                onChange: (val) => void patchAndToast({ [item.key]: val }),
+                            }),
                         }),
-                    });
-                    const titleNode = zoneRow.querySelector('.clovernt-row__title');
-                    if (titleNode) {
-                        titleNode.replaceChildren(makeZoneTitle(z.color, z.title));
-                    }
-                    zoneWrap.append(zoneRow);
+                    );
                 }
+
+                const glassBlurSlider = createSliderControl({
+                    min: 6,
+                    max: 32,
+                    step: 1,
+                    value: Number.isFinite(Number(cfg.wallpaperGlassBlur)) ? Number(cfg.wallpaperGlassBlur) : 18,
+                    unit: 'px',
+                    onCommit: (wallpaperGlassBlur) => void patchAndToast({ wallpaperGlassBlur }),
+                });
+
+                const presetBtnRow = document.createElement('div');
+                presetBtnRow.className = 'qq-tg-btn-row';
+                presetBtnRow.append(
+                    createTgButton('WinUI 3 分层预设', 'secondary', () =>
+                        void patchAndToast(
+                            {
+                                experimentalDwmMaterial: 'tabbed',
+                                surfaceShell: 'dwm',
+                                surfaceSearch: 'dwm',
+                                surfaceList: 'dwm',
+                                surfaceChatHeader: 'solid',
+                                surfaceChatCanvas: 'solid',
+                                surfaceComposer: 'solid',
+                            },
+                            '已应用 WinUI 3 分层预设',
+                            { rebuild: true },
+                        ),
+                    ),
+                    createTgButton('聊天背景毛玻璃预设', 'secondary', () =>
+                        void patchAndToast(
+                            {
+                                surfaceShell: 'solid',
+                                surfaceSearch: 'glass',
+                                surfaceList: 'glass',
+                                surfaceChatHeader: 'glass',
+                                surfaceChatCanvas: 'solid',
+                                surfaceComposer: 'glass',
+                            },
+                            '已应用聊天背景毛玻璃预设',
+                            { rebuild: true },
+                        ),
+                    ),
+                    createTgButton('全部实色', 'secondary', () =>
+                        void patchAndToast(
+                            {
+                                surfaceShell: 'solid',
+                                surfaceSearch: 'solid',
+                                surfaceList: 'solid',
+                                surfaceChatHeader: 'solid',
+                                surfaceChatCanvas: 'solid',
+                                surfaceComposer: 'solid',
+                            },
+                            '已将所有区域恢复为实色',
+                            { rebuild: true },
+                        ),
+                    ),
+                );
 
                 expBody.append(
                     expNote,
                     row({
-                        title: '启用 Windows DWM 材质透传',
-                        tip: '默认关闭；关闭时不请求系统透明材质且不产生额外开销',
+                        title: '启用自定义界面材质与毛玻璃',
+                        tip: '默认关闭；关闭时不申请系统 DWM 透明材质且不产生额外渲染开销',
                         tail: toggle({
-                            checked: cfg.experimentalDwmEnabled === true,
-                            onChange: (experimentalDwmEnabled) =>
+                            checked: cfg.experimentalBackdropEnabled === true,
+                            onChange: (experimentalBackdropEnabled) =>
                                 void patchAndToast(
-                                    { experimentalDwmEnabled },
-                                    experimentalDwmEnabled ? '已启用 DWM 材质透传' : '已关闭 DWM 材质透传',
+                                    { experimentalBackdropEnabled },
+                                    experimentalBackdropEnabled ? '已启用界面材质与毛玻璃' : '已关闭界面材质与毛玻璃',
                                     { rebuild: true },
                                 ),
                         }),
                     }),
                     row({
-                        title: 'DWM 材质类型',
-                        tip: '推荐使用 Mica Alt（Tabbed），更贴近 Windows 11 导航框架层次',
+                        title: '系统 DWM 材质类型',
+                        tip: '仅在任意区域设为「系统 DWM 材质」时生效，推荐 Mica Alt',
                         tail: select({
                             value: cfg.experimentalDwmMaterial || 'tabbed',
                             options: [
@@ -1154,25 +1211,16 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                                 void patchAndToast({ experimentalDwmMaterial }),
                         }),
                     }),
+                    row({
+                        title: '毛玻璃模糊强度',
+                        tip: '控制设为「聊天背景毛玻璃」区域的背景模糊半径（6–32px）',
+                        tail: glassBlurSlider.wrap,
+                    }),
                     zoneWrap,
                     row({
-                        title: '恢复 WinUI 3 默认分区',
-                        tip: '重置为红/橙/绿区开启，灰/黑/蓝区关闭，材质设为 Mica Alt',
-                        tail: createTgButton('恢复默认', 'secondary', () =>
-                            void patchAndToast(
-                                {
-                                    experimentalDwmMaterial: 'tabbed',
-                                    dwmZoneShell: true,
-                                    dwmZoneSearch: true,
-                                    dwmZoneList: true,
-                                    dwmZoneChatHeader: false,
-                                    dwmZoneChatCanvas: false,
-                                    dwmZoneComposer: false,
-                                },
-                                '已恢复 WinUI 3 默认分区配置',
-                                { rebuild: true },
-                            ),
-                        ),
+                        title: '快捷材质预设',
+                        tip: '一键切换 WinUI 3 分层、纯聊天背景毛玻璃或全部实色',
+                        tail: presetBtnRow,
                     }),
                 );
 

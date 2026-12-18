@@ -294,10 +294,22 @@ body .sidebar .func-menu .func-menu__item_wrap {
     width: 100% !important;
 }
 
-/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；内缩圆角胶囊态 + 3px 左侧指示条；兼容 ThemeCore [data-ct-sidebar-entry] 与旧版 [data-clover-folder-item]) */
+/* 侧边栏文件夹化 (对齐 window.style: windowFiltersWidth 72px + 图标+10px标签；内缩圆角胶囊态 + 3px 左侧指示条；兼容 ThemeCore [data-ct-sidebar-entry] 与 ChatFolders .cf-rail/.cf-folder-item) */
+body .sidebar .nav .cf-rail {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-top: 1px solid var(--tg-divider) !important;
+    padding: 4px 0 !important;
+}
+
+body .sidebar .nav .cf-rail .cf-rail__list {
+    gap: 0 !important;
+}
+
 body .sidebar .nav .nav-item:not(.nav-item-weather),
 body .sidebar .nav [data-ct-sidebar-entry="1"],
-body .sidebar .nav [data-clover-folder-item="1"] {
+body .sidebar .nav [data-clover-folder-item="1"],
+body .sidebar .nav .cf-folder-item {
     width: calc(100% - 12px) !important;
     height: 54px !important;
     min-width: 0 !important;
@@ -320,13 +332,15 @@ body .sidebar .nav [data-clover-folder-item="1"] {
 }
 
 body .sidebar .nav [data-ct-sidebar-entry="1"]:hover,
-body .sidebar .nav [data-clover-folder-item="1"]:hover {
+body .sidebar .nav [data-clover-folder-item="1"]:hover,
+body .sidebar .nav .cf-folder-item:hover {
     background-color: var(--tg-sidebar-hover) !important;
     color: #FFFFFF !important;
 }
 
 body .sidebar .nav [data-ct-sidebar-entry="1"][data-ct-sidebar-active="true"],
-body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
+body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"],
+body .sidebar .nav .cf-folder-item[data-folder-active="true"] {
     background-color: var(--tg-sidebar-active) !important;
     color: var(--tg-sidebar-icon-active) !important;
 }
@@ -336,7 +350,8 @@ body .sidebar .nav .nav-item[aria-selected="true"]::before,
 body .sidebar .nav .nav-item[data-active="true"]::before,
 body .sidebar .nav .nav-item:has(.tab-item-mask.is-active)::before,
 body .sidebar .nav [data-ct-sidebar-entry="1"][data-ct-sidebar-active="true"]::before,
-body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"]::before {
+body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"]::before,
+body .sidebar .nav .cf-folder-item[data-folder-active="true"]::before {
     content: "" !important;
     position: absolute !important;
     left: 0 !important;
@@ -831,16 +846,25 @@ body .recent-contact-item .summary-bubble .q-badge-text {
 `);
     }
 
-    return parts.join('\n') + (config.experimentalDwmEnabled === true ? buildMainShellDwmCss(config) : '');
+    return parts.join('\n') + (config.experimentalBackdropEnabled === true ? buildMainShellSurfaceCss(config) : '');
 }
 
-function buildMainShellDwmCss(config) {
-    const zShell = config.dwmZoneShell !== false;
-    const zSearch = config.dwmZoneSearch !== false;
-    const zList = config.dwmZoneList !== false;
+function buildMainShellSurfaceCss(config) {
+    const sShell = config.surfaceShell || 'dwm';
+    const sSearch = config.surfaceSearch || 'dwm';
+    const sList = config.surfaceList || 'dwm';
+    const sHeader = config.surfaceChatHeader || 'solid';
+    const sCanvas = config.surfaceChatCanvas || 'solid';
+    const sComposer = config.surfaceComposer || 'solid';
 
-    const chunks = [`
-/* ==================== 实验性 DWM 材质透传（根容器与主窗口壳层） ==================== */
+    const anyDwm = [sShell, sSearch, sList, sHeader, sCanvas, sComposer].includes('dwm');
+    const leftGlass = sSearch === 'glass' || sList === 'glass';
+
+    const chunks = [];
+
+    if (anyDwm) {
+        chunks.push(`
+/* ==================== 实验性界面材质（根容器 DWM 透传） ==================== */
 html,
 html body,
 html body #app,
@@ -856,11 +880,21 @@ html body .two-col-layout {
     background-color: transparent !important;
     background-image: none !important;
 }
-`];
+`);
+    }
 
-    if (zShell) {
+    if (sShell === 'dwm') {
         chunks.push(`
-/* 红区（L 型外壳）：顶部标题栏 + 左侧导航栏全透传 DWM 基础层 */
+/* 顶栏、左侧导航栏与 ChatFolders 分组轨透传 DWM 基础层 */
+html body,
+html body .sidebar .nav .cf-rail {
+    --clover-cf-rail-bg: transparent;
+    --clover-cf-icon: var(--tg-dwm-shell-icon);
+    --clover-cf-icon-active: var(--tg-dwm-shell-icon-active);
+    --clover-cf-hover-bg: var(--tg-dwm-shell-hover);
+    --clover-cf-active-bg: var(--tg-dwm-shell-active);
+}
+
 html body .global-container .container-topbar,
 html body .global-container .topbar,
 html body.is-colorful-theme .global-container .container-topbar,
@@ -878,9 +912,14 @@ html body[is-simple-theme="true"][q-theme="dark"] .sidebar-nav[class] {
     border-right-color: transparent !important;
 }
 
+body .sidebar .nav .cf-rail {
+    border-top-color: var(--tg-dwm-hairline) !important;
+}
+
 body .sidebar .nav .nav-item:not(.nav-item-weather),
 body .sidebar .nav [data-ct-sidebar-entry="1"],
 body .sidebar .nav [data-clover-folder-item="1"],
+body .sidebar .nav .cf-folder-item,
 body .sidebar .func-menu .func-menu__item,
 body .sidebar-nav .func-menu__item,
 body .qq-tg-hamburger-btn {
@@ -890,6 +929,7 @@ body .qq-tg-hamburger-btn {
 body .sidebar .nav .nav-item:hover,
 body .sidebar .nav [data-ct-sidebar-entry="1"]:hover,
 body .sidebar .nav [data-clover-folder-item="1"]:hover,
+body .sidebar .nav .cf-folder-item:hover,
 body .sidebar .func-menu .func-menu__item:hover,
 body .qq-tg-hamburger-btn:hover {
     background-color: var(--tg-dwm-shell-hover) !important;
@@ -901,15 +941,16 @@ body .sidebar .nav .nav-item[aria-selected="true"],
 body .sidebar .nav .nav-item[data-active="true"],
 body .sidebar .nav .nav-item:has(.tab-item-mask.is-active),
 body .sidebar .nav [data-ct-sidebar-entry="1"][data-ct-sidebar-active="true"],
-body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"] {
+body .sidebar .nav [data-clover-folder-item="1"][data-folder-active="true"],
+body .sidebar .nav .cf-folder-item[data-folder-active="true"] {
     background: var(--tg-dwm-shell-active) !important;
     background-color: var(--tg-dwm-shell-active) !important;
     color: var(--tg-dwm-shell-icon-active) !important;
 }
 
-/* WinUI 3 内圆角与 1px 细描边：将导航壳层与内容面板自然分层 */
+/* WinUI 3 内圆角与 1px 细描边：统一采用 10px 内圆角 */
 html body .two-col-layout .two-col-layout__aside {
-    border-top-left-radius: 8px !important;
+    border-top-left-radius: 10px !important;
     border-top: 1px solid var(--tg-dwm-hairline) !important;
     border-left: 1px solid var(--tg-dwm-hairline) !important;
     overflow: hidden !important;
@@ -917,19 +958,61 @@ html body .two-col-layout .two-col-layout__aside {
 `);
     }
 
-    if (zSearch || zList) {
+    if (leftGlass) {
         chunks.push(`
-html body .two-col-layout .two-col-layout__aside {
-    background: transparent !important;
-    background-color: transparent !important;
-    border-right: 1px solid var(--tg-dwm-hairline) !important;
+/* 左侧启用聊天背景毛玻璃时，将连续聊天壁纸铺设在 .container-content-view 底层供左右毛玻璃面板模糊 */
+html body .global-container .container-content .container-content-view[class],
+html body.is-colorful-theme .global-container .container-content .container-content-view[class],
+html body[q-theme="dark"] .global-container .container-content .container-content-view[class] {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    background-color: var(--tg-bg-chat) !important;
+}
+
+html body .global-container .container-content .container-content-view::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -24px !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: var(--tg-bg-chat);
+    background-image: var(--tg-wallpaper-image, none);
+    background-size: var(--tg-wallpaper-size, auto);
+    background-repeat: var(--tg-wallpaper-repeat, repeat);
+    background-position: var(--tg-wallpaper-position, center center);
+    filter: blur(var(--tg-wallpaper-blur, 0px));
+    transform: translateZ(0);
+}
+
+html body .global-container .container-content .container-content-view::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: rgba(8, 13, 20, var(--tg-wallpaper-darken, 0));
+}
+
+html body .global-container .container-content .container-content-view > * {
+    position: relative;
+    z-index: 1;
 }
 `);
     }
 
-    if (zSearch) {
+    if (sSearch !== 'solid' || sList !== 'solid') {
         chunks.push(`
-/* 橙区：聊天列表搜索栏透出 DWM Layer Fill */
+html body .two-col-layout .two-col-layout__aside {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-right: 1px solid ${sSearch === 'glass' || sList === 'glass' ? 'var(--tg-glass-border)' : 'var(--tg-dwm-hairline)'} !important;
+}
+`);
+    }
+
+    if (sSearch === 'dwm') {
+        chunks.push(`
 html body .contact-top,
 html body .contact-top-bar,
 html body .recent-contact .contact-top {
@@ -938,7 +1021,19 @@ html body .recent-contact .contact-top {
     border-bottom: 1px solid var(--tg-dwm-hairline) !important;
 }
 `);
-    } else if (zList) {
+    } else if (sSearch === 'glass') {
+        chunks.push(`
+html body .contact-top,
+html body .contact-top-bar,
+html body .recent-contact .contact-top {
+    background: var(--tg-glass-fill) !important;
+    background-color: var(--tg-glass-fill) !important;
+    backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.35) !important;
+    -webkit-backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.35) !important;
+    border-bottom: 1px solid var(--tg-glass-border) !important;
+}
+`);
+    } else if (sList !== 'solid') {
         chunks.push(`
 html body .contact-top,
 html body .contact-top-bar,
@@ -949,21 +1044,47 @@ html body .recent-contact .contact-top {
 `);
     }
 
-    if (zList) {
+    if (sList === 'dwm') {
         chunks.push(`
-/* 绿区：左侧会话列表区透出 DWM Layer Fill */
+html body,
+html body .cf-filtered-list {
+    --clover-cf-list-bg: transparent;
+}
+
 html body .two-col-layout .two-col-layout__aside .recent-contact,
 html body .recent-contact .recent-contact-list,
-html body .recent-contact .list-toggler {
+html body .recent-contact .list-toggler,
+html body .cf-filtered-list,
+html body .cf-filtered-list__header {
     background: var(--tg-dwm-layer-fill) !important;
     background-color: var(--tg-dwm-layer-fill) !important;
 }
 `);
-    } else if (zSearch) {
+    } else if (sList === 'glass') {
+        chunks.push(`
+html body,
+html body .cf-filtered-list {
+    --clover-cf-list-bg: transparent;
+}
+
+html body .two-col-layout .two-col-layout__aside .recent-contact,
+html body .recent-contact .recent-contact-list,
+html body .recent-contact .list-toggler,
+html body .cf-filtered-list,
+html body .cf-filtered-list__header {
+    background: var(--tg-glass-fill) !important;
+    background-color: var(--tg-glass-fill) !important;
+    backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.35) !important;
+    -webkit-backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.35) !important;
+}
+`);
+    } else if (sSearch !== 'solid') {
         chunks.push(`
 html body .two-col-layout .two-col-layout__aside .recent-contact,
 html body .recent-contact .recent-contact-list,
-html body .recent-contact .list-toggler {
+html body .recent-contact .list-toggler,
+html body .cf-filtered-list,
+html body .cf-filtered-list__header {
     background: var(--tg-bg-list) !important;
     background-color: var(--tg-bg-list) !important;
 }

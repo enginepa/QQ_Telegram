@@ -9,7 +9,7 @@ export const CONFIG_CHANNEL = 'qq-telegram:config-sync';
 export const PLUGIN_META = Object.freeze({
     pluginName: PLUGIN_ID,
     pluginAuthor: 'Engine',
-    version: '1.0.2',
+    version: '1.0.3',
     licenseName: 'MIT License',
     repoUrl: 'https://github.com/enginepa/QQ_Telegram',
     designOrigin: 'Telegram Desktop (tdesktop)',
@@ -22,6 +22,9 @@ export const WALLPAPER_MODES = ['solid', 'gradient', 'pattern', 'image'];
 export const LIST_DENSITIES = ['compact', 'comfortable'];
 export const OUTGOING_CHECKMARK_STYLES = ['off', 'single', 'double'];
 export const DWM_MATERIALS = ['tabbed', 'mica', 'acrylic'];
+export const SURFACE_MODES_ALL = ['solid', 'glass', 'dwm'];
+export const SURFACE_MODES_SHELL = ['solid', 'dwm'];
+export const SURFACE_MODES_CANVAS = ['solid', 'dwm'];
 
 export const ACCENT_PRESETS = Object.freeze([
     { id: 'default', label: '默认蓝', hex: '#3390EC' },
@@ -125,14 +128,15 @@ export const DEFAULT_CONFIG = Object.freeze({
     denoisePendantsAndTitles: true,
     denoiseVipBadges: true,
     denoiseCardsAndPromos: true,
-    experimentalDwmEnabled: false,
+    experimentalBackdropEnabled: false,
     experimentalDwmMaterial: 'tabbed',
-    dwmZoneShell: true,
-    dwmZoneSearch: true,
-    dwmZoneList: true,
-    dwmZoneChatHeader: false,
-    dwmZoneChatCanvas: false,
-    dwmZoneComposer: false,
+    wallpaperGlassBlur: 18,
+    surfaceShell: 'dwm',
+    surfaceSearch: 'dwm',
+    surfaceList: 'dwm',
+    surfaceChatHeader: 'solid',
+    surfaceChatCanvas: 'solid',
+    surfaceComposer: 'solid',
 });
 
 const BOOLEAN_KEYS = [
@@ -161,13 +165,7 @@ const BOOLEAN_KEYS = [
     'denoisePendantsAndTitles',
     'denoiseVipBadges',
     'denoiseCardsAndPromos',
-    'experimentalDwmEnabled',
-    'dwmZoneShell',
-    'dwmZoneSearch',
-    'dwmZoneList',
-    'dwmZoneChatHeader',
-    'dwmZoneChatCanvas',
-    'dwmZoneComposer',
+    'experimentalBackdropEnabled',
 ];
 
 function clampNumber(value, min, max) {
@@ -223,6 +221,11 @@ export function sanitizeConfigPatch(rawPatch) {
         }
     }
 
+    // 兼容 v1.0.2 旧字段平滑迁移
+    if (patch.experimentalBackdropEnabled === undefined && typeof rawPatch.experimentalDwmEnabled === 'boolean') {
+        patch.experimentalBackdropEnabled = rawPatch.experimentalDwmEnabled;
+    }
+
     if (THEME_PRESETS.includes(rawPatch.themePreset)) {
         patch.themePreset = rawPatch.themePreset;
     }
@@ -266,6 +269,9 @@ export function sanitizeConfigPatch(rawPatch) {
     const darkenVal = clampNumber(rawPatch.wallpaperNightDarken, 0, 80);
     if (darkenVal !== null) patch.wallpaperNightDarken = darkenVal;
 
+    const glassBlurVal = clampNumber(rawPatch.wallpaperGlassBlur, 6, 32);
+    if (glassBlurVal !== null) patch.wallpaperGlassBlur = glassBlurVal;
+
     const radiusVal = clampNumber(rawPatch.bubbleCornerRadius, 0, 18);
     if (radiusVal !== null) patch.bubbleCornerRadius = radiusVal;
 
@@ -282,6 +288,42 @@ export function sanitizeConfigPatch(rawPatch) {
 
     if (DWM_MATERIALS.includes(rawPatch.experimentalDwmMaterial)) {
         patch.experimentalDwmMaterial = rawPatch.experimentalDwmMaterial;
+    }
+
+    if (SURFACE_MODES_SHELL.includes(rawPatch.surfaceShell)) {
+        patch.surfaceShell = rawPatch.surfaceShell;
+    } else if (typeof rawPatch.dwmZoneShell === 'boolean') {
+        patch.surfaceShell = rawPatch.dwmZoneShell ? 'dwm' : 'solid';
+    }
+
+    if (SURFACE_MODES_ALL.includes(rawPatch.surfaceSearch)) {
+        patch.surfaceSearch = rawPatch.surfaceSearch;
+    } else if (typeof rawPatch.dwmZoneSearch === 'boolean') {
+        patch.surfaceSearch = rawPatch.dwmZoneSearch ? 'dwm' : 'solid';
+    }
+
+    if (SURFACE_MODES_ALL.includes(rawPatch.surfaceList)) {
+        patch.surfaceList = rawPatch.surfaceList;
+    } else if (typeof rawPatch.dwmZoneList === 'boolean') {
+        patch.surfaceList = rawPatch.dwmZoneList ? 'dwm' : 'solid';
+    }
+
+    if (SURFACE_MODES_ALL.includes(rawPatch.surfaceChatHeader)) {
+        patch.surfaceChatHeader = rawPatch.surfaceChatHeader;
+    } else if (typeof rawPatch.dwmZoneChatHeader === 'boolean') {
+        patch.surfaceChatHeader = rawPatch.dwmZoneChatHeader ? 'dwm' : 'solid';
+    }
+
+    if (SURFACE_MODES_CANVAS.includes(rawPatch.surfaceChatCanvas)) {
+        patch.surfaceChatCanvas = rawPatch.surfaceChatCanvas;
+    } else if (typeof rawPatch.dwmZoneChatCanvas === 'boolean') {
+        patch.surfaceChatCanvas = rawPatch.dwmZoneChatCanvas ? 'dwm' : 'solid';
+    }
+
+    if (SURFACE_MODES_ALL.includes(rawPatch.surfaceComposer)) {
+        patch.surfaceComposer = rawPatch.surfaceComposer;
+    } else if (typeof rawPatch.dwmZoneComposer === 'boolean') {
+        patch.surfaceComposer = rawPatch.dwmZoneComposer ? 'dwm' : 'solid';
     }
 
     const order = sanitizeDrawerOrder(rawPatch.drawerOrder);
