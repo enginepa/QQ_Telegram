@@ -20,7 +20,21 @@ export function buildMainShellCss(config) {
     if (config.sidebarStyle) {
         parts.push(`
 /* ==================== 主容器与瘦身顶栏 (对齐 window.style) ==================== */
+/* 彻底屏蔽 QQ 原生超级调色盘/多彩主题（is-colorful-theme）注入的 .q-miracle-background 与纹理层，防止顶栏/侧栏渗出深紫灰底色 */
+html body .q-miracle-background,
+html body .q-miracle-background__colorful_area,
+html body .q-miracle-background__texture_area,
+html body .texture-background-wrapper,
+html body .texture-background {
+    display: none !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
 html body .global-container[class],
+html body.is-colorful-theme .global-container[class],
+html body.is-colorful-theme[q-theme="dark"] .global-container[class],
 html body[is-base-theme="true"] .global-container[class],
 html body[is-simple-theme="true"] .global-container[class],
 html body[is-simple-theme="true"][q-theme="dark"] .global-container[class],
@@ -42,7 +56,11 @@ html body .global-container .container-content {
 }
 
 html body .global-container .container-topbar,
-html body .global-container .topbar {
+html body .global-container .topbar,
+html body.is-colorful-theme .global-container .container-topbar,
+html body.is-colorful-theme .global-container .topbar {
+    position: relative !important;
+    z-index: 3 !important;
     background: linear-gradient(
         to right,
         var(--tg-bg-sidebar) 0,
@@ -211,6 +229,7 @@ html body .window-title-bar--app .window-control-area > div {
 ` : ''}
 
 html body .global-container .container-content .container-content-view[class],
+html body.is-colorful-theme .global-container .container-content .container-content-view[class],
 html body[q-theme="dark"] .global-container .container-content .container-content-view[class],
 html body[is-base-theme="true"][q-theme="dark"] .global-container .container-content .container-content-view[class],
 html body[is-simple-theme="true"][q-theme="dark"] .global-container .container-content .container-content-view[class] {
@@ -242,6 +261,7 @@ body .titlebar .window-controls-container div.window-icon-bg.window-close-bg:act
 html body .container-content .container-sidebar,
 html body .sidebar,
 html body .sidebar-nav[class],
+html body.is-colorful-theme .sidebar-nav[class],
 html body[q-theme="dark"] .sidebar-nav[class],
 html body[is-base-theme="true"][q-theme="dark"] .sidebar-nav[class],
 html body[is-simple-theme="true"][q-theme="dark"] .sidebar-nav[class] {

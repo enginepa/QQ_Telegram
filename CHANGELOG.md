@@ -2,6 +2,13 @@
 
 All notable changes to `QQ_Telegram` will be documented in this file.
 
+## [1.0.1] - 2026-12-19
+
+### Fixed
+- **彻底屏蔽 QQ 原生超级调色盘/多彩主题（`is-colorful-theme`）渗色**：隐藏原生 `.q-miracle-background`、`.texture-background` 与 `.panel-header .background-mask` 图层，补全 `body.is-colorful-theme` 下的顶栏、侧栏、输入栏、己方气泡与设置页背景覆写，修复开启过超级调色盘时窗口顶部残留深紫灰横条（`rgb(70, 65, 83)`）的问题。
+- **大图本地壁纸在聊天窗口不生效与样式表膨胀**：将本地壁纸 Data URL 转换为轻量 `Blob URL`（`URL.createObjectURL`，约 50 字节）写入 `--tg-wallpaper-image`，解决 Chromium 截断超长 base64 CSS 自定义属性导致大图壁纸在主窗口显示为 `none` 的问题，并在切换与热卸载时自动 `revokeObjectURL`。
+- **独立设置页紧凑度优化**：将「抽屉菜单顺序与显隐编辑器」和「高级分模块渲染开关」折叠为可展开面板，减少设置页纵向滚动长度。
+
 ## [1.0.0] - 2026-12-18
 
 ### Added

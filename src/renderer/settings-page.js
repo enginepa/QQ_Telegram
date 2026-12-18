@@ -265,7 +265,7 @@ function createPreviewCanvas(initialCfg, wallpaperState) {
     root.append(bgEl, scrimEl, dateEl, incomingRow, outgoingRow);
 
     const sync = (cfg) => {
-        const p = resolvePreviewPalette(cfg, wallpaperState?.dataUrl || '');
+        const p = resolvePreviewPalette(cfg, wallpaperState?.blobUrl || wallpaperState?.dataUrl || '');
         const tail = Math.min(4, p.radius);
 
         root.style.backgroundColor = p.bgColor;
@@ -627,7 +627,7 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                                 return;
                             }
                             if (wallpaperState && res.dataUrl) {
-                                wallpaperState.loadedPath = res.filePath;
+                                wallpaperState.loadedPath = '';
                                 wallpaperState.dataUrl = res.dataUrl;
                             }
                             await patchAndToast(
@@ -757,9 +757,19 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                     drawerEditor.append(itemRow);
                 });
 
+                const drawerDetails = document.createElement('details');
+                drawerDetails.className = 'qq-tg-details';
+                const drawerSummary = document.createElement('summary');
+                drawerSummary.className = 'qq-tg-details__summary';
+                drawerSummary.textContent = `调整抽屉菜单顺序与显隐（${order.length} 项）`;
+                const drawerBody = document.createElement('div');
+                drawerBody.className = 'qq-tg-details__body';
+                drawerBody.append(drawerEditor);
+                drawerDetails.append(drawerSummary, drawerBody);
+
                 pageRoot.append(
                     group(
-                        '侧滑主菜单 (☰) 排序与显隐',
+                        '侧滑主菜单 (☰) 定制',
                         [
                             row({
                                 title: '启用左侧滑出主菜单抽屉',
@@ -781,7 +791,7 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                                     ),
                                 ),
                             }),
-                            drawerEditor,
+                            drawerDetails,
                         ],
                     ),
                 );

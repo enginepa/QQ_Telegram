@@ -49,8 +49,32 @@ function mountWithThemeCore(core) {
     const wallpaperState = {
         loadedPath: '',
         dataUrl: '',
+        blobUrl: '',
         requestSeq: 0,
         listeners: new Set(),
+    };
+
+    const revokeWallpaperBlob = () => {
+        if (wallpaperState.blobUrl) {
+            try {
+                URL.revokeObjectURL(wallpaperState.blobUrl);
+            } catch {
+                // ignore
+            }
+            wallpaperState.blobUrl = '';
+        }
+    };
+
+    const dataUrlToBlobUrl = (dataUrl) => {
+        const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+        if (!match) return '';
+        const mime = match[1];
+        const bstr = atob(match[2]);
+        const bytes = new Uint8Array(bstr.length);
+        for (let i = 0; i < bstr.length; i += 1) {
+            bytes[i] = bstr.charCodeAt(i);
+        }
+        return URL.createObjectURL(new Blob([bytes], { type: mime }));
     };
 
     const removeWallpaperStyle = () => {
@@ -58,11 +82,12 @@ function mountWithThemeCore(core) {
     };
 
     const applyWallpaperDataStyle = (cfg) => {
-        if (!cfg.enabled || cfg.wallpaperMode !== 'image' || !wallpaperState.dataUrl) {
+        const imageUrl = wallpaperState.blobUrl || '';
+        if (!cfg.enabled || cfg.wallpaperMode !== 'image' || !imageUrl) {
             removeWallpaperStyle();
             return;
         }
-        const safeUrl = wallpaperState.dataUrl.replace(/"/g, '%22');
+        const safeUrl = imageUrl.replace(/"/g, '%22');
         const isTile = cfg.wallpaperTile === true;
         const blurPx = Number.isFinite(Number(cfg.wallpaperBlur))
             ? Math.max(0, Math.min(20, Number(cfg.wallpaperBlur)))
@@ -78,7 +103,8 @@ function mountWithThemeCore(core) {
 html body,
 html body[q-theme],
 html body.q-theme-tokens-light,
-html body.q-theme-tokens-dark {
+html body.q-theme-tokens-dark,
+html body.is-colorful-theme {
     --tg-wallpaper-image: url("${safeUrl}");
     --tg-wallpaper-size: ${isTile ? 'auto' : 'cover'};
     --tg-wallpaper-repeat: ${isTile ? 'repeat' : 'no-repeat'};
@@ -109,11 +135,12 @@ html body.q-theme-tokens-dark {
         if (!nextPath) {
             wallpaperState.loadedPath = '';
             wallpaperState.dataUrl = '';
+            revokeWallpaperBlob();
             applyWallpaperDataStyle(cfg);
             wallpaperState.listeners.forEach((fn) => fn(''));
             return;
         }
-        if (nextPath === wallpaperState.loadedPath && wallpaperState.dataUrl) {
+        if (nextPath === wallpaperState.loadedPath && wallpaperState.blobUrl) {
             applyWallpaperDataStyle(cfg);
             return;
         }
@@ -125,13 +152,16 @@ html body.q-theme-tokens-dark {
             const res = await core.readLocalImage(nextPath);
             if (seq !== wallpaperState.requestSeq) return;
             if (res?.ok && res.dataUrl) {
+                revokeWallpaperBlob();
                 wallpaperState.loadedPath = nextPath;
                 wallpaperState.dataUrl = res.dataUrl;
+                wallpaperState.blobUrl = dataUrlToBlobUrl(res.dataUrl);
                 applyWallpaperDataStyle(configStore.get());
-                wallpaperState.listeners.forEach((fn) => fn(res.dataUrl));
+                wallpaperState.listeners.forEach((fn) => fn(wallpaperState.blobUrl));
             } else {
                 wallpaperState.loadedPath = '';
                 wallpaperState.dataUrl = '';
+                revokeWallpaperBlob();
                 removeWallpaperStyle();
                 wallpaperState.listeners.forEach((fn) => fn(''));
             }
@@ -151,7 +181,7 @@ html body.q-theme-tokens-dark {
                 ? [...NATIVE_CONFLICTING_SETTINGS]
                 : [],
         styles: [
-            { id: 'qq-telegram-tokens', kinds: WINDOW_KIND_PRESETS.ALL, build: (cfg) => buildTokensCss(cfg, wallpaperState) },
+            { id: 'qq-telegram-tokens', kinds: WINDOW_KIND_PRESETS.ALL, build: (cfg) => buildTokensCss(cfg, { wallpaperDataUrl: wallpaperState.blobUrl }) },
             { id: 'qq-telegram-controls', kinds: WINDOW_KIND_PRESETS.ALL, build: buildControlsCss },
             { id: 'qq-telegram-main-shell', kinds: WINDOW_KIND_PRESETS.MAIN_SHELL, build: buildMainShellCss },
             { id: 'qq-telegram-chat', kinds: WINDOW_KIND_PRESETS.CHAT, build: buildChatCss },

@@ -450,6 +450,45 @@ export function buildSettingsCss(config) {
     box-sizing: border-box;
     resize: vertical;
 }
+
+.qq-tg-details {
+    border-radius: 10px;
+    border: 1px solid var(--tg-divider, rgba(128, 128, 128, 0.2));
+    background: var(--tg-bg-card, transparent);
+    overflow: hidden;
+}
+
+.qq-tg-details__summary {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.qq-tg-details__summary::-webkit-details-marker {
+    display: none;
+}
+
+.qq-tg-details__summary::after {
+    content: "展开";
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.65;
+}
+
+.qq-tg-details[open] > .qq-tg-details__summary::after {
+    content: "收起";
+}
+
+.qq-tg-details__body {
+    padding: 4px 12px 12px;
+    border-top: 1px solid var(--tg-divider, rgba(128, 128, 128, 0.16));
+}
 `;
 
     if (!config.enabled || !config.settingsStyle) {
@@ -470,7 +509,14 @@ body .setting-layout .nav-bar-wrapper {
     border-right: 1px solid var(--tg-border) !important;
 }
 
+html body .q-miracle-background,
+html body .texture-background-wrapper,
+html body .texture-background {
+    display: none !important;
+}
+
 html body .setting-layout .default-background[class],
+html body.is-colorful-theme .setting-layout .default-background[class],
 html body[q-theme="dark"] .setting-layout .default-background[class],
 html body.acrylic[q-platform="win32"][q-theme="dark"][is-base-theme="true"] .default-background[class] {
     background: var(--tg-bg-recess) !important;

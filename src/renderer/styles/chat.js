@@ -90,6 +90,20 @@ body .chat-msg-area > * {
     z-index: 1;
 }
 
+/* 清理 QQ 原生多彩主题/聊天背景遮罩层，避免与主题壁纸层叠加打架 */
+body .aio .texture-background,
+body .aio .texture-background-wrapper,
+body .panel-header.chat-header-native .background-mask {
+    display: none !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+body .chat-input-area.miracle-background {
+    background-color: var(--tg-bg-panel) !important;
+    background-image: none !important;
+}
+
 body .panel-header.chat-header-native,
 body .chat-header,
 body[window-name="ForwardMsgWindow"] .forward-title-bar {
@@ -268,6 +282,7 @@ body .chat-msg-area__vlist .msg-content-container${PLAIN_BUBBLE_EXCLUSIONS} .tex
     font-size: var(--tg-msg-font-size, 14px) !important;
 }
 
+body.is-colorful-theme .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
 body[is-base-theme="true"] .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
 body[is-simple-theme="true"] .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
 body .chat-msg-area__vlist .msg-content-container.container--self${PLAIN_BUBBLE_EXCLUSIONS},
