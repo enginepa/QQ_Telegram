@@ -2,6 +2,12 @@
 
 All notable changes to `QQ_Telegram` will be documented in this file.
 
+## [1.0.6] - 2026-12-20
+
+### Fixed
+- **修复大图本地壁纸在热重载后丢失**：`dataUrlToBlobUrl` 原先对整段 base64 使用正则 `match(/^data:([^;]+);base64,(.+)$/)`，遇到数 MB 级 PNG/JPG 壁纸时会触发 V8 正则栈溢出（`RangeError: Maximum call stack size exceeded`），导致热重载后壁纸样式表未注入。现改为零回溯的字符串切片解析（`indexOf(';base64,')` + `slice`），并在卸载时按实例引用安全回收样式节点与 Blob URL。
+- **修复聊天区左键按住拖动导致消息列表被整体推走、无法框选/选中聊天记录**：`body .chat-msg-area > *` 的 `position: relative; z-index: 1` 选择器权重高于原生 `.fixed-box`（多选拖拽框），将其从 `position: absolute` 覆盖为普通文档流，导致拖拽框撑高时把下方 `.chat-msg-area__vlist` 整片向下推走。现将 `.fixed-box`、`.texture-background-wrapper` 与提示横幅排除出该规则，并显式保持 `.fixed-box` 的 `position: absolute`。
+
 ## [1.0.5] - 2026-12-20
 
 ### Fixed

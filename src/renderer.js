@@ -50,6 +50,7 @@ function mountWithThemeCore(core) {
         loadedPath: '',
         dataUrl: '',
         blobUrl: '',
+        styleEl: null,
         requestSeq: 0,
         listeners: new Set(),
     };
@@ -66,10 +67,14 @@ function mountWithThemeCore(core) {
     };
 
     const dataUrlToBlobUrl = (dataUrl) => {
-        const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
-        if (!match) return '';
-        const mime = match[1];
-        const bstr = atob(match[2]);
+        const raw = String(dataUrl || '');
+        if (!raw.startsWith('data:')) return '';
+        const sepIdx = raw.indexOf(';base64,');
+        if (sepIdx === -1) return '';
+        const mime = raw.slice(5, sepIdx);
+        const b64 = raw.slice(sepIdx + 8);
+        if (!mime || !b64) return '';
+        const bstr = atob(b64);
         const bytes = new Uint8Array(bstr.length);
         for (let i = 0; i < bstr.length; i += 1) {
             bytes[i] = bstr.charCodeAt(i);
@@ -78,7 +83,10 @@ function mountWithThemeCore(core) {
     };
 
     const removeWallpaperStyle = () => {
-        document.getElementById(WALLPAPER_STYLE_ID)?.remove();
+        if (wallpaperState.styleEl) {
+            wallpaperState.styleEl.remove();
+            wallpaperState.styleEl = null;
+        }
     };
 
     const applyWallpaperDataStyle = (cfg) => {
@@ -119,11 +127,13 @@ html body.q-theme-tokens-dark {
 }
 ` : ''}`;
 
-        let styleEl = document.getElementById(WALLPAPER_STYLE_ID);
-        if (!styleEl) {
+        let styleEl = wallpaperState.styleEl;
+        if (!styleEl || !styleEl.isConnected) {
+            document.getElementById(WALLPAPER_STYLE_ID)?.remove();
             styleEl = document.createElement('style');
             styleEl.id = WALLPAPER_STYLE_ID;
             document.head.append(styleEl);
+            wallpaperState.styleEl = styleEl;
         }
         if (styleEl.textContent !== css) {
             styleEl.textContent = css;
@@ -229,6 +239,7 @@ html body.q-theme-tokens-dark {
             wallpaperState.requestSeq += 1;
             wallpaperState.listeners.clear();
             removeWallpaperStyle();
+            revokeWallpaperBlob();
             tgEnhancements.dispose();
         },
     });

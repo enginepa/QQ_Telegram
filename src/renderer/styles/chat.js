@@ -85,7 +85,7 @@ body .chat-msg-area::after {
     background-color: rgba(8, 13, 20, var(--tg-wallpaper-darken, 0));
 }
 
-body .chat-msg-area > * {
+body .chat-msg-area > :not(.fixed-box):not(.texture-background-wrapper):not([class*="chat-msg-area__tip"]) {
     position: relative;
     z-index: 1;
 }
@@ -378,8 +378,9 @@ body .image-content {
     border-radius: 12px !important;
 }
 
-/* 多选拖拽框：仅用 inset 阴影，杜绝空闲 0x0 态左上角残留色点 */
+/* 多选拖拽框：保持原生 absolute 定位脱离文档流，仅用 inset 阴影杜绝空闲 0x0 态左上角残留色点 */
 body .fixed-box {
+    position: absolute !important;
     background: var(--tg-accent-soft) !important;
     border: none !important;
     box-shadow: inset 0 0 0 1.5px var(--tg-accent) !important;
