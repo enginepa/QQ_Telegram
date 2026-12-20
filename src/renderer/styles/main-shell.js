@@ -574,6 +574,8 @@ body .two-col-layout .two-col-layout__aside {
 body .contact-top,
 body .contact-top-bar,
 body .recent-contact .contact-top {
+    position: relative !important;
+    z-index: 20 !important;
     height: var(--tg-header-height) !important;
     min-height: var(--tg-header-height) !important;
     max-height: var(--tg-header-height) !important;

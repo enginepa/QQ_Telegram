@@ -2,6 +2,12 @@
 
 All notable changes to `QQ_Telegram` will be documented in this file.
 
+## [1.0.5] - 2026-12-20
+
+### Fixed
+- **修复聊天顶栏毛玻璃模式下「群应用 / 群文件」浮层被遮挡无法点击**：开启顶栏毛玻璃后 `backdrop-filter` 会在 `.chat-header` 上创建独立的 `z-index: auto` 层叠上下文，导致挂载在顶栏内的 `.bar-more-menu`（群文件、群相册、群精华等入口）被后续同级 `.group-panel` / `.chat-msg-area` 压在底层。现将 `.chat-header` 提升至 `z-index: 30`（高于聊天内容区且安全低于原生遮罩 `.mask` `1001`），并显式声明浮层 `no-drag` 与 `pointer-events: auto`。
+- **预防搜索栏与输入栏毛玻璃层叠遮挡**：同步为 `.contact-top` 与毛玻璃态 `.chat-input-area` 补齐 `position: relative; z-index: 20`，防止搜索下拉菜单与表情面板被相邻图层压住。
+
 ## [1.0.4] - 2026-12-19
 
 ### Fixed

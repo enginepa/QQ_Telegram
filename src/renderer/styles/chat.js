@@ -107,6 +107,8 @@ body .chat-input-area.miracle-background {
 body .panel-header.chat-header-native,
 body .chat-header,
 body[window-name="ForwardMsgWindow"] .forward-title-bar {
+    position: relative !important;
+    z-index: 30 !important;
     height: var(--tg-header-height) !important;
     min-height: var(--tg-header-height) !important;
     max-height: var(--tg-header-height) !important;
@@ -122,11 +124,18 @@ body[window-name="ForwardMsgWindow"] .forward-title-bar {
 body .chat-header button,
 body .chat-header [role="button"],
 body .chat-header .bar-icon,
+body .chat-header .bar-more-menu,
+body .chat-header .bar-more-menu *,
+body .chat-header .q-float-card,
+body .chat-header .q-float-card *,
+body .chat-header .q-context-menu,
+body .chat-header .q-context-menu *,
 body .chat-header .func-bar-top *,
 body .chat-header .func-bar-native *,
 body .chat-header .chat-header__contact-name,
 body .chat-header .qq-tg-header-meta {
     -webkit-app-region: no-drag !important;
+    pointer-events: auto !important;
 }
 
 /* ==================== 消息流紧凑化 (对齐 ui/chat/chat.style) ==================== */
@@ -1057,6 +1066,8 @@ html body .chat-input-area.miracle-background {
         chunks.push(`
 html body .chat-input-area,
 html body .chat-input-area.miracle-background {
+    position: relative !important;
+    z-index: 20 !important;
     background: var(--tg-glass-fill-strong) !important;
     background-color: var(--tg-glass-fill-strong) !important;
     backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.4) !important;
