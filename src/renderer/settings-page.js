@@ -854,6 +854,19 @@ export function registerTelegramSettingsPage(configStore, core, wallpaperState) 
                             }),
                         }),
                         row({
+                            title: '会话列表收起形态',
+                            tip: '也可点击聊天顶栏左侧按钮或按 Ctrl+\\ 在三态间循环切换',
+                            tail: select({
+                                value: cfg.chatListMode || 'expanded',
+                                options: [
+                                    { value: 'expanded', label: '完整展开' },
+                                    { value: 'compact', label: '一截收起（迷你头像栏）' },
+                                    { value: 'hidden', label: '二截收起（彻底隐藏）' },
+                                ],
+                                onChange: (chatListMode) => void patchAndToast({ chatListMode }),
+                            }),
+                        }),
+                        row({
                             title: '紧凑顶栏',
                             tip: '将窗口顶栏压缩至 28px，经典模式下自动消除重复额头并保留拖拽区',
                             tail: toggle({

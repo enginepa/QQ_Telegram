@@ -845,6 +845,167 @@ body .recent-contact-item .summary-bubble .q-badge-text {
     min-width: 18px;
     padding: 0 5px !important;
 }
+
+/* ==================== 会话列表两截收起（一截 68px 迷你头像栏 / 二截 0px 沉浸隐藏） ==================== */
+html body:not([is-narrow="true"]) .two-col-layout .two-col-layout__aside {
+    transition: width 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), flex-basis 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), min-width 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease !important;
+}
+
+/* 一截收起：迷你头像栏（68px，保留圆形头像、右上角悬浮未读角标与激活态，搜索栏缩为单图标） */
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .two-col-layout .two-col-layout__aside {
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    flex: 0 0 68px !important;
+    flex-basis: 68px !important;
+    overflow: hidden !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .two-col-layout__aside > .resize-handler {
+    display: none !important;
+    pointer-events: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .contact-top {
+    padding: 10px 0 !important;
+    justify-content: center !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .contact-adder-btn,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .top-bar__adder {
+    display: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .main-search {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    flex: 0 0 36px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .q-search__input {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .q-search__input input,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .q-search__input .q-search__clear,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .q-search__input .q-input__inner {
+    width: 0 !important;
+    min-width: 0 !important;
+    flex: 0 0 0px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .q-search__input .q-search__icon,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .contact-top-bar .q-search__input .q-icon {
+    margin: 0 !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item {
+    padding: 0 !important;
+    margin: 2px 6px !important;
+    width: calc(100% - 12px) !important;
+    box-sizing: border-box !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .item__content {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: visible !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .item__avatar {
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .item__info {
+    position: static !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    flex: 0 0 0px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .item__title,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .summary-main {
+    display: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .item__summary {
+    position: static !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .recent-contact .recent-contact-item .summary-bubble {
+    position: absolute !important;
+    top: 4px !important;
+    right: 4px !important;
+    margin: 0 !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .pin-collapse-bar__text,
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .rc-pin-collapse span {
+    display: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .cf-filtered-list__header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+    font-size: 11px !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .cf-filtered-list [class*="info"],
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .cf-filtered-list [class*="title"],
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .cf-filtered-list [class*="summary"],
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .cf-filtered-list [class*="name"] {
+    display: none !important;
+}
+
+html[data-qq-tg-list-mode="compact"] body:not([is-narrow="true"]) .cf-filtered-list [class*="item"] {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* 二截收起：彻底隐藏会话列表（0px 沉浸单栏聊天画布） */
+html[data-qq-tg-list-mode="hidden"] body:not([is-narrow="true"]) .two-col-layout .two-col-layout__aside {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex: 0 0 0px !important;
+    flex-basis: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+}
 `);
     }
 
@@ -950,8 +1111,15 @@ body .sidebar .nav .cf-folder-item[data-folder-active="true"] {
     color: var(--tg-dwm-shell-icon-active) !important;
 }
 
-/* WinUI 3 内圆角与 1px 细描边：统一采用 10px 内圆角 */
+/* WinUI 3 内圆角与 1px 细描边：统一采用 10px 内圆角；二截收起时平滑移交至右侧聊天主区 */
 html body .two-col-layout .two-col-layout__aside {
+    border-top-left-radius: 10px !important;
+    border-top: 1px solid var(--tg-dwm-hairline) !important;
+    border-left: 1px solid var(--tg-dwm-hairline) !important;
+    overflow: hidden !important;
+}
+
+html[data-qq-tg-list-mode="hidden"] body:not([is-narrow="true"]) .two-col-layout .two-col-layout__main {
     border-top-left-radius: 10px !important;
     border-top: 1px solid var(--tg-dwm-hairline) !important;
     border-left: 1px solid var(--tg-dwm-hairline) !important;

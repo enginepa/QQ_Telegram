@@ -26,6 +26,15 @@ const SVG_CLOSE =
 const SVG_SIDEBAR_PANEL =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>';
 
+const SVG_LIST_EXPANDED =
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="10" y1="4" x2="10" y2="20"/><polyline points="15 9 12.5 12 15 15"/></svg>';
+
+const SVG_LIST_COMPACT =
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7.5" y1="4" x2="7.5" y2="20"/><polyline points="14.5 9 12 12 14.5 15"/></svg>';
+
+const SVG_LIST_HIDDEN =
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="10.5 9 13.5 12 10.5 15"/></svg>';
+
 const SVG_SEARCH =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
@@ -528,10 +537,14 @@ export function createTgEnhancementsController(configStore) {
     let cachedDrawerName = null;
     let cachedDrawerSub = null;
 
-    // 3. 顶栏双行 + 历史搜索 + 右栏一键切换状态
+    // 3. 顶栏双行 + 历史搜索 + 右栏一键切换 + 左侧会话列表两截收起状态
     let searchMsgBtn = null;
     let panelToggleBtn = null;
+    let listCollapseBtn = null;
     let cachedPanelToggleActive = null;
+    let cachedListCollapseMode = null;
+    let compactSearchClickAttached = false;
+    let currentWindowKind = 'other';
 
     // 4. 输入栏左侧回形针代理、附件浮层菜单（含原生截图二级菜单）与顶置回复预览栏
     let attachBtn = null;
@@ -1136,10 +1149,53 @@ export function createTgEnhancementsController(configStore) {
         searchMsgBtn = null;
         panelToggleBtn?.remove();
         panelToggleBtn = null;
+        listCollapseBtn?.remove();
+        listCollapseBtn = null;
         cachedPanelToggleActive = null;
+        cachedListCollapseMode = null;
+    };
+
+    const resolveChatListMode = (cfg) => {
+        const mode = cfg?.chatListMode;
+        return mode === 'compact' || mode === 'hidden' ? mode : 'expanded';
+    };
+
+    const cycleChatListMode = () => {
+        const cur = resolveChatListMode(configStore.get());
+        const next = cur === 'expanded' ? 'compact' : cur === 'compact' ? 'hidden' : 'expanded';
+        void configStore.patch({ chatListMode: next });
+    };
+
+    const syncChatListModeAttr = () => {
+        if (!currentCfg.enabled || currentWindowKind !== 'main') {
+            delete document.documentElement.dataset.qqTgListMode;
+            return;
+        }
+        const mode = resolveChatListMode(currentCfg);
+        if (mode === 'expanded') {
+            delete document.documentElement.dataset.qqTgListMode;
+        } else if (document.documentElement.dataset.qqTgListMode !== mode) {
+            document.documentElement.dataset.qqTgListMode = mode;
+        }
+    };
+
+    const onCompactSearchClick = (event) => {
+        if (!currentCfg.enabled || resolveChatListMode(currentCfg) !== 'compact') return;
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target || !target.closest('.contact-top-bar .main-search')) return;
+        void configStore.patch({ chatListMode: 'expanded' }).then(() => {
+            setTimeout(() => {
+                const input = document.querySelector('.contact-top-bar input');
+                if (input instanceof HTMLInputElement) {
+                    input.focus();
+                    input.select();
+                }
+            }, 60);
+        });
     };
 
     const syncHeaderEnhancements = (targetHeader = null) => {
+        syncChatListModeAttr();
         if (!currentCfg.enabled || !currentCfg.tgHeaderEnhance) {
             cleanupHeaderEnhancements();
             return;
@@ -1147,6 +1203,47 @@ export function createTgEnhancementsController(configStore) {
 
         const header = targetHeader || document.querySelector('.chat-header');
         if (!header) return;
+
+        // 0. 左侧会话列表两截收起按钮（仅在存在 .two-col-layout__aside 的主窗口挂载）
+        const hasAside = Boolean(document.querySelector('.two-col-layout__aside'));
+        const titleWrap = header.querySelector('.panel-header__title');
+        if (hasAside && titleWrap) {
+            if (!listCollapseBtn || !listCollapseBtn.isConnected) {
+                if (!listCollapseBtn) {
+                    listCollapseBtn = document.createElement('button');
+                    listCollapseBtn.type = 'button';
+                    listCollapseBtn.className = 'qq-tg-list-collapse-btn';
+                    listCollapseBtn.addEventListener('click', () => {
+                        cycleChatListMode();
+                    });
+                }
+                titleWrap.prepend(listCollapseBtn);
+                cachedListCollapseMode = null;
+            }
+            const mode = resolveChatListMode(currentCfg);
+            if (cachedListCollapseMode !== mode) {
+                cachedListCollapseMode = mode;
+                listCollapseBtn.innerHTML =
+                    mode === 'compact'
+                        ? SVG_LIST_COMPACT
+                        : mode === 'hidden'
+                          ? SVG_LIST_HIDDEN
+                          : SVG_LIST_EXPANDED;
+                const nextTip =
+                    mode === 'expanded'
+                        ? '一截收起：切换为迷你头像栏 (Ctrl+\\)'
+                        : mode === 'compact'
+                          ? '二截收起：彻底隐藏会话列表 (Ctrl+\\)'
+                          : '展开会话列表 (Ctrl+\\)';
+                listCollapseBtn.title = nextTip;
+                listCollapseBtn.setAttribute('aria-label', nextTip);
+                listCollapseBtn.classList.toggle('is-active', mode !== 'expanded');
+            }
+        } else if (listCollapseBtn) {
+            listCollapseBtn.remove();
+            listCollapseBtn = null;
+            cachedListCollapseMode = null;
+        }
 
         // 1. 双行标题：匹配 "群名 (99)" 或 "群名（99）"
         const contactNameEl = header.querySelector('.chat-header__contact-name');
@@ -2096,13 +2193,29 @@ export function createTgEnhancementsController(configStore) {
 
         if (!currentCfg.tgComposerAndShortcuts) return;
 
-        // Ctrl+K：Telegram 经典快速聚焦搜索框
+        // Ctrl+K：Telegram 经典快速聚焦搜索框（若会话列表已收起则自动展开）
         if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
-            const searchInput = document.querySelector('.contact-top-bar input');
-            if (searchInput instanceof HTMLInputElement) {
+            event.preventDefault();
+            const focusSearch = () => {
+                const searchInput = document.querySelector('.contact-top-bar input');
+                if (searchInput instanceof HTMLInputElement) {
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            };
+            if (currentWindowKind === 'main' && resolveChatListMode(currentCfg) !== 'expanded') {
+                void configStore.patch({ chatListMode: 'expanded' }).then(() => setTimeout(focusSearch, 60));
+            } else {
+                focusSearch();
+            }
+            return;
+        }
+
+        // Ctrl+\：两截收起会话列表三态循环（展开 -> 迷你头像栏 -> 彻底隐藏）
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && (event.code === 'Backslash' || event.key === '\\')) {
+            if (currentWindowKind === 'main' && document.querySelector('.two-col-layout__aside')) {
                 event.preventDefault();
-                searchInput.focus();
-                searchInput.select();
+                cycleChatListMode();
             }
             return;
         }
@@ -2334,6 +2447,14 @@ export function createTgEnhancementsController(configStore) {
             keydownAttached = false;
         }
 
+        if (anyShell && currentWindowKind === 'main' && !compactSearchClickAttached) {
+            document.addEventListener('click', onCompactSearchClick, true);
+            compactSearchClickAttached = true;
+        } else if ((!anyShell || currentWindowKind !== 'main') && compactSearchClickAttached) {
+            document.removeEventListener('click', onCompactSearchClick, true);
+            compactSearchClickAttached = false;
+        }
+
         if (anyMeta && !visibilityAttached) {
             document.addEventListener('visibilitychange', onVisibilityChange);
             visibilityAttached = true;
@@ -2347,14 +2468,19 @@ export function createTgEnhancementsController(configStore) {
         update(nextCfg, windowKind = 'main') {
             if (disposed) return;
             currentCfg = nextCfg;
+            currentWindowKind = windowKind;
             supportsShellEnhance = windowKind === 'main' || windowKind === 'chat';
             supportsInlineMeta =
                 windowKind === 'main' ||
                 windowKind === 'chat' ||
                 windowKind === 'record' ||
                 windowKind === 'other';
+            syncChatListModeAttr();
             syncInlineBubbleMeta();
             ensureObserverAndKeys();
+            if (supportsShellEnhance && currentCfg.enabled && currentCfg.tgHeaderEnhance) {
+                syncHeaderEnhancements();
+            }
             if (drawerOpen && drawerEl) {
                 syncDrawerMeta();
             }
@@ -2390,6 +2516,11 @@ export function createTgEnhancementsController(configStore) {
                 window.removeEventListener('keydown', onKeyDown, true);
                 keydownAttached = false;
             }
+            if (compactSearchClickAttached) {
+                document.removeEventListener('click', onCompactSearchClick, true);
+                compactSearchClickAttached = false;
+            }
+            delete document.documentElement.dataset.qqTgListMode;
             if (visibilityAttached) {
                 document.removeEventListener('visibilitychange', onVisibilityChange);
                 visibilityAttached = false;

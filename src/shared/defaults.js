@@ -102,6 +102,7 @@ export const DEFAULT_CONFIG = Object.freeze({
     bubbleCornerRadius: 13,
     messageFontSize: 14,
     listDensity: 'compact',
+    chatListMode: 'expanded',
     slimTopbar: true,
     compactComposer: true,
     centeredReadingColumn: false,
@@ -280,6 +281,10 @@ export function sanitizeConfigPatch(rawPatch) {
 
     if (LIST_DENSITIES.includes(rawPatch.listDensity)) {
         patch.listDensity = rawPatch.listDensity;
+    }
+
+    if (CHAT_LIST_MODES.includes(rawPatch.chatListMode)) {
+        patch.chatListMode = rawPatch.chatListMode;
     }
 
     if (OUTGOING_CHECKMARK_STYLES.includes(rawPatch.outgoingCheckmarkStyle)) {

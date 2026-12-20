@@ -602,7 +602,8 @@ body .qq-tg-header-meta__sub {
 }
 
 body .qq-tg-panel-toggle-btn,
-body .qq-tg-search-msg-btn {
+body .qq-tg-search-msg-btn,
+body .qq-tg-list-collapse-btn {
     width: 32px;
     height: 32px;
     border: none;
@@ -614,16 +615,23 @@ body .qq-tg-search-msg-btn {
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    -webkit-app-region: no-drag !important;
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
+body .qq-tg-list-collapse-btn {
+    margin-right: 6px;
+}
+
 body .qq-tg-panel-toggle-btn:hover,
-body .qq-tg-search-msg-btn:hover {
+body .qq-tg-search-msg-btn:hover,
+body .qq-tg-list-collapse-btn:hover {
     background-color: var(--tg-bg-hover);
     color: var(--tg-text-primary);
 }
 
-body .qq-tg-panel-toggle-btn.is-active {
+body .qq-tg-panel-toggle-btn.is-active,
+body .qq-tg-list-collapse-btn.is-active {
     color: var(--tg-accent);
 }
 `);
