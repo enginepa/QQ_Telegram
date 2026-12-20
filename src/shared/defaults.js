@@ -9,7 +9,7 @@ export const CONFIG_CHANNEL = 'qq-telegram:config-sync';
 export const PLUGIN_META = Object.freeze({
     pluginName: PLUGIN_ID,
     pluginAuthor: 'Engine',
-    version: '1.0.6',
+    version: '1.1.0',
     licenseName: 'MIT License',
     repoUrl: 'https://github.com/enginepa/QQ_Telegram',
     designOrigin: 'Telegram Desktop (tdesktop)',
@@ -20,6 +20,7 @@ export const AVATAR_SHAPES = ['circle', 'rounded'];
 export const CHAT_BACKGROUNDS = ['solid', 'pattern'];
 export const WALLPAPER_MODES = ['solid', 'gradient', 'pattern', 'image'];
 export const LIST_DENSITIES = ['compact', 'comfortable'];
+export const CHAT_LIST_MODES = ['expanded', 'compact', 'hidden'];
 export const OUTGOING_CHECKMARK_STYLES = ['off', 'single', 'double'];
 export const DWM_MATERIALS = ['tabbed', 'mica', 'acrylic'];
 export const SURFACE_MODES_ALL = ['solid', 'glass', 'dwm'];
