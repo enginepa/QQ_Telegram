@@ -222,7 +222,7 @@ html body.q-theme-tokens-dark {
             { id: 'qq-telegram-media-dialogs', kinds: WINDOW_KIND_PRESETS.MEDIA_DIALOGS, build: buildMediaAndDialogsCss },
             { id: 'qq-telegram-settings', kinds: WINDOW_KIND_PRESETS.SETTINGS, build: buildSettingsCss },
             { id: 'qq-telegram-login', kinds: WINDOW_KIND_PRESETS.LOGIN, build: buildLoginCss },
-            { id: 'qq-telegram-denoise', kinds: WINDOW_KIND_PRESETS.PROFILE_CONTACTS.concat(['record']), build: buildDenoiseCss },
+            { id: 'qq-telegram-denoise', kinds: WINDOW_KIND_PRESETS.PROFILE_CONTACTS.concat(['record', 'forward']), build: buildDenoiseCss },
             { id: 'qq-telegram-enhancements', kinds: WINDOW_KIND_PRESETS.CHAT, build: buildTgEnhancementsCss },
         ],
         guildCss: (cfg) => buildGuildCss(cfg),

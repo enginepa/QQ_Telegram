@@ -53,15 +53,19 @@ html body[window-name="ForwardMsgWindow"] .list {
     background-image: none !important;
 }
 
-/* 独立壁纸层（挂于 .chat-msg-area 伪元素，支持渐变/淡纹/本地图片、平铺、独立模糊与夜间压暗，不影响消息清晰度） */
-body .chat-msg-area {
+/* 独立壁纸层（挂于 .chat-msg-area 与合并转发窗口 #ml-root.list 伪元素，支持渐变/淡纹/本地图片、平铺、独立模糊与夜间压暗，不影响消息清晰度） */
+body .chat-msg-area,
+html[data-ct-window="forward"] #ml-root.list,
+body[window-name="ForwardMsgWindow"] #ml-root.list {
     position: relative !important;
     isolation: isolate;
     overflow: hidden !important;
     background-color: var(--tg-bg-chat) !important;
 }
 
-body .chat-msg-area::before {
+body .chat-msg-area::before,
+html[data-ct-window="forward"] #ml-root.list::before,
+body[window-name="ForwardMsgWindow"] #ml-root.list::before {
     content: "" !important;
     position: absolute !important;
     inset: -24px !important;
@@ -76,7 +80,9 @@ body .chat-msg-area::before {
     transform: translateZ(0);
 }
 
-body .chat-msg-area::after {
+body .chat-msg-area::after,
+html[data-ct-window="forward"] #ml-root.list::after,
+body[window-name="ForwardMsgWindow"] #ml-root.list::after {
     content: "" !important;
     position: absolute !important;
     inset: 0 !important;
@@ -85,7 +91,9 @@ body .chat-msg-area::after {
     background-color: rgba(8, 13, 20, var(--tg-wallpaper-darken, 0));
 }
 
-body .chat-msg-area > :not(.fixed-box):not(.texture-background-wrapper):not([class*="chat-msg-area__tip"]) {
+body .chat-msg-area > :not(.fixed-box):not(.texture-background-wrapper):not([class*="chat-msg-area__tip"]),
+html[data-ct-window="forward"] #ml-root.list > *,
+body[window-name="ForwardMsgWindow"] #ml-root.list > * {
     position: relative;
     z-index: 1;
 }
@@ -105,8 +113,7 @@ body .chat-input-area.miracle-background {
 }
 
 body .panel-header.chat-header-native,
-body .chat-header,
-body[window-name="ForwardMsgWindow"] .forward-title-bar {
+body .chat-header {
     position: relative !important;
     z-index: 30 !important;
     height: var(--tg-header-height) !important;
@@ -119,6 +126,74 @@ body[window-name="ForwardMsgWindow"] .forward-title-bar {
     border-bottom: 1px solid var(--tg-divider) !important;
     box-shadow: none !important;
     -webkit-app-region: drag !important;
+}
+
+/* 合并转发聊天记录独立窗口：采用 flex 纵向铺满防底部截断，标题栏保持 36px 紧凑高度并对齐窗口控制按钮 */
+html[data-ct-window="forward"] #app,
+body[window-name="ForwardMsgWindow"] #app {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+}
+
+html[data-ct-window="forward"] .forward-title-bar,
+body[window-name="ForwardMsgWindow"] .forward-title-bar {
+    position: relative !important;
+    z-index: 30 !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    background-color: var(--tg-bg-panel) !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--tg-divider) !important;
+    box-shadow: none !important;
+    -webkit-app-region: drag !important;
+}
+
+html[data-ct-window="forward"] .forward-title-bar .window-title-bar__title-container,
+html[data-ct-window="forward"] .forward-title-bar .window-title-bar__title,
+body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title-container,
+body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title {
+    height: 35px !important;
+    line-height: 35px !important;
+    align-items: center !important;
+}
+
+html[data-ct-window="forward"] .forward-title-bar .window-control-area,
+body[window-name="ForwardMsgWindow"] .forward-title-bar .window-control-area {
+    height: 35px !important;
+    padding: 0 4px !important;
+    align-items: center !important;
+    -webkit-app-region: no-drag !important;
+}
+
+html[data-ct-window="forward"] .forward-title-bar .window-control-area__btn,
+body[window-name="ForwardMsgWindow"] .forward-title-bar .window-control-area__btn {
+    height: 26px !important;
+    width: 30px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    -webkit-app-region: no-drag !important;
+}
+
+html[data-ct-window="forward"] #ml-root.list,
+body[window-name="ForwardMsgWindow"] #ml-root.list {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+html[data-ct-window="forward"] #ml-root.list > .q-scroll-view,
+body[window-name="ForwardMsgWindow"] #ml-root.list > .q-scroll-view {
+    height: 100% !important;
+    box-sizing: border-box !important;
+    padding: 6px 0 12px !important;
 }
 
 body .chat-header button,
@@ -144,14 +219,22 @@ body .chat-msg-area__vlist {
 }
 
 html body .chat-msg-area__vlist .ml-item .message-container[class],
-html body .chat-msg-area__vlist .message-container[class] {
+html body .chat-msg-area__vlist .message-container[class],
+html[data-ct-window="forward"] #ml-root.list .message-container[class],
+body[window-name="ForwardMsgWindow"] #ml-root.list .message-container[class] {
     padding: 2px 16px !important;
     box-sizing: border-box !important;
 }
 ${centeredReading ? `
 body .chat-msg-area__vlist .message-container,
 body .chat-msg-area__vlist .message__timestamp,
-body .chat-msg-area__vlist .gray-tip-message {
+body .chat-msg-area__vlist .gray-tip-message,
+html[data-ct-window="forward"] #ml-root.list .message-container,
+html[data-ct-window="forward"] #ml-root.list .message__timestamp,
+html[data-ct-window="forward"] #ml-root.list .gray-tip-message,
+body[window-name="ForwardMsgWindow"] #ml-root.list .message-container,
+body[window-name="ForwardMsgWindow"] #ml-root.list .message__timestamp,
+body[window-name="ForwardMsgWindow"] #ml-root.list .gray-tip-message {
     max-width: var(--tg-reading-max-width) !important;
     width: 100% !important;
     margin-left: auto !important;
@@ -160,7 +243,11 @@ body .chat-msg-area__vlist .gray-tip-message {
 }
 ` : `
 body .chat-msg-area__vlist .message-container,
-body .chat-msg-area__vlist .gray-tip-message {
+body .chat-msg-area__vlist .gray-tip-message,
+html[data-ct-window="forward"] #ml-root.list .message-container,
+html[data-ct-window="forward"] #ml-root.list .gray-tip-message,
+body[window-name="ForwardMsgWindow"] #ml-root.list .message-container,
+body[window-name="ForwardMsgWindow"] #ml-root.list .gray-tip-message {
     max-width: none !important;
     width: 100% !important;
     margin-left: 0 !important;
@@ -170,11 +257,15 @@ body .chat-msg-area__vlist .gray-tip-message {
 `}
 ${hideSelfAvatar ? `
 /* 隐藏己方消息右侧头像并折叠占位网格列，贴近 TG 纯气泡对话流 */
-html body .chat-msg-area__vlist .message-container--self.message-container--align-right[class] {
+html body .chat-msg-area__vlist .message-container--self.message-container--align-right[class],
+html[data-ct-window="forward"] #ml-root.list .message-container--self.message-container--align-right[class],
+body[window-name="ForwardMsgWindow"] #ml-root.list .message-container--self.message-container--align-right[class] {
     grid-template-columns: auto 1fr auto auto 0px 0px !important;
 }
 
-html body .chat-msg-area__vlist .message-container--self .avatar-span {
+html body .chat-msg-area__vlist .message-container--self .avatar-span,
+html[data-ct-window="forward"] #ml-root.list .message-container--self .avatar-span,
+body[window-name="ForwardMsgWindow"] #ml-root.list .message-container--self .avatar-span {
     display: none !important;
     width: 0 !important;
     min-width: 0 !important;
@@ -200,7 +291,9 @@ body[window-name="ForwardMsgWindow"] .forward-title-bar .window-title-bar__title
 }
 
 /* ==================== 头像底端对齐 (Telegram 标志性排布)、居中时间轴胶囊与灰条提示 ==================== */
-html body .chat-msg-area__vlist .message-container:not(.message-container--self) .avatar-span {
+html body .chat-msg-area__vlist .message-container:not(.message-container--self) .avatar-span,
+html[data-ct-window="forward"] #ml-root.list .message-container:not(.message-container--self) .avatar-span,
+body[window-name="ForwardMsgWindow"] #ml-root.list .message-container:not(.message-container--self) .avatar-span {
     align-self: end !important;
     width: 34px !important;
     min-width: 34px !important;
@@ -227,7 +320,9 @@ body .message-container .user-name {
 }
 
 /* 修复时间轴双层气泡：外层 .message__timestamp 仅负责居中排版，胶囊背景仅由内层 .babble 承载 */
-body .chat-msg-area__vlist .message__timestamp {
+body .chat-msg-area__vlist .message__timestamp,
+html[data-ct-window="forward"] #ml-root.list .message__timestamp,
+body[window-name="ForwardMsgWindow"] #ml-root.list .message__timestamp {
     width: fit-content !important;
     min-width: 0 !important;
     margin: 10px auto !important;
@@ -244,7 +339,9 @@ body .chat-msg-area__vlist .message__timestamp {
     font-variant-numeric: tabular-nums;
 }
 
-body .chat-msg-area__vlist .message__timestamp:not(:has(.babble)) {
+body .chat-msg-area__vlist .message__timestamp:not(:has(.babble)),
+html[data-ct-window="forward"] #ml-root.list .message__timestamp:not(:has(.babble)),
+body[window-name="ForwardMsgWindow"] #ml-root.list .message__timestamp:not(:has(.babble)) {
     padding: 3px 11px !important;
     border-radius: var(--tg-pill-radius) !important;
     background-color: var(--tg-service-pill-bg) !important;
@@ -582,7 +679,7 @@ html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"])))
     position: relative !important;
 }
 
-html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input .ExEditor-qq-msg-editor.is-empty:before {
+html body .chat-input-area:not(:has(.forward-ops:not([style*="display: none"]))) > .msg-input .ExEditor-qq-msg-editor.is-empty:has(.exeditor-placeholder-container):not(:has(img:not(.ProseMirror-separator))):before {
     content: "输入消息..." !important;
     position: absolute !important;
     left: 6px !important;
@@ -1014,10 +1111,77 @@ html body .chat-msg-area::after {
 `);
     }
 
+    if (sHeader === 'glass' && sCanvas !== 'dwm') {
+        chunks.push(`
+/* 合并转发聊天记录窗在顶栏毛玻璃模式下将连续壁纸挂在 #app，确保顶栏磨砂透出壁纸 */
+html[data-ct-window="forward"] #app,
+body[window-name="ForwardMsgWindow"] #app {
+    position: relative !important;
+    isolation: isolate;
+    background-color: var(--tg-bg-chat) !important;
+}
+
+html[data-ct-window="forward"] #app::before,
+body[window-name="ForwardMsgWindow"] #app::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -24px !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: var(--tg-bg-chat);
+    background-image: var(--tg-wallpaper-image, none);
+    background-size: var(--tg-wallpaper-size, auto);
+    background-repeat: var(--tg-wallpaper-repeat, repeat);
+    background-position: var(--tg-wallpaper-position, center center);
+    filter: blur(var(--tg-wallpaper-blur, 0px));
+    transform: translateZ(0);
+}
+
+html[data-ct-window="forward"] #app::after,
+body[window-name="ForwardMsgWindow"] #app::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-color: rgba(8, 13, 20, var(--tg-wallpaper-darken, 0));
+}
+
+html[data-ct-window="forward"] #app > *,
+body[window-name="ForwardMsgWindow"] #app > * {
+    position: relative;
+    z-index: 1;
+}
+
+html[data-ct-window="forward"] #ml-root.list,
+body[window-name="ForwardMsgWindow"] #ml-root.list {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+html[data-ct-window="forward"] #ml-root.list::before,
+html[data-ct-window="forward"] #ml-root.list::after,
+body[window-name="ForwardMsgWindow"] #ml-root.list::before,
+body[window-name="ForwardMsgWindow"] #ml-root.list::after {
+    display: none !important;
+}
+`);
+    }
+
     if (sHeader === 'dwm') {
         chunks.push(`
+html[data-ct-window="forward"] body,
+html[data-ct-window="forward"] #app,
+body[window-name="ForwardMsgWindow"],
+body[window-name="ForwardMsgWindow"] #app {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
 html body .panel-header.chat-header-native,
-html body .chat-header {
+html body .chat-header,
+html[data-ct-window="forward"] .forward-title-bar,
+body[window-name="ForwardMsgWindow"] .forward-title-bar {
     background: var(--tg-dwm-elevated-fill) !important;
     background-color: var(--tg-dwm-elevated-fill) !important;
     border-bottom: 1px solid var(--tg-dwm-hairline) !important;
@@ -1026,7 +1190,9 @@ html body .chat-header {
     } else if (sHeader === 'glass') {
         chunks.push(`
 html body .panel-header.chat-header-native,
-html body .chat-header {
+html body .chat-header,
+html[data-ct-window="forward"] .forward-title-bar,
+body[window-name="ForwardMsgWindow"] .forward-title-bar {
     background: var(--tg-glass-fill-strong) !important;
     background-color: var(--tg-glass-fill-strong) !important;
     backdrop-filter: blur(var(--tg-glass-blur, 18px)) saturate(1.4) !important;
@@ -1038,17 +1204,31 @@ html body .chat-header {
 
     if (sCanvas === 'dwm') {
         chunks.push(`
-html body .chat-msg-area {
+html[data-ct-window="forward"] body,
+html[data-ct-window="forward"] #app,
+body[window-name="ForwardMsgWindow"],
+body[window-name="ForwardMsgWindow"] #app {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+html body .chat-msg-area,
+html[data-ct-window="forward"] #ml-root.list,
+body[window-name="ForwardMsgWindow"] #ml-root.list {
     background: var(--tg-dwm-canvas-fill) !important;
     background-color: var(--tg-dwm-canvas-fill) !important;
 }
 
-html body .chat-msg-area::before {
+html body .chat-msg-area::before,
+html[data-ct-window="forward"] #ml-root.list::before,
+body[window-name="ForwardMsgWindow"] #ml-root.list::before {
     background-color: transparent !important;
     background-image: none !important;
 }
 
-html body .chat-msg-area::after {
+html body .chat-msg-area::after,
+html[data-ct-window="forward"] #ml-root.list::after,
+body[window-name="ForwardMsgWindow"] #ml-root.list::after {
     background-color: transparent !important;
 }
 `);

@@ -24,25 +24,25 @@ html body .message-container[data-qq-tg-inline-sender="1"] > .user-name {
 }
 
 /* Telegram 连续消息自动合并：同发送者连续消息仅末条显示底对齐头像、仅首条显示昵称、收紧组内间距 */
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"],
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"],
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] {
     padding-bottom: 1px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"],
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"],
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] {
     padding-top: 1px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-avatar="hide"] .avatar-span {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-avatar="hide"] .avatar-span {
     visibility: hidden !important;
     pointer-events: none !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .user-name,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .user-name,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .qq-tg-inline-sender,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .qq-tg-inline-sender {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .user-name,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .user-name,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .qq-tg-inline-sender,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .qq-tg-inline-sender {
     display: none !important;
 }
 
@@ -137,69 +137,69 @@ body .qq-tg-media-time {
 }
 
 /* 连续消息中的纯图片/视频气泡同步收紧内侧圆角 */
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
     border-radius: 12px 12px 12px 5px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
     border-radius: 5px 12px 12px 5px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .pic-element img,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-media-time="1"] .video-element {
     border-radius: 5px 12px 12px 12px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
     border-radius: 12px 12px 5px 12px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
     border-radius: 12px 5px 5px 12px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .pic-element img,
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-media-time="1"] .video-element {
     border-radius: 12px 5px 12px 12px !important;
 }
 
 /* Telegram 连续消息分组圆角与末条气泡 SVG 弯曲小尾巴（直连 dataset 属性，避免每条气泡触发 :has() 重算） */
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) var(--tg-bubble-radius) 5px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
     border-radius: 5px var(--tg-bubble-radius) var(--tg-bubble-radius) 5px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--others[data-qq-tg-inline-time="1"] {
     border-radius: 5px var(--tg-bubble-radius) var(--tg-bubble-radius) 3px !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="first"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) var(--tg-bubble-radius) 5px var(--tg-bubble-radius) !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="mid"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) 5px 5px var(--tg-bubble-radius) !important;
 }
 
-html body .chat-msg-area__vlist .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container[data-qq-tg-group="last"] .msg-content-container.container--self[data-qq-tg-inline-time="1"] {
     border-radius: var(--tg-bubble-radius) 5px 3px var(--tg-bubble-radius) !important;
 }
 
 /* 独立消息或连续组末条：底部渲染 Telegram 标志性弯曲气泡尾角 */
-html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--others[data-qq-tg-inline-time="1"]::after {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--others[data-qq-tg-inline-time="1"]::after {
     content: "";
     position: absolute;
     left: -6px;
@@ -214,7 +214,7 @@ html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"
     pointer-events: none;
 }
 
-html body .chat-msg-area__vlist .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--self[data-qq-tg-inline-time="1"]::after {
+html body :is(.chat-msg-area__vlist, #ml-root.list) .message-container:not([data-qq-tg-group="first"]):not([data-qq-tg-group="mid"]) .msg-content-container.container--self[data-qq-tg-inline-time="1"]::after {
     content: "";
     position: absolute;
     right: -6px;

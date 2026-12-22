@@ -2,6 +2,16 @@
 
 All notable changes to `QQ_Telegram` will be documented in this file.
 
+## [1.1.1] - 2026-12-22
+
+### Fixed
+- **修复聊天记录独立窗口（合并转发 `ForwardMsgWindow`）标题栏过高、底部内容截断与样式不对齐**：
+  - 将 `.forward-title-bar` 恢复为 `36px` 紧凑高度并规范窗口控制按钮尺寸（`30×26px`），同时将 `#app` 改为纵向 Flex 布局、`#ml-root.list` 自适应剩余高度，消除原 `54px` 顶栏导致的底部 22px 截断。
+  - 将主界面聊天区的壁纸层（含模糊与夜间压暗）、顶栏毛玻璃/DWM 材质、紧凑消息间距、34px 底对齐头像、连续消息分组圆角与内联元信息，以及去噪规则同步扩展到 `forward` 窗口，使显示效果与主界面对齐。
+- **修复聊天输入框直接粘贴内容时「输入消息...」占位符不消失**：
+  - 将普通模式占位符触发条件收紧为同时命中 ProseMirror 原生空态占位节点 `.exeditor-placeholder-container` 且不含非分隔图片，避免 QQNT 粘贴文本/图片后 `.is-empty` 未及时移除导致的占位符残留。
+  - 为引用回复态编辑器补充 `paste` / `drop` 延迟重检，确保回复模式下直接粘贴也会立即隐藏占位符。
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

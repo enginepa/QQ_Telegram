@@ -1895,12 +1895,20 @@ export function createTgEnhancementsController(configStore) {
             return;
         }
         const vlistEl = document.querySelector('.chat-msg-area__vlist');
-        if (!vlistEl) return;
-
-        const mlListEl = vlistEl.querySelector('.ml-list');
-        const items = mlListEl
-            ? Array.from(mlListEl.children).filter((el) => el.classList?.contains('ml-item'))
-            : Array.from(vlistEl.querySelectorAll('.ml-item'));
+        let items = [];
+        if (vlistEl) {
+            const mlListEl = vlistEl.querySelector('.ml-list');
+            items = mlListEl
+                ? Array.from(mlListEl.children).filter((el) => el.classList?.contains('ml-item'))
+                : Array.from(vlistEl.querySelectorAll('.ml-item'));
+        } else {
+            const fwdScroll = document.querySelector('#ml-root.list > .q-scroll-view');
+            if (fwdScroll) {
+                items = Array.from(fwdScroll.children).filter(
+                    (el) => el instanceof HTMLElement && el.querySelector('.message-container, .message__timestamp, .gray-tip-message'),
+                );
+            }
+        }
         if (!items.length) return;
 
         let lastOtherKey = null;
@@ -2370,11 +2378,18 @@ export function createTgEnhancementsController(configStore) {
                         scheduleReplySync();
                     });
                     localObserver.observe(editorEl, { childList: true });
+                    const onReplyEditorDeferred = () => {
+                        requestAnimationFrame(onReplyEditorInput);
+                    };
                     editorEl.addEventListener('input', onReplyEditorInput);
+                    editorEl.addEventListener('paste', onReplyEditorDeferred);
+                    editorEl.addEventListener('drop', onReplyEditorDeferred);
                     syncReplyBar();
                     return () => {
                         localObserver.disconnect();
                         editorEl.removeEventListener('input', onReplyEditorInput);
+                        editorEl.removeEventListener('paste', onReplyEditorDeferred);
+                        editorEl.removeEventListener('drop', onReplyEditorDeferred);
                         if (replyEditorEl === editorEl) {
                             cleanupReplyBar();
                         }
@@ -2402,9 +2417,9 @@ export function createTgEnhancementsController(configStore) {
         }
         groupingMounted = true;
 
-        // 优先直接观测虚拟列表行容器 .chat-msg-area__vlist .ml-list（仅直系 childList，不观测全树）
+        // 优先直接观测虚拟列表行容器 .chat-msg-area__vlist .ml-list 或合并转发列表 #ml-root.list > .q-scroll-view
         groupingStopCleanups.push(
-            dom.observe('.chat-msg-area__vlist .ml-list', (mlListEl) => {
+            dom.observe('.chat-msg-area__vlist .ml-list, #ml-root.list > .q-scroll-view', (mlListEl) => {
                 if (disposed || !(mlListEl instanceof HTMLElement)) return;
                 if (vlistHostObserved !== mlListEl) {
                     vlistLocalObserver?.disconnect();
@@ -2473,6 +2488,7 @@ export function createTgEnhancementsController(configStore) {
             supportsInlineMeta =
                 windowKind === 'main' ||
                 windowKind === 'chat' ||
+                windowKind === 'forward' ||
                 windowKind === 'record' ||
                 windowKind === 'other';
             syncChatListModeAttr();
